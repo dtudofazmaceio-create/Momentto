@@ -920,6 +920,25 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:0}
 
 .drop{color:var(--accent-tx)}
 
+/* vídeos */
+.vid-oculto{position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+.vb{position:absolute;right:7px;bottom:7px;z-index:1;display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:600;line-height:1;padding:5px 7px;border-radius:7px;font-variant-numeric:tabular-nums;font-family:var(--font);pointer-events:none}
+.dtile .vb,.pv .vb{right:5px;bottom:5px}.atile-img,.film-in button,.ds-card,.pick-grid button{position:relative}.ds-card .vb{bottom:auto;top:8px;right:8px}
+.g-polaroid .tile .vb{bottom:62px;right:17px}.tpl-classico .g-masonry .vb{right:14px;bottom:14px}
+.pv .pct{position:absolute;inset:auto 0 0;padding:5px;text-align:center;font-size:12.5px;font-weight:700;background:rgba(0,0,0,.6);color:#fff}
+.vid-trecho{width:100%;max-height:42vh;background:#000;border-radius:12px;display:block}
+.vid-faixa{position:relative;margin-top:14px;height:34px;border-radius:8px;background:var(--soft);overflow:hidden}.vid-faixa i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:8px}.vid-faixa input{position:absolute!important;inset:0;height:100%;opacity:0;cursor:grab}.vid-faixa:focus-within{outline:2.5px solid var(--accent-tx);outline-offset:2px}
+.lb-vid{max-width:100%;max-height:100%;border-radius:6px;background:#000;outline:0}
+.lb-carga{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.lb-carga span{background:rgba(0,0,0,.7);border-radius:99px;padding:11px 18px;font-weight:600;font-size:14.5px;max-width:86%;text-align:center}
+.ss-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cam-modo{order:3;display:flex;justify-content:center;gap:4px;padding-top:12px}.cam-modo button{border:0;background:none;color:#fff;opacity:.75;border-radius:99px;padding:9px 18px;font-size:15px;font-weight:600}.cam-modo button.on{background:rgba(255,255,255,.18);opacity:1}
+.cam-modo+.cam-bar{padding-top:10px}
+.cam.video .cam-shoot{background-color:#ef3b36}.cam.gravando .cam-shoot{background-size:44% 44%;background:linear-gradient(#ef3b36,#ef3b36) center/40% 40% no-repeat;border-color:rgba(255,255,255,.5)}
+.cam.gravando .cam-side,.cam.gravando .cam-modo,.cam.gravando .cam-acts,.cam.gravando .cam-top .icon-btn{visibility:hidden}
+.cam-tempo{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.22);z-index:2}.cam-tempo i{display:block;height:100%;width:0;background:#ef3b36}
+.cam-tempo b{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);border-radius:99px;padding:6px 14px;font-size:15px;font-variant-numeric:tabular-nums}
+@media(max-height:480px){.cam-modo{padding-top:4px}.cam-modo button{padding:5px 14px}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
   /* o telão continua com o esmaecer suave (sem zoom nem deslocamento) */
   .ss .ss-layer,.ss .ss-sign,.ss .ss-cap,.ss .ss-title-in>*{transition:opacity var(--ss-fade,2s) ease!important;transform:none!important}}
@@ -1016,9 +1035,9 @@ class AppError extends Error { constructor(m, code) { super(m); this.code = code
 function encTok(t) { return btoa(t.split('').reverse().join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function decTok(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return atob(s).split('').reverse().join(''); }
 /* f_<data>_<aleatório>.json · quando a foto cumpre um desafio: f_<data>_d<id do desafio>-<aleatório>.json */
-const ITEM_RE = /^([fpm])_(\d+)_(?:d([a-z0-9]+)-)?[a-z0-9]+\.json$/i;
+const ITEM_RE = /^([fpmv])_(\d+)_(?:d([a-z0-9]+)-)?[a-z0-9]+\.json$/i;
 const isItem = n => ITEM_RE.test(n);
-const KIND = { f: 'foto', p: 'previa', m: 'recado' };
+const KIND = { f: 'foto', v: 'foto', p: 'previa', m: 'recado' };
 const rand = () => Math.random().toString(36).slice(2, 8);
 const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) || 'evento';
 const hashRot = (s, max = 3) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % (max * 20 + 1)) / 10 - max).toFixed(1) + 'deg'; };
@@ -1102,6 +1121,9 @@ const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onlo
 /* ---------------- ícones ---------------- */
 /* Ícones vetoriais: Phosphor Icons (licença MIT, phosphoricons.com), embutidos para funcionar sem internet. */
 const ICONS = {
+  video: '<path d="M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z"/>',
+  som: '<path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/>',
+  mudo: '<path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L73.55,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V175.09l42.08,46.29a8,8,0,1,0,11.84-10.76ZM32,96H72v64H32ZM144,207.64,88,164.09V95.89l56,61.6Zm42-63.77a24,24,0,0,0,0-31.72,8,8,0,1,1,12-10.57,40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.59Zm-80.16-76a8,8,0,0,1,1.4-11.23l39.85-31A8,8,0,0,1,160,32v74.83a8,8,0,0,1-16,0V48.36l-26.94,21A8,8,0,0,1,105.84,67.91ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/>',
   camera: '<path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/>',
   image: '<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',
   images: '<path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z"/>',
@@ -1299,6 +1321,7 @@ class GH {
       if ((r.status === 403 || r.status === 429) && ra && attempt < 2) { await sleep(Math.min(+ra || 5, 60) * 1000); continue; }
       if ((r.status >= 500 || r.status === 409) && attempt < 2) { await sleep(2000 * (attempt + 1) + Math.random() * 1500); continue; } // 409: vários convidados gravando ao mesmo tempo
       let msg = ''; try { msg = (await r.json()).message || ''; } catch {}
+      if ((r.status === 403 || r.status === 429) && /secondary rate/i.test(msg)) { if (attempt < 1) { await sleep(20000); continue; } throw new AppError('Muita gente enviando ao mesmo tempo.', 'rate'); }
       if (r.status === 401) throw new AppError('Chave de acesso inválida ou expirada.', 'auth');
       if ((r.status === 403 || r.status === 429) && rem === '0') throw new AppError('Limite de acessos do GitHub atingido. Aguarde alguns minutos.', 'rate');
       if (r.status === 403) throw new AppError('Acesso negado pelo GitHub. ' + msg, 'forbidden');
@@ -1331,7 +1354,7 @@ function normalizeMeta(m = {}) {
     descricao: m.descricao || '', mensagem: m.mensagem || '', cor: /^#[0-9a-f]{6}$/i.test(m.cor || '') ? m.cor : T.cor,
     template: TEMPLATES[m.template] ? m.template : (m.v === 2 ? T.tpl : 'moderno'),
     fundo: { tipo: ['template', 'cor', 'gradiente', 'imagem'].includes(f.tipo) ? f.tipo : 'template', valor: f.valor || '', veu: typeof f.veu === 'number' ? f.veu : 0.55 },
-    aberto: m.aberto !== false, moderacao: !!m.moderacao, recados: m.recados !== false, contagem: m.contagem !== false,
+    aberto: m.aberto !== false, moderacao: !!m.moderacao, recados: m.recados !== false, videos: m.videos !== false, contagem: m.contagem !== false,
     albumPrevia: m.albumPrevia || T.previa, hostLabel: m.hostLabel || T.host,
     host: { personalizar: m.host?.personalizar !== false, moderar: m.host?.moderar !== false },
     ocultas: Array.isArray(m.ocultas) ? m.ocultas : [], aprovadas: Array.isArray(m.aprovadas) ? m.aprovadas : [],
@@ -1360,6 +1383,114 @@ function pubLinks(sync, base) {
   return out;
 }
 function livePub(sync, baseFn) { return { get up() { return pubLinks(sync, baseFn()).up; }, get e() { return pubLinks(sync, baseFn()).e; }, get h() { return pubLinks(sync, baseFn()).h; } }; }
+
+/* ---------------- Vídeos dos convidados (até 30 segundos) ----------------
+   Um vídeo é tratado como uma foto com movimento: a imagem de capa vai no arquivo v_<data>_….json e passa pelas mesmas
+   regras (desafio, aprovação, ocultar, prazo, álbum). O filme fica dividido em partes w_<data>_<código>_<n>.txt e só é
+   baixado quando alguém assiste, no telão ou no download. */
+const VID_MAX = 30, VID_LADO = 960, VID_BPS = 1050000, AUD_BPS = 64000, VID_LIMITE = 7 * 1048576, VID_PARTE = 2160000, VID_PESO = 4;
+const CHUNK_RE = /^w_\d+_[a-z0-9]+_\d+\.txt$/i, isChunk = n => CHUNK_RE.test(n);
+const ehVideo = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name || '');
+const fmtDur = s => { s = Math.max(1, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const seloVideo = p => p.video ? `<span class="vb">${ic('play', 11)} ${fmtDur(p.video.dur)}</span>` : '';
+/** "3 fotos e 1 vídeo" */
+const contar = l => { const v = l.filter(x => x.video || x.ehVideo).length, f = l.length - v; return [f && plural(f, 'foto'), v && plural(v, 'vídeo')].filter(Boolean).join(' e ') || '0 fotos'; };
+const fotosEVideos = m => m.videos ? 'fotos e vídeos' : 'fotos';
+const videoExt = p => /mp4|quicktime/.test(p.video.mime) ? 'mp4' : 'webm';
+/* MP4 (H.264 + AAC) toca em qualquer celular; WebM é a alternativa para navegadores que não gravam MP4 */
+const VID_TIPOS = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+const tipoGravacao = () => !window.MediaRecorder ? '' : (isIOS() || /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? ['video/mp4', ...VID_TIPOS] : VID_TIPOS).find(t => MediaRecorder.isTypeSupported(t)) || '';
+const gravador = (stream, bps = VID_BPS) => new MediaRecorder(stream, { mimeType: tipoGravacao(), videoBitsPerSecond: bps, audioBitsPerSecond: AUD_BPS });
+let audioCtx = null;
+/** Precisa ser chamado dentro de um toque: é o que permite levar o som do vídeo na conversão. */
+function liberarAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume().catch(() => {}); } catch {} }
+const esperar = (alvo, ev, ms) => new Promise((res, rej) => { const t = setTimeout(() => fim(rej), ms), ok = () => fim(res), er = () => fim(rej); function fim(f) { clearTimeout(t); alvo.removeEventListener(ev, ok); alvo.removeEventListener('error', er); f(); } alvo.addEventListener(ev, ok); alvo.addEventListener('error', er); });
+async function irPara(v, t) { if (Math.abs(v.currentTime - t) < .01 && v.readyState >= 2) return; const p = esperar(v, 'seeked', 8000); v.currentTime = t; await p; }
+async function abrirVideo(blob) {
+  const v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', ''); v.muted = true; v.preload = 'auto'; v.className = 'vid-oculto'; v.src = URL.createObjectURL(blob); document.body.appendChild(v);
+  try {
+    if (v.readyState < 1) await esperar(v, 'loadedmetadata', 20000);
+    if (!isFinite(v.duration)) { v.currentTime = 1e7; await esperar(v, 'durationchange', 5000).catch(() => {}); if (!isFinite(v.duration)) await sleep(300); await irPara(v, 0).catch(() => {}); }
+    if (!v.videoWidth) throw 0;
+    return v;
+  } catch { fecharVideo(v); throw new AppError('Este celular não conseguiu abrir o vídeo. Grave pelo botão Abrir câmera.'); }
+}
+function fecharVideo(v) { v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); v.remove(); }
+function quadro(v, max, q = .82) {
+  const s = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * s / 2) * 2; c.height = Math.round(v.videoHeight * s / 2) * 2;
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return { data: c.toDataURL('image/jpeg', q), w: c.width, h: c.height };
+}
+/** Pede para escolher os 30 segundos quando o vídeo é mais longo. Retorna o início ou null (cancelou). */
+function escolherTrecho(blob, dur) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(blob), fim = r => { URL.revokeObjectURL(url); res(r); };
+    const md = modal(`<div class="mhead"><h3 style="margin:0">Escolha 30 segundos</h3><button class="icon-btn" data-close aria-label="Fechar">${ic('x')}</button></div><p class="muted small" style="margin-bottom:12px">Este vídeo tem ${fmtDur(dur)}. Arraste para escolher o trecho que vai para o álbum.</p>
+      <video class="vid-trecho" playsinline muted src="${url}"></video><div class="vid-faixa"><i></i><input type="range" min="0" max="${(dur - VID_MAX).toFixed(1)}" step="0.1" value="0" aria-label="Início do trecho"></div><p class="center" id="vtT" style="font-weight:600;margin:4px 0 16px"></p>
+      <div class="row end"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="vtOk">${ic('check', 18)} Usar este trecho</button></div>`, { onClose: () => fim(null) });
+    const v = $('video', md.el), r = $('input', md.el), b = $('.vid-faixa i', md.el), draw = () => { const i = +r.value; $('#vtT', md.el).textContent = `De ${fmtDur(i)} a ${fmtDur(i + VID_MAX)}`.replace('De 0:01 a', i < 1 ? 'De 0:00 a' : 'De 0:01 a'); b.style.left = i / dur * 100 + '%'; b.style.width = VID_MAX / dur * 100 + '%'; };
+    v.ontimeupdate = () => { if (v.currentTime > +r.value + VID_MAX) v.currentTime = +r.value; };
+    r.oninput = () => { draw(); v.currentTime = +r.value; }; r.onchange = () => v.play().catch(() => {});
+    $('#vtOk', md.el).onclick = () => { liberarAudio(); const i = +r.value; md.close(true); fim(i); }; draw(); v.play().catch(() => {});
+  });
+}
+const pedirToque = () => new Promise(res => { const md = modal(`<h3>Preparar o vídeo</h3><p class="muted" style="margin-bottom:20px">O celular precisa de um toque seu para manter o som do vídeo.</p><button class="btn block" id="ptOk">${ic('video', 18)} Continuar</button>`, { onClose: res }); $('#ptOk', md.el).onclick = () => { liberarAudio(); md.close(true); res(); }; });
+/** Converte para um arquivo leve tocando o vídeo e gravando de novo (leva o mesmo tempo que o trecho dura). */
+async function converterVideo(v, ini, dur, onProg, parou) {
+  v.pause(); await irPara(v, ini);
+  const s = Math.min(1, VID_LADO / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * s / 2) * 2; c.height = Math.round(v.videoHeight * s / 2) * 2;
+  const x = c.getContext('2d', { alpha: false }); x.drawImage(v, 0, 0, c.width, c.height);
+  const st = c.captureStream(30); let fonte = null;
+  if (audioCtx && audioCtx.state !== 'running') { await Promise.race([audioCtx.resume().catch(() => {}), sleep(600)]); if (audioCtx.state !== 'running') await pedirToque(); await Promise.race([audioCtx.resume().catch(() => {}), sleep(600)]); }
+  if (audioCtx && audioCtx.state === 'running') { try { const d = audioCtx.createMediaStreamDestination(); fonte = audioCtx.createMediaElementSource(v); fonte.connect(d); d.stream.getAudioTracks().forEach(t => st.addTrack(t)); v.muted = false; } catch (e) { console.warn('Som do vídeo', e); } }
+  const rec = gravador(st), pedacos = []; rec.ondataavailable = e => { if (e.data.size) pedacos.push(e.data); };
+  const vis = () => { if (document.hidden) { v.pause(); if (rec.state === 'recording') rec.pause(); } else if (rec.state === 'paused') { rec.resume(); v.play().catch(() => {}); } };
+  let vivo = true, ultimo = -1, parado = Date.now();
+  try {
+    try { await v.play(); } catch { await pedirToque(); try { await v.play(); } catch { v.muted = true; await v.play(); } }
+    rec.start(1000); document.addEventListener('visibilitychange', vis);
+    await new Promise((res, rej) => {
+      const passo = () => {
+        if (!vivo) return;
+        if (parou && parou()) return rej(new AppError('cancelado', 'cancelado'));
+        x.drawImage(v, 0, 0, c.width, c.height);
+        const t = v.currentTime - ini; onProg && onProg(Math.max(0, Math.min(1, t / dur)));
+        if (t !== ultimo || document.hidden) { ultimo = t; parado = Date.now(); } else if (Date.now() - parado > 15000) return rej(new AppError('O vídeo travou durante a preparação. Tente outra vez.'));
+        if (v.ended || t >= dur) return res();
+        setTimeout(() => requestAnimationFrame(passo), 1000 / 60);
+      };
+      rec.onerror = () => rej(new AppError('Não foi possível preparar o vídeo neste celular.')); passo();
+    });
+  } finally { vivo = false; v.pause(); document.removeEventListener('visibilitychange', vis); if (fonte) try { fonte.disconnect(); } catch {} if (rec.state !== 'inactive') { const f = new Promise(r => { rec.onstop = r; }); rec.stop(); await f; } st.getTracks().forEach(t => t.stop()); }
+  return new Blob(pedacos, { type: rec.mimeType.split(';')[0] });
+}
+/** H.264 toca em todo lugar; HEVC (padrão de muitos iPhones) não, então precisa ser convertido. */
+async function mp4Universal(blob) {
+  if (!/mp4|quicktime|m4v/.test(blob.type)) return false;
+  const tem = (u, s) => { const c = [...s].map(k => k.charCodeAt(0)); for (let i = 0; i < u.length - 4; i++) if (u[i] === c[0] && u[i + 1] === c[1] && u[i + 2] === c[2] && u[i + 3] === c[3]) return true; return false; };
+  const u = new Uint8Array(await blob.arrayBuffer()); return tem(u, 'avc1') && !tem(u, 'hvc1') && !tem(u, 'hev1');
+}
+let filaVideo = Promise.resolve();
+/** Prepara um vídeo: valida a duração, corta, converte e tira a imagem de capa. */
+async function prepararVideo(file, { gravado = 0, onProg, parou } = {}) {
+  const v = await abrirVideo(file);
+  try {
+    const total = gravado || v.duration || 0; if (total < .8) throw new AppError('O vídeo é curto demais.');
+    let ini = 0, dur = total;
+    if (total > VID_MAX + 1) { if (!tipoGravacao()) throw new AppError('O vídeo passa de 30 segundos. Corte antes de enviar.'); ini = await escolherTrecho(file, total); if (ini === null) throw new AppError('cancelado', 'cancelado'); dur = VID_MAX; }
+    await irPara(v, ini + Math.min(.6, dur / 3)); const capa = quadro(v, 1280);
+    let blob = file;
+    const direto = !ini && total <= VID_MAX + 1 && file.size <= VID_LIMITE && (gravado || await mp4Universal(file));
+    if (!direto) {
+      if (tipoGravacao() && HTMLCanvasElement.prototype.captureStream) blob = await converterVideo(v, ini, dur, onProg, parou);
+      else if (file.size > VID_LIMITE) throw new AppError('Este celular não consegue reduzir o vídeo. Grave pelo botão Abrir câmera.');
+    }
+    if (blob.size < 1000 || blob.size > VID_LIMITE * 1.4) throw new AppError('Não foi possível preparar o vídeo. Tente um trecho menor.');
+    return { data: capa.data, w: capa.w, h: capa.h, video: { blob, mime: (blob.type || 'video/mp4').split(';')[0], dur: +Math.min(dur, VID_MAX).toFixed(1), size: blob.size } };
+  } finally { fecharVideo(v); }
+}
+const blobB64 = async b => (await blobToDataURL(b)).split(',')[1];
+/** Play sobre a imagem de capa, para o álbum impresso. */
+function seloPlay(ctx, cx, cy, r) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(cx - r * .32, cy - r * .48); ctx.lineTo(cx + r * .52, cy); ctx.lineTo(cx - r * .32, cy + r * .48); ctx.closePath(); ctx.fill(); ctx.restore(); }
 
 /* ---------------- Desafios de fotos ---------------- */
 /* {donos} é trocado pelo nome dos anfitriões (ou por "os noivos", "a debutante"…). */
@@ -1428,36 +1559,40 @@ async function sortearDesafio(sync, reservados, evitar) {
 
 /** Câmera em tela cheia com um desafio. onFoto(arquivo, desafio|null) recebe a foto aceita. */
 function abrirCamera(sync, { reservados, onFoto }) {
-  const m = sync.meta, el = document.createElement('div'); el.className = 'cam';
-  el.innerHTML = `<div class="cam-stage"><video playsinline muted autoplay></video><img class="cam-shot" alt="Foto tirada" hidden><div class="cam-msg" hidden></div></div>
+  const m = sync.meta, comDs = desafiosAtivos(m), comVideo = m.videos, el = document.createElement('div'); el.className = 'cam';
+  el.innerHTML = `<div class="cam-stage"><video playsinline muted autoplay></video><img class="cam-shot" alt="Foto tirada" hidden><video class="cam-shot cam-rev" playsinline loop controls hidden></video><div class="cam-tempo" hidden><b></b><i></i></div><div class="cam-msg" hidden></div></div>
     <div class="cam-top"><button class="icon-btn light" data-c="close" aria-label="Fechar câmera">${ic('x')}</button><span class="cam-count"></span><button class="icon-btn light" data-c="torch" aria-label="Ligar luz" hidden>${ic('luz')}</button></div>
     <div class="cam-ch" aria-live="polite"></div>
-    <div class="cam-bar" data-live><label class="icon-btn light cam-side" title="Usar a câmera do aparelho">${ic('phone')}<input class="sr" type="file" accept="image/*" capture="environment" data-native></label><button class="cam-shoot" data-c="shoot" aria-label="Tirar foto" disabled></button><button class="icon-btn light cam-side" data-c="flip" aria-label="Virar câmera">${ic('virar')}</button></div>
+    ${comVideo ? `<div class="cam-modo" role="tablist"><button data-m="foto" class="on">Foto</button><button data-m="video">Vídeo</button></div>` : ''}<div class="cam-bar" data-live><label class="icon-btn light cam-side" title="Usar a câmera do aparelho">${ic('phone')}<input class="sr" type="file" accept="image/*" capture="environment" data-native></label><button class="cam-shoot" data-c="shoot" aria-label="Tirar foto" disabled></button><button class="icon-btn light cam-side" data-c="flip" aria-label="Virar câmera">${ic('virar')}</button></div>
     <div class="cam-bar" data-review hidden><button class="btn lg glass" data-c="retake">Refazer</button><button class="btn lg" data-c="use">${ic('check')} Usar foto</button></div>`;
   document.body.appendChild(el); document.body.classList.add('noscroll');
-  const video = $('video', el), shot = $('.cam-shot', el), box = $('.cam-ch', el), msg = $('.cam-msg', el), live = $('[data-live]', el), review = $('[data-review]', el), shoot = $('.cam-shoot', el), torchB = $('[data-c=torch]', el);
-  let stream = null, facing = 'environment', closed = false, atual = null, livre = false, foto = null, fotoURL = '', torch = false, pedido = 0;
+  const video = $('video', el), shot = $('img.cam-shot', el), rev = $('.cam-rev', el), tempo = $('.cam-tempo', el), modoB = $('.cam-modo', el), box = $('.cam-ch', el), msg = $('.cam-msg', el), live = $('[data-live]', el), review = $('[data-review]', el), shoot = $('.cam-shoot', el), torchB = $('[data-c=torch]', el);
+  let stream = null, facing = 'environment', closed = false, atual = null, livre = false, foto = null, fotoURL = '', torch = false, pedido = 0, modo = 'foto', rec = null, gravado = 0, tGrav = null, descartar = false;
   const usados = () => new Set(reservados());
   const parar = () => { stream && stream.getTracks().forEach(t => t.stop()); stream = null; };
   function close() {
-    if (closed) return; closed = true; parar(); clearInterval(poll); if (fotoURL) URL.revokeObjectURL(fotoURL);
+    if (closed) return; closed = true; descartar = true; clearInterval(tGrav); if (rec && rec.state !== 'inactive') rec.stop(); parar(); clearInterval(poll); rev.pause(); if (fotoURL) URL.revokeObjectURL(fotoURL);
     document.removeEventListener('visibilitychange', vis); document.removeEventListener('keydown', key); el.remove();
     if (!$('.modal-bg') && !$('.lb') && !$('.ss')) document.body.classList.remove('noscroll');
   }
   function drawCh(aviso = '') {
+    if (!comDs) { box.innerHTML = ''; return; }
     const p = progressoDesafios(sync);
     $('.cam-count', el).textContent = `${p.feitos} de ${p.total} desafios cumpridos`;
-    if (livre) box.innerHTML = `<p class="cam-eb">Foto livre</p><h2>Fotografe o que quiser</h2><div class="cam-acts"><button data-c="next">${ic('sparkle', 16)} Quero um desafio</button></div>`;
-    else if (atual) box.innerHTML = `<p class="cam-eb">${aviso ? esc(aviso) : 'Seu desafio'}</p><h2>${esc(desafioTexto(sync.meta, atual.texto))}</h2><div class="cam-acts"><button data-c="next">${ic('refresh', 16)} Trocar desafio</button><button data-c="free">Foto livre</button></div>`;
-    else box.innerHTML = `<p class="cam-eb">Parabéns!</p><h2>${p.feitos >= p.total ? 'Todos os desafios já foram cumpridos' : 'Os desafios que faltam já estão com você'}</h2><p class="cam-p">Continue registrando a festa com fotos livres.</p>`;
+    if (livre) box.innerHTML = `<p class="cam-eb">Livre</p><h2>${comVideo ? 'Fotografe ou filme o que quiser' : 'Fotografe o que quiser'}</h2><div class="cam-acts"><button data-c="next">${ic('sparkle', 16)} Quero um desafio</button></div>`;
+    else if (atual) box.innerHTML = `<p class="cam-eb">${aviso ? esc(aviso) : 'Seu desafio'}</p><h2>${esc(desafioTexto(sync.meta, atual.texto))}</h2><div class="cam-acts"><button data-c="next">${ic('refresh', 16)} Trocar desafio</button><button data-c="free">Sem desafio</button></div>`;
+    else box.innerHTML = `<p class="cam-eb">Parabéns!</p><h2>${p.feitos >= p.total ? 'Todos os desafios já foram cumpridos' : 'Os desafios que faltam já estão com você'}</h2><p class="cam-p">Continue registrando a festa do seu jeito.</p>`;
     box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
   }
-  async function novo(aviso) { livre = false; atual = await sortearDesafio(sync, usados(), atual?.id); if (!closed) drawCh(aviso); }
+  async function novo(aviso) { if (!comDs) return drawCh(); livre = false; atual = await sortearDesafio(sync, usados(), atual?.id); if (!closed) drawCh(aviso); }
   async function ligar() {
     const my = ++pedido; parar(); torch = false; torchB.hidden = true; shoot.disabled = true; msg.hidden = true;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('sem suporte');
-      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+      const vc = { facingMode: { ideal: facing }, ...(modo === 'video' ? { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } } : { width: { ideal: 1920 }, height: { ideal: 1440 } }) };
+      if (modo === 'video' && !tipoGravacao()) throw new Error('sem gravação');
+      let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: modo === 'video', video: vc }); }
+      catch (e) { if (modo !== 'video') throw e; s = await navigator.mediaDevices.getUserMedia({ audio: false, video: vc }); toast('Sem acesso ao microfone: o vídeo vai sair sem som.', 'err'); }
       if (closed || my !== pedido) { s.getTracks().forEach(t => t.stop()); return; }
       stream = s; video.srcObject = s; video.classList.toggle('mirror', facing === 'user');
       await video.play().catch(() => {}); shoot.disabled = false;
@@ -1465,21 +1600,37 @@ function abrirCamera(sync, { reservados, onFoto }) {
     } catch (e) {
       if (closed || my !== pedido) return;
       msg.hidden = false;
-      msg.innerHTML = `<p>${e.name === 'NotAllowedError' ? 'O navegador não liberou a câmera aqui.' : 'Não foi possível abrir a câmera aqui.'} Sem problema: use a câmera do aparelho e o desafio continua valendo.</p><label class="btn lg">${ic('camera')} Abrir câmera do aparelho<input class="sr" type="file" accept="image/*" capture="environment" data-native></label>`;
+      msg.innerHTML = `<p>${e.name === 'NotAllowedError' ? 'O navegador não liberou a câmera aqui.' : 'Não foi possível abrir a câmera aqui.'} Sem problema: use a câmera do aparelho${comDs ? ' e o desafio continua valendo' : ''}.</p><label class="btn lg">${ic('camera')} ${modo === 'video' ? 'Filmar com o aparelho' : 'Abrir câmera do aparelho'}<input class="sr" type="file" accept="${modo === 'video' ? 'video/*' : 'image/*'}" capture="environment" data-native></label>`;
     }
   }
   function revisar(blob) {
     foto = blob; if (fotoURL) URL.revokeObjectURL(fotoURL); fotoURL = URL.createObjectURL(blob);
-    shot.src = fotoURL; shot.hidden = false; video.hidden = true; msg.hidden = true; live.hidden = true; review.hidden = false; box.classList.add('rev');
+    const v = ehVideo(blob); shot.hidden = v; rev.hidden = !v; if (v) { rev.src = fotoURL; rev.play().catch(() => {}); } else shot.src = fotoURL;
+    $('[data-c=use]', el).innerHTML = `${ic('check')} Usar ${v ? 'vídeo' : 'foto'}`; if (modoB) modoB.hidden = true; video.hidden = true; msg.hidden = true; live.hidden = true; review.hidden = false; box.classList.add('rev');
   }
-  function voltar() { foto = null; shot.hidden = true; video.hidden = false; live.hidden = false; review.hidden = true; box.classList.remove('rev'); if (!stream || stream.getVideoTracks()[0]?.readyState !== 'live') ligar(); }
+  function voltar() { foto = null; gravado = 0; shot.hidden = true; rev.pause(); rev.hidden = true; if (modoB) modoB.hidden = false; video.hidden = false; live.hidden = false; review.hidden = true; box.classList.remove('rev'); if (!stream || stream.getVideoTracks()[0]?.readyState !== 'live') ligar(); }
+  /* gravação: para sozinha aos 30 segundos */
+  function gravar() {
+    if (rec && rec.state === 'recording') { if (Date.now() - gravar.t0 > 1000) rec.stop(); return; }
+    if (!stream || shoot.disabled) return;
+    const pedacos = []; descartar = false;
+    try { rec = gravador(stream); } catch { return toast('Este celular não grava vídeo por aqui. Use o botão do aparelho.', 'err'); }
+    rec.ondataavailable = e => { if (e.data.size) pedacos.push(e.data); };
+    rec.onstop = () => { clearInterval(tGrav); el.classList.remove('gravando'); tempo.hidden = true; shoot.setAttribute('aria-label', 'Gravar vídeo'); if (descartar || closed) return; gravado = Math.min(VID_MAX, (Date.now() - gravar.t0) / 1000); revisar(new Blob(pedacos, { type: rec.mimeType.split(';')[0] })); };
+    rec.start(1000); gravar.t0 = Date.now(); el.classList.add('gravando'); tempo.hidden = false; shoot.setAttribute('aria-label', 'Parar gravação');
+    const tique = () => { const t = (Date.now() - gravar.t0) / 1000; $('i', tempo).style.width = Math.min(100, t / VID_MAX * 100) + '%'; $('b', tempo).textContent = `0:${String(Math.min(VID_MAX, Math.floor(t))).padStart(2, '0')} de 0:30`; if (t >= VID_MAX && rec.state === 'recording') rec.stop(); };
+    tique(); tGrav = setInterval(tique, 100);
+  }
   const tirar = () => {
+    if (modo === 'video') return gravar();
     if (!video.videoWidth || shoot.disabled) return;
     const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0);
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     c.toBlob(b => { if (b && !closed) revisar(b); }, 'image/jpeg', .95);
   };
   el.addEventListener('click', async e => {
+    const mb = e.target.closest('[data-m]');
+    if (mb && mb.dataset.m !== modo) { modo = mb.dataset.m; $$('[data-m]', el).forEach(b => b.classList.toggle('on', b === mb)); el.classList.toggle('video', modo === 'video'); $('[data-live] [data-native]', el).accept = modo === 'video' ? 'video/*' : 'image/*'; shoot.setAttribute('aria-label', modo === 'video' ? 'Gravar vídeo' : 'Tirar foto'); return ligar(); }
     const a = e.target.closest('[data-c]')?.dataset.c; if (!a) return;
     if (a === 'close') close();
     else if (a === 'next') novo();
@@ -1488,17 +1639,17 @@ function abrirCamera(sync, { reservados, onFoto }) {
     else if (a === 'torch') { try { torch = !torch; await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }); torchB.classList.toggle('on', torch); } catch { torch = false; } }
     else if (a === 'shoot') tirar();
     else if (a === 'retake') voltar();
-    else if (a === 'use' && foto) { const d = livre || !atual ? null : { id: atual.id, texto: desafioTexto(sync.meta, atual.texto) }; const f = new File([foto], `camera_${stamp(Date.now())}.jpg`, { type: foto.type || 'image/jpeg' }); close(); onFoto(f, d); }
+    else if (a === 'use' && foto) { const d = livre || !atual ? null : { id: atual.id, texto: desafioTexto(sync.meta, atual.texto) }; const v = ehVideo(foto), g = gravado; liberarAudio(); const f = new File([foto], v ? foto.name || `video_${stamp(Date.now())}.${/mp4/.test(foto.type) ? 'mp4' : 'webm'}` : `camera_${stamp(Date.now())}.jpg`, { type: foto.type || (v ? 'video/mp4' : 'image/jpeg') }); close(); onFoto(f, d, v ? { gravado: g } : {}); }
   });
   el.addEventListener('change', e => { if (e.target.matches('[data-native]')) { const f = e.target.files[0]; e.target.value = ''; if (f) revisar(f); } });
-  const vis = () => { if (!document.hidden && !foto && (!stream || stream.getVideoTracks()[0]?.readyState !== 'live')) ligar(); };
+  const vis = () => { if (document.hidden) { if (rec && rec.state === 'recording') rec.stop(); return; } if (!foto && (!stream || stream.getVideoTracks()[0]?.readyState !== 'live')) ligar(); };
   const key = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('visibilitychange', vis); document.addEventListener('keydown', key);
   /* se outro convidado cumprir este desafio enquanto a câmera está aberta, troca por um que ainda falta */
-  const conferir = () => { if (closed || foto || livre || !atual) return; if (!desafiosAbertos(sync, usados()).some(d => d.id === atual.id)) novo('Esse já foi cumprido, aqui vai outro'); };
+  const conferir = () => { if (closed || foto || livre || !atual || (rec && rec.state === 'recording')) return; if (!desafiosAbertos(sync, usados()).some(d => d.id === atual.id)) novo('Esse já foi cumprido, aqui vai outro'); };
   const poll = setInterval(async () => { if (document.hidden || closed) return; try { await sync.refresh(); } catch {} conferir(); }, 20000);
   state.cleanup.push(close);
-  box.innerHTML = '<p class="cam-eb">Sorteando seu desafio…</p>';
+  if (comDs) box.innerHTML = '<p class="cam-eb">Sorteando seu desafio…</p>';
   ligar();
   (async () => {
     // confere na nuvem o que já foi cumprido antes de sortear (sem travar quem está com internet lenta)
@@ -1514,7 +1665,7 @@ function desafiosHTML(sync, camHref) {
   const falta = p.total - p.feitos;
   return `<section class="sec"><div class="sec-t"><h2 class="ttl">Desafios</h2></div>
     <div class="card ds-prog"><div><b>${p.feitos} de ${p.total} desafios cumpridos</b><p class="muted small">${falta ? 'Abra a câmera para descobrir o seu. Cada vez aparece um que ninguém fez ainda.' : 'Os convidados cumpriram todos. Que festa!'}</p><div class="progress"><i style="width:${p.total ? p.feitos / p.total * 100 : 0}%"></i></div></div>${m.aberto ? `<a class="btn" href="${camHref}">${ic('camera', 18)} Receber um desafio</a>` : ''}</div>
-    ${feitos.length ? `<div class="ds-grid">${feitos.map(d => `<button class="card ds-card" ${d.it && itemStatus(m, d.it) === 'visivel' ? `data-dk="${esc(d.it.key)}"` : 'disabled'}>${d.it && d.it.blob && itemStatus(m, d.it) === 'visivel' ? `<img src="${itemURL(d.it)}" alt="" loading="lazy">` : `<span class="ds-ph">${ic('image', 26)}</span>`}<span class="ds-tx"><b>${esc(desafioTexto(m, d.texto))}</b><small>${ic('check', 14)} ${esc(d.it?.autor || 'Um convidado')}</small></span></button>`).join('')}</div>` : '<div class="gempty"><p>Nenhum desafio cumprido ainda. Quem será a primeira pessoa?</p></div>'}</section>`;
+    ${feitos.length ? `<div class="ds-grid">${feitos.map(d => `<button class="card ds-card" ${d.it && itemStatus(m, d.it) === 'visivel' ? `data-dk="${esc(d.it.key)}"` : 'disabled'}>${d.it && d.it.blob && itemStatus(m, d.it) === 'visivel' ? `<img src="${itemURL(d.it)}" alt="" loading="lazy">${seloVideo(d.it)}` : `<span class="ds-ph">${ic('image', 26)}</span>`}<span class="ds-tx"><b>${esc(desafioTexto(m, d.texto))}</b><small>${ic('check', 14)} ${esc(d.it?.autor || 'Um convidado')}</small></span></button>`).join('')}</div>` : '<div class="gempty"><p>Nenhum desafio cumprido ainda. Quem será a primeira pessoa?</p></div>'}</section>`;
 }
 
 /** Gestão dos desafios (administrador e anfitriões) */
@@ -1533,7 +1684,7 @@ function desafiosView(box, sync) {
   };
   function full() {
     box.innerHTML = `<div class="pz"><section class="card pz-sec"><h3>Desafios de fotos</h3><p class="muted">Quando o convidado abre a câmera, aparece um desafio que ninguém cumpriu ainda.</p>
-        <label class="switch"><input type="checkbox" id="dsOn" ${w.ativo ? 'checked' : ''}><span class="knob"></span><span><b>Mostrar desafios na câmera</b><span class="d">Desligado, o convidado usa a câmera comum do celular.</span></span></label>
+        <label class="switch"><input type="checkbox" id="dsOn" ${w.ativo ? 'checked' : ''}><span class="knob"></span><span><b>Mostrar desafios na câmera</b><span class="d">Desligado, a câmera abre sem desafio.</span></span></label>
         <label class="switch"><input type="checkbox" id="dsRep" ${w.repetir ? 'checked' : ''}><span class="knob"></span><span><b>Começar outra rodada quando todos forem cumpridos</b><span class="d">Desligado, depois do último desafio as fotos passam a ser livres.</span></span></label>
         <div id="dsProg"></div></section>
       <section class="card pz-sec"><h3>Lista</h3><p class="muted">Edite à vontade. Escreva <b>{donos}</b> onde deve entrar ${esc(desafioTexto(sync.meta, '{donos}'))}. Ocultar ou excluir uma foto libera o desafio dela outra vez.</p>
@@ -1664,7 +1815,7 @@ class EventSync {
     this.id = id; this.token = token; this.gh = new GH(token); this.metaOnly = metaOnly;
     this.meta = null; this.metaRaw = null; this.items = new Map(); this.gists = []; this.ls = {}; this.loaded = false;
     this.assets = { capa: '', fundo: '', donos: '' }; this.assetRaw = {}; this._p = null;
-    this.names = new Set(); this.lastSync = 0; this.assetNames = metaOnly ? ['capa', 'fundo'] : ['capa', 'fundo', 'donos'];
+    this.names = new Set(); this.chunks = new Map(); this.baixando = new Map(); this.lastSync = 0; this.assetNames = metaOnly ? ['capa', 'fundo'] : ['capa', 'fundo', 'donos'];
   }
   on(ev, fn) { (this.ls[ev] = this.ls[ev] || []).push(fn); const off = () => { this.ls[ev] = (this.ls[ev] || []).filter(f => f !== fn); }; state.cleanup.push(off); return off; }
   emit(ev, ...a) { (this.ls[ev] || []).slice().forEach(f => { try { f(...a); } catch (e) { console.error(e); } }); }
@@ -1685,7 +1836,8 @@ class EventSync {
     const mine = list.filter(g => g.id === this.id || (g.description || '').includes(TAG_PART(this.id)));
     const main = mine.find(g => g.id === this.id);
     if (!main) throw new AppError('Evento não encontrado. Ele pode ter sido excluído.', '404');
-    this.gists = mine.map(g => ({ id: g.id, created: g.created_at, main: g.id === this.id, count: Object.keys(g.files).filter(isItem).length }));
+    this.gists = mine.map(g => ({ id: g.id, created: g.created_at, main: g.id === this.id, itens: Object.keys(g.files).filter(isItem).length, count: Object.keys(g.files).reduce((n, f) => n + (isItem(f) ? 1 : isChunk(f) ? VID_PESO : 0), 0) }));
+    this.chunks = new Map(mine.flatMap(g => Object.entries(g.files).filter(([n]) => isChunk(n)).map(([n, f]) => [n, { raw: f.raw_url, gistId: g.id }])));
     const raw = main.files['evento.json'] && main.files['evento.json'].raw_url;
     if (raw && raw !== this.metaRaw) {
       const m = normalizeMeta(await fetchRaw(raw));
@@ -1717,7 +1869,7 @@ class EventSync {
     for (const g of mine) for (const [n, f] of Object.entries(g.files)) if (isItem(n)) remote.set(n, { gistId: g.id, raw: f.raw_url });
     let removed = false;
     // evento arquivado: as fotos saíram da nuvem, mas as cópias locais (IndexedDB) são mantidas
-    if (!this.meta || !this.meta.arquivado) for (const k of [...this.items.keys()]) if (!remote.has(k)) { this.items.delete(k); DB.del('items', this.id + '|' + k); removed = true; }
+    if (!this.meta || !this.meta.arquivado) for (const k of [...this.items.keys()]) if (!remote.has(k)) { this.items.delete(k); DB.del('items', this.id + '|' + k); DB.del('assets', this.videoKey(k)); removed = true; }
     for (const [n, info] of remote) { const p = this.items.get(n); if (p && p.gistId !== info.gistId) p.gistId = info.gistId; }
     const missing = [...remote].filter(([n]) => !this.items.has(n));
     if (removed && !missing.length) this.emit('items', []);
@@ -1729,6 +1881,7 @@ class EventSync {
           const j = await fetchRaw(info.raw), mm = n.match(ITEM_RE), kind = KIND[mm[1]];
           const rec = { key: this.id + '|' + n, eventId: this.id, file: n, gistId: info.gistId, kind, autor: (j.autor || '').slice(0, 60), msg: (j.msg || '').slice(0, 400), ts: j.ts || +mm[2], w: j.w || 0, h: j.h || 0, gid: String(j.gid || '').slice(0, 24), desafio: String(j.desafio?.texto || '').slice(0, 160) };
           if (kind !== 'recado') { if (!j.img) return; rec.blob = dataURLtoBlob(j.img); }
+          if (mm[1] === 'v') { const v = j.video || {}; if (!Array.isArray(v.partes) || !v.partes.every(isChunk)) return; rec.video = { dur: +v.dur || 0, mime: /^video\/[\w-]+$/.test(v.mime) ? v.mime : 'video/mp4', size: +v.size || 0, partes: v.partes }; }
           await DB.put('items', rec);
           this.items.set(n, rec); added.push(rec); this.emit('item', rec);
         } catch (e) { console.warn('Falha ao baixar', n, e); }
@@ -1739,6 +1892,29 @@ class EventSync {
   }
   list(kind) { return [...this.items.values()].filter(i => !kind || (Array.isArray(kind) ? kind.includes(i.kind) : i.kind === kind)).sort((a, b) => b.ts - a.ts); }
   visible(kind) { return this.list(kind).filter(p => itemStatus(this.meta, p) === 'visivel'); }
+  videoKey(file) { return `${this.id}|v|${file}`; }
+  /** Devolve o arquivo do vídeo: do aparelho, se já foi visto, ou juntando as partes guardadas na nuvem. */
+  video(p, onProg) {
+    if (!this.baixando.has(p.file)) this.baixando.set(p.file, this._video(p, onProg).finally(() => this.baixando.delete(p.file)));
+    return this.baixando.get(p.file);
+  }
+  async _video(p, onProg) {
+    const key = this.videoKey(p.file), c = await DB.get('assets', key); if (c && c.data) return c.data;
+    if (this.meta?.arquivado) throw new AppError('Este vídeo saiu da nuvem e não está salvo neste aparelho.', 'sem');
+    if (!p.video.partes.every(n => this.chunks.has(n))) await this.refresh({ force: true });
+    const L = p.video.partes, buf = new Array(L.length); let ok = 0;
+    if (!L.length || !L.every(n => this.chunks.has(n))) throw new AppError('O vídeo ainda não terminou de chegar. Tente em instantes.', 'sem');
+    await pool(L.map((n, i) => [n, i]), 2, async ([n, i]) => { const b = atob((await fetchRaw(this.chunks.get(n).raw, false)).trim()), u = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) u[k] = b.charCodeAt(k); buf[i] = u; onProg && onProg(++ok / L.length); });
+    const blob = new Blob(buf, { type: p.video.mime }); if (p.video.size && blob.size !== p.video.size) throw new AppError('O vídeo chegou incompleto. Tente de novo.', 'sem');
+    await DB.put('assets', { key, eventId: this.id, data: blob }); return blob;
+  }
+  /** Apaga da nuvem um item e, se for vídeo, todas as partes dele. */
+  async apagar(it) {
+    const por = new Map([[it.gistId, [it.file]]]);
+    if (it.video) it.video.partes.forEach(n => { const c = this.chunks.get(n); if (c) por.set(c.gistId, [...(por.get(c.gistId) || []), n]); });
+    for (const [g, fs] of por) await this.gh.update(g, { files: Object.fromEntries(fs.map(f => [f, null])) });
+    if (it.video) DB.del('assets', this.videoKey(it.file));
+  }
   removeLocal(file) { const it = this.items.get(file); if (!it) return; this.items.delete(file); this.names.delete(file); DB.del('items', it.key); this.emit('items', []); }
   pickTarget(n) {
     const c = this.gists.filter(g => g.count + n <= MAX_FILES_PER_GIST).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
@@ -1919,36 +2095,46 @@ function registerSW() {
 }
 
 /* ---------------- Lightbox ---------------- */
-function openLightbox(list, index) {
+function openLightbox(list, index, sync = [...state.syncs.values()].find(s => !s.metaOnly && list[0] && s.id === list[0].eventId)) {
   if (!list.length) return;
   let i = Math.max(0, index);
   const el = document.createElement('div'); el.className = 'lb';
   el.innerHTML = `<div class="lb-top"><span class="lb-count"></span><div class="row" style="gap:4px"><button class="icon-btn light" data-a="share" title="Compartilhar">${ic('share')}</button><button class="icon-btn light" data-a="dl" title="Baixar">${ic('download')}</button><button class="icon-btn light" data-a="close" title="Fechar">${ic('x')}</button></div></div>
-    <div class="lb-stage"><button class="lb-nav prev" data-a="prev" aria-label="Anterior">${ic('chevL', 26)}</button><img class="lb-img" alt=""><button class="lb-nav next" data-a="next" aria-label="Próxima">${ic('chevR', 26)}</button></div><div class="lb-cap"></div>`;
+    <div class="lb-stage"><button class="lb-nav prev" data-a="prev" aria-label="Anterior">${ic('chevL', 26)}</button><img class="lb-img" alt=""><video class="lb-vid" controls playsinline hidden></video><div class="lb-carga" hidden><span></span></div><button class="lb-nav next" data-a="next" aria-label="Próxima">${ic('chevR', 26)}</button></div><div class="lb-cap"></div>`;
   document.body.appendChild(el); document.body.classList.add('noscroll');
   const img = $('.lb-img', el), cap = $('.lb-cap', el), cnt = $('.lb-count', el);
-  const fname = p => `foto_${stamp(p.ts)}${p.autor ? '_' + slug(p.autor) : ''}.jpg`;
+  const vid = $('.lb-vid', el), carga = $('.lb-carga', el), fname = p => `${p.video ? 'video' : 'foto'}_${stamp(p.ts)}${p.autor ? '_' + slug(p.autor) : ''}.${p.video ? videoExt(p) : 'jpg'}`;
+  let vez = 0, vurl = ''; const arquivo = p => p.video ? sync.video(p) : Promise.resolve(p.blob);
+  const pararV = () => { vid.pause(); vid.hidden = true; vid.onerror = null; vid.removeAttribute('src'); if (vurl) URL.revokeObjectURL(vurl); vurl = ''; carga.hidden = true; img.hidden = false; };
+  const tocar = async p => {
+    const my = ++vez, diz = t => { if (my === vez) { carga.hidden = !t; carga.firstChild.textContent = t; } }; diz('Carregando vídeo…');
+    try {
+      const b = await sync.video(p, x => diz(`Carregando vídeo… ${Math.round(x * 100)}%`)); if (my !== vez || !el.isConnected) return;
+      vurl = URL.createObjectURL(b); vid.onerror = () => { vid.hidden = true; img.hidden = false; diz('Este aparelho não reproduz o vídeo. Toque em baixar para assistir.'); }; vid.src = vurl; vid.hidden = false; img.hidden = true; diz(''); vid.play().catch(() => {});
+    } catch (e) { diz(e.message || 'Não foi possível carregar o vídeo.'); }
+  };
   const show = () => {
-    const p = list[i]; img.src = itemURL(p);
+    const p = list[i]; vez++; pararV(); img.src = itemURL(p); if (p.video) tocar(p);
     cnt.textContent = `${i + 1} de ${list.length}`;
     cap.innerHTML = `${p.desafio ? `<span class="lb-ds">${ic('desafio', 15)} ${esc(p.desafio)}</span>` : ''}${p.autor ? `<b>${esc(p.autor)}</b>` : ''}${p.msg ? `<p>${esc(p.msg)}</p>` : ''}<small>${esc(ago(p.ts))}</small>`;
   };
   const go = d => { i = (i + d + list.length) % list.length; show(); };
-  const close = () => { el.remove(); document.removeEventListener('keydown', key); if (!$('.modal-bg') && !$('.ss')) document.body.classList.remove('noscroll'); };
+  const close = () => { vez++; pararV(); el.remove(); document.removeEventListener('keydown', key); if (!$('.modal-bg') && !$('.ss')) document.body.classList.remove('noscroll'); };
   const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); };
   el.addEventListener('click', async e => {
     const a = e.target.closest('[data-a]')?.dataset.a, p = list[i];
     if (a === 'close') close(); else if (a === 'prev') go(-1); else if (a === 'next') go(1);
-    else if (a === 'dl') saveBlob(p.blob, fname(p));
+    else if (a === 'dl') { try { saveBlob(await arquivo(p), fname(p)); } catch (err) { toast(err.message, 'err'); } }
     else if (a === 'share') {
-      const file = new File([p.blob], fname(p), { type: 'image/jpeg' });
+      let b; try { b = await arquivo(p); } catch (err) { return toast(err.message, 'err'); }
+      const file = new File([b], fname(p), { type: p.video ? p.video.mime : 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} }
-      else saveBlob(p.blob, fname(p));
+      else saveBlob(b, fname(p));
     }
     else if (e.target.classList.contains('lb-stage')) close();
   });
   let sx = null, sy = null;
-  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchstart', e => { if (e.target === vid && e.touches[0].clientY > vid.getBoundingClientRect().bottom - 90) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (dy > 90) close(); sx = null; });
   document.addEventListener('keydown', key);
   state.cleanup.push(close);
@@ -1963,16 +2149,16 @@ function openSlideshow(sync, uploadUrl) {
   el.style.setProperty('--accent', m0.cor); el.style.setProperty('--accent-ink', inkFor(m0.cor));
   el.style.setProperty('--tfont', T.font + ',serif'); el.style.setProperty('--ttr', T.upper ? 'uppercase' : 'none'); el.style.setProperty('--tls', T.script ? '0' : '-.01em');
   el.style.setProperty('--ss-fade', SS_FADE + 'ms');
-  const foto = '<div class="ss-layer ss-photo"><canvas class="ss-bg" width="48" height="30"></canvas><img class="ss-img" alt=""></div>';
+  const foto = '<div class="ss-layer ss-photo"><canvas class="ss-bg" width="48" height="30"></canvas><img class="ss-img" alt=""><video class="ss-vid" playsinline muted hidden></video></div>';
   el.innerHTML = `<div class="ss-stage">${foto}${foto}<div class="ss-layer ss-quote"><div><blockquote></blockquote><p></p></div></div>
       <div class="ss-layer ss-title"><div class="ss-title-bg"></div><div class="ss-title-in"><p class="ss-tipo"></p><h1></h1><i></i><p class="ss-data"></p></div></div></div>
     <div class="ss-sign"><span><i></i>Ao vivo</span><h2></h2></div>
-    <div class="ss-ctrl"><button class="icon-btn light" data-a="pause" aria-label="Pausar">${ic('pause')}</button><button class="icon-btn light" data-a="fs" aria-label="Tela cheia">${ic('max')}</button><button class="icon-btn light" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
+    <div class="ss-ctrl"><button class="icon-btn light" data-a="som" aria-label="Ligar som dos vídeos" title="Som dos vídeos">${ic('mudo')}</button><button class="icon-btn light" data-a="pause" aria-label="Pausar">${ic('pause')}</button><button class="icon-btn light" data-a="fs" aria-label="Tela cheia">${ic('max')}</button><button class="icon-btn light" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
     <div class="ss-cap"></div>
     ${m0.aberto ? `<div class="ss-qr">${qrSVG(uploadUrl)}<b>Aponte a câmera e envie suas fotos</b></div>` : ''}`;
   document.body.appendChild(el); document.body.classList.add('noscroll');
   const photos = $$('.ss-photo', el), cap = $('.ss-cap', el), quote = $('.ss-quote', el), title = $('.ss-title', el), sign = $('.ss-sign', el);
-  let z = 1, cur = 0, order = [], notes = [], idx = -1, nIdx = -1, count = 0, priority = [], paused = false, timer = null, uiTimer = null, capTimer = null, closed = false, busy = false, again = false, lock = null, vazio = true;
+  let z = 1, cur = 0, order = [], notes = [], idx = -1, nIdx = -1, count = 0, priority = [], paused = false, timer = null, uiTimer = null, capTimer = null, closed = false, busy = false, again = false, lock = null, vazio = true, mudo = true, tocando = null;
   const rebuild = () => { order = sync.visible(['foto', 'previa']); notes = sync.meta?.recados ? sync.visible('recado') : []; };
   const nomes = () => {
     const m = sync.meta || m0, d = [fmtDate(m.data), m.local].filter(Boolean).join(' · ');
@@ -1985,7 +2171,7 @@ function openSlideshow(sync, uploadUrl) {
   const mostrar = async layer => {
     layer.style.zIndex = ++z; void layer.offsetWidth; layer.classList.add('on');
     await sleep(SS_FADE + 60);
-    $$('.ss-layer', el).forEach(l => { if (l !== layer) l.classList.remove('on'); });
+    $$('.ss-layer', el).forEach(l => { if (l !== layer) { l.classList.remove('on'); const v = $('video', l); if (v) v.pause(); } });
   };
   const legenda = html => { clearTimeout(capTimer); cap.classList.remove('on'); capTimer = setTimeout(() => { cap.innerHTML = html; if (html) cap.classList.add('on'); }, 700); };
   const slideFoto = async p => {
@@ -1994,10 +2180,16 @@ function openSlideshow(sync, uploadUrl) {
     try { await Promise.race([img.decode(), sleep(6000)]); } catch { return false; }
     if (closed) return false;
     try { const c = cv.getContext('2d'), r = Math.max(48 / img.naturalWidth, 30 / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r; c.drawImage(img, (48 - w) / 2, (30 - h) / 2, w, h); } catch {}
-    void img.offsetWidth; img.classList.add('zoom');
+    /* vídeo: espera baixar com a foto anterior na tela; se demorar, mostra a imagem de capa */
+    const v = $('video', layer); let dur = 0; v.pause(); v.hidden = true; if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); }
+    if (p.video) try {
+      const b = await Promise.race([sync.video(p), sleep(15000)]); if (closed) return false;
+      if (b) { const pr = esperar(v, 'canplay', 6000); v.src = URL.createObjectURL(b); v.load(); await pr; v.muted = mudo; await v.play().catch(() => { v.muted = true; return v.play(); }); v.hidden = false; dur = Math.min(VID_MAX, p.video.dur); tocando = v; }
+    } catch (e) { console.warn('Vídeo no telão', e); }
+    void img.offsetWidth; if (!dur) img.classList.add('zoom');
     legenda(`${p.desafio ? `<span class="ss-ds">${ic('desafio', 18)} ${esc(p.desafio)}</span>` : ''}${p.autor ? `<b>${esc(p.autor)}</b>` : ''}${p.msg ? `<p>${esc(p.msg)}</p>` : ''}`);
     sign.classList.toggle('on', count % 5 !== 0);
-    await mostrar(layer); return true;
+    await mostrar(layer); return dur ? Math.max(600, dur * 1000 - SS_FADE) : true;
   };
   const slideRecado = async n => {
     $('blockquote', quote).textContent = n.msg; $('p', quote).textContent = n.autor || 'Um convidado';
@@ -2016,7 +2208,8 @@ function openSlideshow(sync, uploadUrl) {
         let p = priority.shift();
         if (p) { const k = order.findIndex(x => x.key === p.key); if (k >= 0) idx = k; else p = null; }
         if (!p) { idx = (idx + 1) % order.length; p = order[idx]; }
-        if (!await slideFoto(p)) espera = 100;
+        const ok = await slideFoto(p); if (!ok) espera = 100; else if (ok !== true) espera = ok;
+        const px = priority[0] || order[(idx + 1) % order.length]; if (px?.video) sync.video(px).catch(() => {});
       }
     } catch (e) { console.warn('Telão', e); }
     busy = false; if (closed) return;
@@ -2028,7 +2221,7 @@ function openSlideshow(sync, uploadUrl) {
     const vis = added.filter(p => p.kind !== 'recado' && itemStatus(sync.meta, p) === 'visivel');
     if (vis.length) {
       priority.push(...vis);
-      const b = document.createElement('div'); b.className = 'ss-new'; b.textContent = plural(vis.length, 'nova foto', 'novas fotos');
+      const b = document.createElement('div'); b.className = 'ss-new'; b.textContent = vis.every(p => p.video) ? plural(vis.length, 'novo vídeo', 'novos vídeos') : vis.some(p => p.video) ? 'Novas fotos e vídeos' : plural(vis.length, 'nova foto', 'novas fotos');
       el.appendChild(b); setTimeout(() => b.remove(), 4500);
       if (vazio && !paused) next();
     }
@@ -2039,8 +2232,8 @@ function openSlideshow(sync, uploadUrl) {
   /* impede a TV/computador de apagar a tela durante a apresentação */
   const acordado = async () => { try { if (!document.hidden && !closed) { lock = await navigator.wakeLock?.request('screen'); if (closed) lock?.release(); } } catch {} };
   document.addEventListener('visibilitychange', acordado); acordado();
-  const close = () => { if (closed) return; closed = true; clearTimeout(timer); clearTimeout(uiTimer); clearTimeout(capTimer); off(); offMeta(); offA(); lock?.release?.().catch(() => {}); document.removeEventListener('visibilitychange', acordado); document.removeEventListener('keydown', key); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); el.remove(); if (!$('.modal-bg') && !$('.lb')) document.body.classList.remove('noscroll'); };
-  const pausar = () => { paused = !paused; const b = $('[data-a=pause]', el); b.innerHTML = ic(paused ? 'play' : 'pause'); b.setAttribute('aria-label', paused ? 'Continuar' : 'Pausar'); if (!paused) next(); else clearTimeout(timer); };
+  const close = () => { if (closed) return; closed = true; $$('video', el).forEach(v => { v.pause(); if (v.src) URL.revokeObjectURL(v.src); }); clearTimeout(timer); clearTimeout(uiTimer); clearTimeout(capTimer); off(); offMeta(); offA(); lock?.release?.().catch(() => {}); document.removeEventListener('visibilitychange', acordado); document.removeEventListener('keydown', key); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); el.remove(); if (!$('.modal-bg') && !$('.lb')) document.body.classList.remove('noscroll'); };
+  const pausar = () => { paused = !paused; const b = $('[data-a=pause]', el); b.innerHTML = ic(paused ? 'play' : 'pause'); b.setAttribute('aria-label', paused ? 'Continuar' : 'Pausar'); if (!paused) next(); else { clearTimeout(timer); tocando?.pause(); } };
   const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') next(); else if (e.key === ' ') { e.preventDefault(); pausar(); } };
   document.addEventListener('keydown', key);
   el.addEventListener('click', e => {
@@ -2048,6 +2241,7 @@ function openSlideshow(sync, uploadUrl) {
     if (a === 'close') close();
     else if (a === 'fs') { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.().catch(() => {}); }
     else if (a === 'pause') pausar();
+    else if (a === 'som') { mudo = !mudo; $$('video', el).forEach(v => { v.muted = mudo; }); const b = $('[data-a=som]', el); b.innerHTML = ic(mudo ? 'mudo' : 'som'); b.setAttribute('aria-label', mudo ? 'Ligar som dos vídeos' : 'Desligar som dos vídeos'); }
   });
   state.cleanup.push(close);
   el.requestFullscreen?.().catch(() => {});
@@ -2071,7 +2265,7 @@ class PhotoGrid {
         const r = p.w && p.h ? p.w / p.h : 0.75;
         el.style.setProperty('--ar', r.toFixed(3)); el.style.setProperty('--rot', hashRot(p.key, 2.5));
         if (this.variant === 'mosaic' && r > 1.15) el.classList.add('w2');
-        el.innerHTML = `<span class="ph"><img alt="${esc(p.autor ? 'Foto de ' + p.autor : 'Foto do evento')}" loading="${i < 12 ? 'eager' : 'lazy'}" decoding="async"></span>${p.desafio ? `<span class="t-ds" title="${esc('Desafio: ' + p.desafio)}">${ic('desafio', 14)}</span>` : ''}<span class="cap">${esc(p.autor || '')}</span>`;
+        el.innerHTML = `<span class="ph"><img alt="${esc((p.video ? 'Vídeo' : 'Foto') + (p.autor ? ' de ' + p.autor : ' do evento'))}" loading="${i < 12 ? 'eager' : 'lazy'}" decoding="async"></span>${p.desafio ? `<span class="t-ds" title="${esc('Desafio: ' + p.desafio)}">${ic('desafio', 14)}</span>` : ''}${seloVideo(p)}<span class="cap">${esc(p.autor || '')}</span>`;
         const img = $('img', el); img.onload = () => img.classList.add('ld'); img.src = itemURL(p);
         this.tiles.set(p.key, el);
       }
@@ -2101,26 +2295,31 @@ function startCountdown(m) {
 }
 /* ---------------- Download em ZIP (com seleção) ---------------- */
 const fmtMB = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
-const ZIP_PART = 150; // fotos por arquivo .zip (evita travar celulares com álbuns grandes)
+const ZIP_PART = 150; // itens por arquivo .zip (evita travar celulares com álbuns grandes)
+const ZIP_BYTES = 200 * 1048576;
 async function zipPhotos(sync, photos, notes, btn) {
-  if (!photos.length && !notes.length) return toast('Selecione pelo menos uma foto.', 'err');
+  if (!photos.length && !notes.length) return toast('Selecione pelo menos um item.', 'err');
   const label = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Preparando…'; }
   try {
     const JSZip = await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'JSZip');
-    const root = slug(sync.meta.nome), prev = slug(sync.meta.albumPrevia), parts = Math.max(1, Math.ceil(photos.length / ZIP_PART));
+    const root = slug(sync.meta.nome), prev = slug(sync.meta.albumPrevia), grupos = [[]]; let peso = 0, falhas = 0;
+    for (const p of photos) { const t = p.video ? p.video.size : p.blob.size, g = grupos[grupos.length - 1]; if (g.length && (g.length >= ZIP_PART || peso + t > ZIP_BYTES)) { grupos.push([p]); peso = t; } else { g.push(p); peso += t; } }
+    const parts = grupos.length, nv = photos.filter(p => p.video).length; let kv = 0;
     for (let i = 0; i < parts; i++) {
       const zip = new JSZip(), dir = zip.folder(root), used = new Set();
-      photos.slice(i * ZIP_PART, (i + 1) * ZIP_PART).forEach(p => {
-        const sub = p.kind === 'previa' ? prev : 'convidados';
+      for (const p of grupos[i]) {
+        const sub = p.kind === 'previa' ? prev : 'convidados'; let arq = p.blob;
+        if (p.video) { if (btn) btn.textContent = `Buscando vídeo ${++kv} de ${nv}…`; try { arq = await sync.video(p); } catch (e) { console.warn('Vídeo fora do ZIP', e); falhas++; continue; } }
         let n = `${sub}/${stamp(p.ts)}${p.autor ? '_' + slug(p.autor) : ''}`, b = n, k = 2; while (used.has(n)) n = b + '_' + k++; used.add(n);
-        dir.file(n + '.jpg', p.blob, { date: new Date(p.ts) });
-      });
+        dir.file(`${n}.${p.video ? videoExt(p) : 'jpg'}`, arq, { date: new Date(p.ts) });
+      }
       if (i === 0 && notes.length) dir.file('recados.txt', notes.map(r => `${r.autor || 'Anônimo'} (${new Date(r.ts).toLocaleString('pt-BR')}):\n${r.msg}\n`).join('\n'));
       const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, md => { if (btn) btn.textContent = parts > 1 ? `Parte ${i + 1}/${parts} · ${Math.round(md.percent)}%` : `Compactando ${Math.round(md.percent)}%`; });
       saveBlob(blob, `fotos-${root}${parts > 1 ? `-parte-${i + 1}-de-${parts}` : ''}.zip`);
       if (i < parts - 1) await sleep(1200);
     }
+    if (falhas) toast(`${plural(falhas, 'vídeo não pôde ser baixado', 'vídeos não puderam ser baixados')}. Confira a internet e tente de novo.`, 'err');
     toast(parts > 1 ? `Download em ${parts} arquivos .zip iniciado` : 'Download iniciado', 'ok');
   } catch (e) { toast(e.message, 'err'); }
   if (btn) { btn.disabled = false; btn.innerHTML = label; }
@@ -2146,18 +2345,21 @@ function retentionNoticeHTML(sync, dlHref) {
     : x.before ? `As fotos ficam online até ${x.fmt} (${x.days} dias após o evento).`
     : `Faltam ${plural(x.left, 'dia')}: em ${x.fmt} as fotos serão excluídas da nuvem.`;
   return `<div class="notice ${x.expired || x.left <= 15 ? 'urgent' : ''}">${ic('clock', 22)}<div><b>${head}</b>
-    <p>As fotos do site ficam online durante ${x.days} dias após a realização do evento. Passado esse período, elas serão excluídas automaticamente da nuvem e continuarão salvas apenas nos aparelhos que já abriram o álbum. Para não perder, baixe imediatamente.</p>${dl}</div></div>`;
+    <p>As fotos do site ficam online durante ${x.days} dias após a realização do evento. Passado esse período, elas serão excluídas automaticamente da nuvem e continuarão salvas apenas nos aparelhos que já abriram o álbum. Para não perder, baixe imediatamente.${sync.list('foto').some(p => p.video) ? ' Os vídeos ficam só nos aparelhos que já os assistiram ou baixaram.' : ''}</p>${dl}</div></div>`;
 }
 /** Exclui da nuvem (Gist) as fotos e recados de um evento vencido. Só roda se este aparelho já tiver TODAS as fotos salvas. */
 async function archiveEvent(sync) {
   if (sync.meta.arquivado) return false;
   await sync.refresh({ force: true });
-  const remoteCount = sync.gists.reduce((n, g) => n + g.count, 0);
+  const remoteCount = sync.gists.reduce((n, g) => n + (g.itens ?? g.count), 0);
   if ([...sync.items.values()].length < remoteCount) throw new AppError('Este aparelho ainda não baixou todas as fotos; o arquivamento fica para depois.', 'partial');
   try { await navigator.storage?.persist?.(); } catch {}
+  const vids = sync.list('foto').filter(p => p.video);
+  if (vids.length && (navigator.connection?.saveData || navigator.connection?.type === 'cellular')) throw new AppError('Há vídeos para salvar; o arquivamento espera uma rede Wi-Fi.', 'partial');
+  for (const p of vids) { await sync.video(p); if (!(await DB.get('assets', sync.videoKey(p.file)))?.data) throw new AppError('Sem espaço para guardar os vídeos neste aparelho.', 'partial'); } // só apaga da nuvem depois de guardar todos aqui
   await mutateMeta(sync, m => { m.arquivado = new Date().toISOString(); m.aberto = false; });
   for (const g of sync.gists.filter(g => !g.main)) { try { await sync.gh.remove(g.id); } catch (e) { if (e.code !== '404') throw e; } }
-  const mainFiles = [...sync.items.values()].filter(i => i.gistId === sync.id).map(i => i.file);
+  const mainFiles = [...[...sync.items.values()].filter(i => i.gistId === sync.id).map(i => i.file), ...[...sync.chunks].filter(([, c]) => c.gistId === sync.id).map(([n]) => n)];
   for (let i = 0; i < mainFiles.length; i += 100) await sync.gh.update(sync.id, { files: Object.fromEntries(mainFiles.slice(i, i + 100).map(f => [f, null])) });
   sync.gists = sync.gists.filter(g => g.main).map(g => ({ ...g, count: 0 }));
   return true;
@@ -2176,11 +2378,11 @@ function downloadView(box, sync, role) {
   const sel = new Set(); let filter = 'todas', autor = '', incR = true;
   const source = () => role === 'guest' ? sync.visible(['foto', 'previa']) : sync.list(['foto', 'previa']);
   const notes = () => role === 'guest' ? sync.visible('recado') : sync.list('recado');
-  const filtered = () => source().filter(p => (filter === 'todas' || p.kind === filter) && (!autor || (p.autor || 'Anônimo') === autor));
+  const filtered = () => source().filter(p => (filter === 'todas' || (filter === 'video' ? p.video : p.kind === filter)) && (!autor || (p.autor || 'Anônimo') === autor));
   const byKey = () => new Map(source().map(p => [p.key, p]));
   function bar() {
-    const m = byKey(), bytes = [...sel].reduce((t, k) => t + (m.get(k)?.blob?.size || 0), 0);
-    $('#dlInfo', box).innerHTML = `<b>${sel.size}</b> ${sel.size === 1 ? 'foto selecionada' : 'fotos selecionadas'}${sel.size ? ' · ' + fmtMB(bytes) : ''}${sel.size > ZIP_PART ? ` · ${Math.ceil(sel.size / ZIP_PART)} arquivos .zip` : ''}`;
+    const m = byKey(), bytes = [...sel].reduce((t, k) => t + (m.get(k)?.video?.size || m.get(k)?.blob?.size || 0), 0);
+    $('#dlInfo', box).innerHTML = `<b>${sel.size}</b> ${sel.size === 1 ? 'item selecionado' : 'itens selecionados'}${sel.size ? ' · ' + fmtMB(bytes) : ''}${sel.size > ZIP_PART || bytes > ZIP_BYTES ? ' · em vários arquivos .zip' : ''}`;
     $('[data-dl]', box).disabled = !sel.size; $('[data-none]', box).disabled = !sel.size;
   }
   function draw() {
@@ -2190,12 +2392,12 @@ function downloadView(box, sync, role) {
     const authors = [...new Set(all.filter(p => p.kind === 'foto').map(p => p.autor || 'Anônimo'))].sort((a, b) => a.localeCompare(b));
     box.innerHTML = `${role !== 'guest' || sync.meta.arquivado ? retentionNoticeHTML(sync) : ''}
       <div class="dl-tools">
-        <div class="seg" style="margin:0">${[['todas', 'Todas', all.length], ['previa', sync.meta.albumPrevia, nP], ['foto', 'Convidados', nF]].filter(t => t[0] === 'todas' || t[2]).map(([k, l, n]) => `<button class="${filter === k ? 'on' : ''}" data-f="${k}">${esc(l)} <small>${n}</small></button>`).join('')}</div>
+        <div class="seg" style="margin:0">${[['todas', 'Todas', all.length], ['previa', sync.meta.albumPrevia, nP], ['foto', 'Convidados', nF], ['video', 'Vídeos', all.filter(p => p.video).length]].filter(t => t[0] === 'todas' || t[2]).map(([k, l, n]) => `<button class="${filter === k ? 'on' : ''}" data-f="${k}">${esc(l)} <small>${n}</small></button>`).join('')}</div>
         ${authors.length > 1 && filter !== 'previa' ? `<select id="dlA" style="width:auto;padding:9px 12px"><option value="">Todos os convidados</option>${authors.map(a => `<option ${a === autor ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>` : ''}
         <span class="spacer"></span>
         <button class="btn sm ghost" data-all>${ic('check', 15)} Selecionar ${list.length === all.length ? 'todas' : 'estas'} (${list.length})</button><button class="btn sm ghost" data-none>Limpar</button>
       </div>
-      ${list.length ? `<p class="muted small" style="margin:0 0 10px">Toque nas fotos para selecionar. Use ${ic('max', 13)} para ver em tela cheia.</p><div class="dgrid">${list.map(p => `<div class="dtile ${sel.has(p.key) ? 'on' : ''}" data-k="${p.key}" role="checkbox" aria-checked="${sel.has(p.key)}" tabindex="0"><img src="${itemURL(p)}" alt="" loading="lazy"><span class="ck">${ic('check', 16)}</span><button class="zoom" data-zoom="${p.key}" aria-label="Ampliar">${ic('max', 15)}</button>${p.kind === 'previa' ? `<span class="who">${esc(sync.meta.albumPrevia)}</span>` : p.autor ? `<span class="who">${esc(p.autor)}</span>` : ''}</div>`).join('')}</div>`
+      ${list.length ? `<p class="muted small" style="margin:0 0 10px">Toque para selecionar. Use ${ic('max', 13)} para ver em tela cheia.</p><div class="dgrid">${list.map(p => `<div class="dtile ${sel.has(p.key) ? 'on' : ''}" data-k="${p.key}" role="checkbox" aria-checked="${sel.has(p.key)}" tabindex="0"><img src="${itemURL(p)}" alt="" loading="lazy"><span class="ck">${ic('check', 16)}</span><button class="zoom" data-zoom="${p.key}" aria-label="Ampliar">${ic('max', 15)}</button>${seloVideo(p)}${p.kind === 'previa' ? `<span class="who">${esc(sync.meta.albumPrevia)}</span>` : p.autor ? `<span class="who">${esc(p.autor)}</span>` : ''}</div>`).join('')}</div>`
         : `<div class="empty">${all.length ? 'Nenhuma foto neste filtro.' : sync.meta.arquivado ? 'Este aparelho não tem cópia das fotos deste evento.' : sync.loaded ? 'Ainda não há fotos.' : 'Carregando fotos…'}</div>`}
       <div class="dlbar"><div class="dlinfo"><span id="dlInfo"></span>${nR ? `<label class="dlr"><input type="checkbox" id="dlR" ${incR ? 'checked' : ''}> Incluir os ${plural(nR, 'recado')} (recados.txt)</label>` : ''}</div>
         <div class="row" style="gap:8px"><button class="btn ghost" data-dlall ${all.length ? '' : 'disabled'}>${ic('download', 16)} Todas (${all.length})</button><button class="btn" data-dl>${ic('download', 16)} Baixar selecionadas</button></div></div>`;
@@ -2229,17 +2431,17 @@ async function processQueue(sync, onProgress) {
     cur.push(it); size += it.content.length;
   }
   if (cur.length) batches.push(cur);
-  let done = 0; onProgress && onProgress(0, items.length);
+  const total = items.reduce((t, i) => t + i.content.length, 0); let done = 0, env = 0; onProgress && onProgress(0, total);
   for (const b of batches) {
     const files = Object.fromEntries(b.map(it => [it.name, { content: it.content }]));
-    const target = sync.pickTarget(b.length);
-    if (target) { await sync.gh.update(target.id, { files }); target.count += b.length; }
+    const peso = b.reduce((t, i) => t + (isChunk(i.name) ? VID_PESO : 1), 0), target = sync.pickTarget(peso);
+    if (target) { await sync.gh.update(target.id, { files }); target.count += peso; }
     else {
       const g = await sync.gh.create(`${TAG_PART(sync.id)} ${sync.meta ? sync.meta.nome : ''}`.trim(), files);
-      sync.gists.push({ id: g.id, created: g.created_at || new Date().toISOString(), main: false, count: b.length });
+      sync.gists.push({ id: g.id, created: g.created_at || new Date().toISOString(), main: false, count: peso });
     }
-    for (const it of b) { sync.names.add(it.name); await DB.del('queue', it.qid); }
-    done += b.length; onProgress && onProgress(done, items.length);
+    for (const it of b) { if (isItem(it.name)) sync.names.add(it.name); await DB.del('queue', it.qid); }
+    done += b.filter(i => isItem(i.name)).length; env += b.reduce((t, i) => t + i.content.length, 0); onProgress && onProgress(env, total);
   }
   return done;
 }
@@ -2247,35 +2449,48 @@ async function enqueue(sync, ready, { prefix = 'f', autor = '', msg = '', recado
   const now = Date.now(); let gid = await DB.get('kv', 'gid');
   if (!gid) { gid = rand() + rand(); await DB.put('kv', gid, 'gid'); }
   for (let k = 0; k < ready.length; k++) {
-    const it = ready[k], ts = now + k;
-    await DB.put('queue', { eventId: sync.id, name: `${prefix}_${ts}_${it.desafio ? `d${it.desafio.id}-` : ''}${rand()}.json`, content: JSON.stringify({ v: 2, autor, msg, ts, gid, w: it.w, h: it.h, desafio: it.desafio || undefined, img: it.data }), created: ts });
+    const it = ready[k], ts = now + k; let video;
+    if (it.video) { // as partes vão antes: o vídeo só aparece para os outros quando está completo
+      const cod = rand() + rand(), partes = [], b = it.video.blob;
+      for (let o = 0, n = 0; o < b.size; o += VID_PARTE, n++) { const nome = `w_${ts}_${cod}_${n}.txt`; partes.push(nome); await DB.put('queue', { eventId: sync.id, name: nome, content: await blobB64(b.slice(o, o + VID_PARTE)), created: ts + n / 1000 }); }
+      video = { dur: it.video.dur, mime: it.video.mime, size: it.video.size, partes };
+    }
+    await DB.put('queue', { eventId: sync.id, name: `${video ? 'v' : prefix}_${ts}_${it.desafio ? `d${it.desafio.id}-` : ''}${rand()}.json`, content: JSON.stringify({ v: 2, autor, msg, ts, gid, w: it.w, h: it.h, desafio: it.desafio || undefined, video, img: it.data }), created: ts + .9 });
   }
   if (recado && msg) await DB.put('queue', { eventId: sync.id, name: `m_${now + ready.length}_${rand()}.json`, content: JSON.stringify({ v: 2, autor, msg, gid, ts: now }), created: now + ready.length });
 }
-const pendingCount = async id => (await DB.byIndex('queue', 'eventId', id)).length;
+const pendingCount = async id => (await DB.byIndex('queue', 'eventId', id)).filter(q => isItem(q.name)).length;
 async function runSend(sync, title = 'Enviando…') {
   const pm = modal(`<div class="center"><h3 id="pTitle">${esc(title)}</h3><p class="muted">Mantenha esta página aberta.</p><div class="progress"><i id="pBar"></i></div></div>`);
   try {
-    const n = await processQueue(sync, (d, t) => { $('#pBar').style.width = Math.max(6, d / t * 100) + '%'; $('#pTitle').textContent = `Enviando ${Math.min(d + 1, t)} de ${t}…`; });
+    const n = await processQueue(sync, (d, t) => { $('#pBar').style.width = Math.max(6, d / t * 100) + '%'; $('#pTitle').textContent = `Enviando… ${Math.round(d / t * 100)}%`; });
     pm.close(true); return n;
   } catch (e) { pm.close(true); throw e; }
 }
 /** Seletor de fotos reutilizável (convidados e prévias) */
-function makePicker({ list, max = 1600, quality = 0.82, limit = 850000, onChange }) {
+function makePicker({ list, max = 1600, quality = 0.82, limit = 850000, videos, onChange }) {
   return async (files, extra = {}) => {
-    files = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));
+    files = [...files]; const vs = files.filter(ehVideo), podeV = videos && videos();
+    if (vs.length && !podeV) toast(videos ? 'Este evento recebe só fotos.' : 'Aqui entram só fotos.', 'err');
+    files = files.filter(f => ehVideo(f) ? podeV : f.type.startsWith('image/') || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));
     if (!files.length) return;
     if (list.length + files.length > 60) { toast('Envie no máximo 60 fotos por vez.', 'err'); files = files.slice(0, Math.max(0, 60 - list.length)); }
-    const added = files.map(f => ({ id: rand() + rand(), file: f, status: 'processing', ...extra }));
+    const added = files.map(f => ({ id: rand() + rand(), file: f, status: 'processing', ehVideo: ehVideo(f), ...extra }));
     list.push(...added); onChange();
-    await pool(added, 2, async it => {
+    added.filter(it => it.ehVideo).forEach(it => { filaVideo = filaVideo.then(async () => {
+      if (!list.includes(it)) return; const f = it.file; it.file = null;
+      try { Object.assign(it, await prepararVideo(f, { gravado: it.gravado, parou: () => !list.includes(it), onProg: x => { it.prog = Math.round(x * 100); const e = $(`[data-pv="${it.id}"] .pct`); if (e) e.textContent = it.prog + '%'; } }), { status: 'ready' }); }
+      catch (e) { const k = list.indexOf(it); if (k >= 0) list.splice(k, 1); if (e.code !== 'cancelado') toast(e.message || 'Não foi possível preparar o vídeo.', 'err'); }
+      onChange();
+    }); });
+    await pool(added.filter(it => !it.ehVideo), 2, async it => {
       try { Object.assign(it, await compressImage(it.file, max, quality, limit), { status: 'ready' }); }
       catch (e) { it.status = 'error'; toast(`Não foi possível ler "${it.file.name}". ${e.message}`, 'err'); }
       it.file = null; onChange();
     });
   };
 }
-const previewsHTML = list => list.map(it => `<div class="pv ${it.status === 'error' ? 'err' : ''}">${it.data ? `<img src="${it.data}" alt="">` : ''}${it.desafio ? `<span class="pv-ds" title="${esc(it.desafio.texto)}">${ic('desafio', 14)}</span>` : ''}${it.status === 'processing' ? '<div class="st"><div class="spinner"></div></div>' : ''}<button class="rm" data-rm="${it.id}" aria-label="Remover">${ic('x', 15)}</button></div>`).join('');
+const previewsHTML = list => list.map(it => `<div class="pv ${it.status === 'error' ? 'err' : ''}" data-pv="${it.id}">${it.data ? `<img src="${it.data}" alt="">` : ''}${it.desafio ? `<span class="pv-ds" title="${esc(it.desafio.texto)}">${ic('desafio', 14)}</span>` : ''}${it.video ? seloVideo(it) : ''}${it.status === 'processing' ? `<div class="st"><div class="spinner"></div></div>${it.ehVideo ? `<span class="pct">${it.prog ? it.prog + '%' : 'Vídeo'}</span>` : ''}` : ''}<button class="rm" data-rm="${it.id}" aria-label="Remover">${ic('x', 15)}</button></div>`).join('');
 function bindDrop(zone, onFiles) {
   zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
@@ -2290,7 +2505,7 @@ function heroHTML(m, upHref) {
   const eyebrow = esc(m.anfitrioes && m.anfitrioes !== m.nome ? m.anfitrioes : T.nome);
   const metaL = `<div class="hero-meta">${m.data ? `<span>${ic('cal', 18)} ${esc(fmtDate(m.data))}${m.hora ? ' · ' + esc(m.hora) : ''}</span>` : ''}${m.local ? `<span>${ic('pin', 18)} ${esc(m.local)}</span>` : ''}</div>`;
   const desc = m.descricao ? `<p class="hero-desc">${esc(m.descricao)}</p>` : '';
-  const acts = glass => `<div class="row hero-actions">${m.aberto ? `<a class="btn lg" href="${upHref}">${ic('camera')} Enviar minhas fotos</a>` : ''}<button class="btn lg ${glass ? 'glass' : 'ghost'}" data-a="tv">${ic('play')} Telão</button></div>`;
+  const acts = glass => `<div class="row hero-actions">${m.aberto ? `<a class="btn lg" href="${upHref}">${ic('camera')} Enviar ${fotosEVideos(m)}</a>` : ''}<button class="btn lg ${glass ? 'glass' : 'ghost'}" data-a="tv">${ic('play')} Telão</button></div>`;
   const cd = `<div data-cd></div>`;
   const title = `<h1 class="ttl hero-title">${esc(m.nome)}</h1>`;
   switch (t.hero) {
@@ -2372,7 +2587,7 @@ async function Gallery(id, tok) {
     const list = view === 'previa' ? prev : fotos;
     if (rebuild || !grid) {
       box.innerHTML = `${m.arquivado ? `<div style="margin-top:18px">${retentionNoticeHTML(sync)}</div>` : ''}${view === 'album' && prev.length ? `<section class="sec"><div class="sec-t"><h2 class="ttl">${esc(m.albumPrevia)}</h2><button data-v="previa">Ver todas (${prev.length})</button></div><div class="strip" id="strip"></div></section>` : ''}
-        <section class="sec"><div class="sec-t"><h2 class="ttl">${view === 'previa' ? esc(m.albumPrevia) : 'Fotos dos convidados'}</h2>${view === 'previa' ? `<button data-v="album">Voltar ao álbum</button>` : ''}</div><div id="grid"></div><div id="gEmpty"></div></section>`;
+        <section class="sec"><div class="sec-t"><h2 class="ttl">${view === 'previa' ? esc(m.albumPrevia) : sync.visible('foto').some(p => p.video) ? 'Fotos e vídeos dos convidados' : 'Fotos dos convidados'}</h2>${view === 'previa' ? `<button data-v="album">Voltar ao álbum</button>` : ''}</div><div id="grid"></div><div id="gEmpty"></div></section>`;
       grid = new PhotoGrid($('#grid'), tpl.grid, key => { const l = view === 'previa' ? sync.visible('previa') : sync.visible('foto'); openLightbox(l, l.findIndex(p => p.key === key)); });
       grid.animate = !initial;
     }
@@ -2429,14 +2644,14 @@ async function Upload(id, tok, mode) {
   const enc = encTok(tok), items = [];
   let sending = false, drawn = false;
   let guestName = (await DB.get('kv', 'guestName')) || '', msgRascunho = '', abriu = false;
-  const pick = makePicker({ list: items, onChange: () => drawPreviews() });
+  const pick = makePicker({ list: items, videos: () => sync.meta.videos, onChange: () => drawPreviews() });
 
   function draw() { if (!alive()) return;
     const m = sync.meta; if (!m) return;
     applyEventLook(m, sync.assets); document.title = 'Enviar fotos · ' + m.nome; drawn = true;
     if (!m.aberto || m.arquivado) { app.innerHTML = msgScreen('lock', 'Envio encerrado', `O envio de fotos para "${m.nome}" foi encerrado. Você ainda pode ver o álbum.`, `<a class="btn" href="#/e/${id}/${enc}">${ic('images')} Ver álbum</a>`); return; }
     app.innerHTML = `<div class="up">
-      <header class="up-hero"><div class="hbg" data-asset="capa"></div><div class="up-hero-in"><p class="eyebrow light">${mode === 'recado' ? 'Deixe seu recado' : 'Envie suas fotos'}</p><h1 class="ttl">${esc(m.nome)}</h1>${dateLine(m) ? `<p class="sub">${esc(dateLine(m))}</p>` : ''}</div></header>
+      <header class="up-hero"><div class="hbg" data-asset="capa"></div><div class="up-hero-in"><p class="eyebrow light">${mode === 'recado' ? 'Deixe seu recado' : `Envie suas ${fotosEVideos(m)}`}</p><h1 class="ttl">${esc(m.nome)}</h1>${dateLine(m) ? `<p class="sub">${esc(dateLine(m))}</p>` : ''}</div></header>
       <main class="up-main"><div class="card up-card" id="upCard"></div><p class="up-foot"><a href="#/e/${id}/${enc}">${ic('images', 16)} Ver o álbum do evento</a></p></main>
       <div class="sendbar" id="sendbar" hidden><button class="btn lg block" id="sendBtn"></button></div></div>`;
     paintAssets(app, sync.assets);
@@ -2447,16 +2662,15 @@ async function Upload(id, tok, mode) {
     const m = sync.meta, ds = desafiosAtivos(m);
     const fotos = `${ds ? `<div class="ds-up" id="dsUp"></div>` : ''}
       <div class="pick-row">
-        ${ds ? `<button type="button" class="drop" id="camBtn">${ic('camera', 30)}<span>Abrir câmera</span><small>${desafiosAbertos(sync).length ? 'com um desafio novo' : 'foto livre'}</small></button>` : `<label class="drop">${ic('camera', 30)}<span>Tirar foto</span><input class="sr" type="file" accept="image/*" capture="environment" id="inCam"></label>`}
-        <label class="drop" id="dz">${ic('images', 30)}<span>Escolher da galeria</span><input class="sr" type="file" accept="image/*" multiple id="inGal"></label>
+        <button type="button" class="drop" id="camBtn">${ic('camera', 30)}<span>Abrir câmera</span><small>${ds ? (desafiosAbertos(sync).length ? 'com um desafio novo' : m.videos ? 'foto ou vídeo' : 'tirar foto') : m.videos ? 'foto ou vídeo' : 'tirar foto'}</small></button>
+        <label class="drop" id="dz">${ic('images', 30)}<span>Escolher da galeria</span>${m.videos ? `<small>vídeos de até 30&nbsp;s</small>` : ''}<input class="sr" type="file" accept="${m.videos ? 'image/*,video/*' : 'image/*'}" multiple id="inGal"></label>
       </div><div class="previews" id="previews"></div>`, dados = `<div class="up-dados">
 <div class="field"><label class="f" for="gName">Seu nome <span class="opt">(para as suas fotos ficarem juntas no álbum)</span></label><input id="gName" maxlength="60" autocomplete="name" placeholder="Como você quer aparecer no álbum" value="${esc(guestName)}"></div>
       <div class="field"><label class="f" for="gMsg">${m.recados ? 'Recado para o mural' : 'Mensagem'} <span class="opt">(opcional)</span></label><textarea id="gMsg" rows="${mode === 'recado' ? 4 : 2}" maxlength="400" placeholder="${m.recados ? 'Escreva uma mensagem carinhosa — ela aparece no mural e no telão' : 'Deixe uma mensagem junto com as fotos'}">${esc(msgRascunho)}</textarea></div></div>`;
     $('#upCard').innerHTML = `${m.mensagem ? `<p class="up-msg">${esc(m.mensagem)}</p>` : ''}<div id="pending"></div>
       ${mode === 'recado' ? dados + fotos : fotos + dados}`;
     if ($('#camBtn')) $('#camBtn').onclick = camera;
-    if ($('#inCam')) $('#inCam').onchange = e => { pick(e.target.files); e.target.value = ''; };
-    $('#inGal').onchange = e => { pick(e.target.files); e.target.value = ''; };
+    $('#inGal').onchange = e => { liberarAudio(); pick(e.target.files); e.target.value = ''; };
     $('#gName').oninput = e => { guestName = e.target.value.trim(); DB.put('kv', guestName, 'guestName'); };
     $('#gMsg').oninput = e => { msgRascunho = e.target.value; drawPreviews(); };
     bindDrop($('#dz'), pick);
@@ -2466,14 +2680,14 @@ async function Upload(id, tok, mode) {
     if (mode === 'desafio' && ds && !abriu) { abriu = true; camera(); }
   }
   function drawDesafios() {
-    const b = $('#dsUp'); if (!b) return; const p = progressoDesafios(sync), sm = $('#camBtn small'); if (sm) sm.textContent = desafiosAbertos(sync).length ? 'com um desafio novo' : 'foto livre';
+    const b = $('#dsUp'); if (!b) return; const p = progressoDesafios(sync), sm = $('#camBtn small'); if (sm) sm.textContent = desafiosAbertos(sync).length ? 'com um desafio novo' : sync.meta.videos ? 'foto ou vídeo' : 'tirar foto';
     b.innerHTML = `${ic('desafio', 18)} ${p.feitos >= p.total ? 'Todos os desafios da festa foram cumpridos' : `${p.feitos} de ${p.total} desafios cumpridos na festa`}`;
   }
   let naFila = [];
   async function camera() {
     naFila = (await DB.byIndex('queue', 'eventId', id)).map(q => (q.name.match(ITEM_RE) || [])[3]).filter(Boolean);
     if (!alive()) return;
-    abrirCamera(sync, { reservados: () => [...naFila, ...items.filter(i => i.desafio).map(i => i.desafio.id)], onFoto: (f, desafio) => pick([f], desafio ? { desafio } : {}) });
+    abrirCamera(sync, { reservados: () => [...naFila, ...items.filter(i => i.desafio).map(i => i.desafio.id)], onFoto: (f, desafio, info = {}) => pick([f], { ...(desafio ? { desafio } : {}), ...info }) });
   }
   async function drawPending() {
     const n = await pendingCount(id), box = $('#pending'); if (!box) return;
@@ -2487,7 +2701,7 @@ async function Upload(id, tok, mode) {
     const msg = ($('#gMsg')?.value || '').trim(), bar = $('#sendbar'), btn = $('#sendBtn');
     bar.hidden = !items.length && !(msg && sync.meta.recados);
     btn.disabled = proc || sending || (!ready && !(msg && sync.meta.recados));
-    btn.innerHTML = proc ? 'Preparando fotos…' : ready ? `${ic('upload')} Enviar ${plural(ready, 'foto')}${msg && sync.meta.recados ? ' + recado' : ''}` : `${ic('msg')} Enviar recado`;
+    btn.innerHTML = proc ? `Preparando ${items.some(i => i.ehVideo && i.status === 'processing') ? 'vídeo' : 'fotos'}…` : ready ? `${ic('upload')} Enviar ${contar(items.filter(i => i.status === 'ready'))}${msg && sync.meta.recados ? ' + recado' : ''}` : `${ic('msg')} Enviar recado`;
   }
   async function send() {
     if (sending) return;
@@ -2497,21 +2711,22 @@ async function Upload(id, tok, mode) {
     if (!(await pendingCount(id))) return;
     sending = true; drawPreviews();
     try {
-      const n = await runSend(sync, ready.length ? 'Enviando fotos…' : 'Enviando recado…');
+      const n = await runSend(sync, ready.length ? 'Enviando…' : 'Enviando recado…');
       msgRascunho = ''; drawDesafios();
       // foi este convidado quem cumpriu primeiro? (a foto entra no álbum de qualquer jeito)
       const f = desafiosFeitos(sync), com = ready.filter(i => i.desafio), meus = com.filter(i => (f.get(i.desafio.id)?.n || 0) < 2).length;
       const dsMsg = !com.length ? '' : meus ? `<p class="ds-up" style="justify-content:center">${ic('desafio', 18)} ${plural(meus, 'desafio cumprido', 'desafios cumpridos')} por você!</p>` : `<p class="ds-up" style="justify-content:center">Outra pessoa cumpriu esse desafio antes, mas a sua foto também está no álbum.</p>`;
       items.length = 0;
-      const nf = ready.length, sent = ((await DB.get('kv', 'sent_' + id)) || 0) + nf; await DB.put('kv', sent, 'sent_' + id);
+      const quais = contar(ready), nf = ready.length, sent = ((await DB.get('kv', 'sent_' + id)) || 0) + nf; await DB.put('kv', sent, 'sent_' + id);
       $('#sendbar').hidden = true;
-      $('#upCard').innerHTML = `<div class="done"><div class="okc">${ic('check', 38)}</div><h2 class="ttl">${nf ? 'Fotos enviadas!' : 'Recado enviado!'}</h2>
-        <p>${nf ? `${plural(nf, 'foto')} já ${nf > 1 ? 'estão' : 'está'} no álbum.` : 'Seu recado já está no mural.'} Obrigado por compartilhar!${nf ? `<br><small>Você já enviou ${plural(sent, 'foto')} para este evento.</small>` : ''}</p>
+      $('#upCard').innerHTML = `<div class="done"><div class="okc">${ic('check', 38)}</div><h2 class="ttl">${nf ? 'Enviado!' : 'Recado enviado!'}</h2>
+        <p>${nf ? sync.meta.moderacao ? `${quais} ${nf > 1 ? 'aparecem' : 'aparece'} no álbum depois que os anfitriões aprovarem.` : `${quais} já ${nf > 1 ? 'estão' : 'está'} no álbum.` : 'Seu recado já está no mural.'} Obrigado por compartilhar!${nf ? `<br><small>${sent > nf ? `Você já enviou ${sent} itens para este evento.` : ''}</small>` : ''}</p>
         ${dsMsg}<div class="row">${desafiosAtivos(sync.meta) ? `<button class="btn" id="outro">${ic('camera')} Novo desafio</button><button class="btn ghost" id="more">Enviar mais</button>` : `<button class="btn" id="more">${ic('camera')} Enviar mais</button>`}<a class="btn ghost" href="#/e/${id}/${enc}">${ic('images')} Ver álbum</a></div></div>`;
       $('#more').onclick = () => { mode = ''; drawForm(); };
       if ($('#outro')) $('#outro').onclick = () => { mode = ''; drawForm(); camera(); };
     } catch (e) {
-      toast(e.code === 'net' ? 'Sem conexão. Tudo ficou salvo no aparelho e será enviado quando a internet voltar.' : e.message, 'err');
+      if (e.code === 'rate') { const t = setTimeout(async () => { if (alive() && !sending && (await pendingCount(id))) send(); }, 120000); state.cleanup.push(() => clearTimeout(t)); }
+      toast(e.code === 'net' ? 'Sem conexão. Tudo ficou salvo no aparelho e será enviado quando a internet voltar.' : e.code === 'rate' ? 'Muita gente enviando agora. Tudo ficou salvo e vamos tentar de novo em 2 minutos. Deixe esta página aberta.' : e.message, 'err');
       items.splice(0, items.length, ...items.filter(i => i.status !== 'ready'));
       drawPending();
     } finally { sending = false; if ($('#sendBtn')) drawPreviews(); }
@@ -2571,7 +2786,7 @@ const navItens = g => g.flatMap(x => x.itens);
 const navNum = i => i.pend ? `<span class="n pend" title="Aguardando aprovação">${i.pend}</span>` : i.n ? `<span class="n">${i.n}</span>` : '';
 /** Atualiza só os números do menu, sem redesenhar a tela. */
 function atualizarNav(grupos) { navItens(grupos).forEach(i => { const e = $(`.side [data-nid="${i.id}"] .nn`); if (e) e.innerHTML = navNum(i); }); }
-const TITULOS = m => ({ resumo: 'Visão geral', inicio: 'Visão geral', fotos: 'Fotos dos convidados', recados: 'Recados', previa: m.albumPrevia, desafios: 'Desafios de fotos', links: 'Links e QR codes', convidar: 'Links e QR codes', album: 'Álbum em PDF', baixar: 'Baixar fotos', personalizar: 'Personalizar site' });
+const TITULOS = m => ({ resumo: 'Visão geral', inicio: 'Visão geral', fotos: m.videos ? 'Fotos e vídeos' : 'Fotos dos convidados', recados: 'Recados', previa: m.albumPrevia, desafios: 'Desafios de fotos', links: 'Links e QR codes', convidar: 'Links e QR codes', album: 'Álbum em PDF', baixar: `Baixar ${fotosEVideos(m)}`, personalizar: 'Personalizar site' });
 const acoesEvento = L => `<button class="icon-btn rot-ic" data-tv title="Abrir telão">${ic('tv')}<span class="rot">Abrir telão</span></button><a class="icon-btn rot-ic" href="${esc(L.e)}" target="_blank" rel="noopener" title="Ver site">${ic('ext')}<span class="rot">Ver site</span></a>`;
 const eventoLateral = (sync, sub) => `<div class="side-event"><div class="sc" data-asset="capa"></div><div><b>${esc(sync.meta.nome)}</b><small>${esc(sub)}</small></div></div>`;
 const tipoIcone = (m, s = 22) => ic2((TIPOS[m.tipo] || TIPOS.outro).icone, s);
@@ -2597,12 +2812,12 @@ function resumoView(box, sync, role, base, L) {
           <div class="rz-meta"><span>${tipoIcone(m, 18)} ${esc(TIPOS[m.tipo].nome)}</span>${m.data ? `<span>${ic('cal', 18)} ${esc(fmtDate(m.data))}${m.hora ? ', ' + esc(m.hora) : ''}</span>` : ''}${m.local ? `<span>${ic('pin', 18)} ${esc(m.local)}</span>` : ''}</div><div data-cd></div>
           <div class="row wrap-row"><button class="btn" data-tv>${ic('tv', 18)} Abrir telão</button><a class="btn glass" href="${base}/${kl}">${ic('qr', 18)} Convidar</a>${adm && !m.arquivado ? `<button class="btn glass" id="eToggle">${ic(m.aberto ? 'lock' : 'upload', 18)} ${m.aberto ? 'Encerrar envios' : 'Reabrir envios'}</button>` : ''}</div></div>
         <${adm || m.host.personalizar ? `a href="${base}/personalizar"` : 'div'} class="rz-capa" data-asset="capa"><span>${ic2('image', 30)}<br>Escolher capa</span></${adm || m.host.personalizar ? 'a' : 'div'}></div>
-        <div class="film" aria-label="Últimas fotos"><div class="film-in">${film.map((f, i) => `<button data-film="${i}" aria-label="Abrir foto${f.autor ? ' de ' + esc(f.autor) : ''}"><img src="${itemURL(f)}" alt=""></button>`).join('')}${Array.from({ length: Math.max(0, 7 - film.length) }, () => `<span>${ic2('camera', 26)}</span>`).join('')}</div></div></section>
+        <div class="film" aria-label="Últimas fotos"><div class="film-in">${film.map((f, i) => `<button data-film="${i}" aria-label="Abrir foto${f.autor ? ' de ' + esc(f.autor) : ''}"><img src="${itemURL(f)}" alt="">${seloVideo(f)}</button>`).join('')}${Array.from({ length: Math.max(0, 7 - film.length) }, () => `<span>${ic2('camera', 26)}</span>`).join('')}</div></div></section>
       ${retentionNoticeHTML(sync, base + '/baixar')}
-      <div class="nums">${numero(mod ? 'fotos' : 'baixar', 'images', sync.list('foto').length, 'fotos')}${numero(mod ? 'recados' : 'album', 'msg', sync.list('recado').length, 'recados')}${numero('album', 'users', gente.filter(g => g.nome).length, 'convidados')}${adm || m.host.personalizar ? numero('desafios', 'desafio', `${p.feitos}/${p.total}`, 'desafios') : numero('previa', 'heart', sync.list('previa').length, esc(m.albumPrevia))}</div>
+      <div class="nums">${numero(mod ? 'fotos' : 'baixar', 'images', sync.list('foto').length, sync.list('foto').some(p => p.video) ? 'fotos e vídeos' : 'fotos')}${numero(mod ? 'recados' : 'album', 'msg', sync.list('recado').length, 'recados')}${numero('album', 'users', gente.filter(g => g.nome).length, 'convidados')}${adm || m.host.personalizar ? numero('desafios', 'desafio', `${p.feitos}/${p.total}`, 'desafios') : numero('previa', 'heart', sync.list('previa').length, esc(m.albumPrevia))}</div>
       ${passosEvento(sync, base, role, linkOk)}
       <div class="duo"><section class="bloco"><div class="bloco-h"><h3>Últimos recados</h3>${notas.length && mod ? `<a href="${base}/recados">Ver todos</a>` : ''}</div>${notas.map(r => `<figure class="rec"><blockquote>${esc(r.msg)}</blockquote><figcaption>${esc(r.autor || 'Sem nome')}, ${esc(ago(r.ts))}</figcaption></figure>`).join('') || '<p class="muted">As mensagens dos convidados aparecem aqui assim que chegam.</p>'}</section>
-        <section class="bloco"><div class="bloco-h"><h3>Quem mais fotografou</h3></div>${top.length ? `<ol class="gente">${top.map(g => `<li><i>${esc(g.nome[0].toUpperCase())}</i><b>${esc(g.nome)}</b><span>${plural(g.fotos.length, 'foto')}</span></li>`).join('')}</ol>` : '<p class="muted">Os convidados que enviarem fotos com nome aparecem aqui.</p>'}</section></div>`;
+        <section class="bloco"><div class="bloco-h"><h3>Quem mais registrou</h3></div>${top.length ? `<ol class="gente">${top.map(g => `<li><i>${esc(g.nome[0].toUpperCase())}</i><b>${esc(g.nome)}</b><span>${contar(g.fotos)}</span></li>`).join('')}</ol>` : '<p class="muted">Os convidados que enviarem fotos com nome aparecem aqui.</p>'}</section></div>`;
     paintAssets(box, sync.assets); $$('[data-cd]', box).forEach(e => { e.innerHTML = countdownHTML(m); });
     const eT = $('#eToggle', box); if (eT) eT.onclick = async () => { eT.disabled = true; try { await mutateMeta(sync, x => { x.aberto = !x.aberto; }); toast(sync.meta.aberto ? 'Envios reabertos' : 'Envios encerrados', 'ok'); } catch (e) { toast(e.message, 'err'); } draw(); };
     $$('[data-film]', box).forEach(b => b.onclick = () => openLightbox(film, +b.dataset.film));
@@ -2653,7 +2868,7 @@ function subtabsHTML(tabs, active, hrefFn) { return tabs.map(([k, l, n]) => `<a 
 
 function linkCard(kind, url, m, { hl = false } = {}) {
   const info = {
-    up: ['Link para enviar fotos', 'Coloque o QR code nas mesas, convites ou no telão. Os convidados abrem e enviam as fotos.', `📸 ${m.nome}\nEnvie as fotos que você tirar no evento por aqui: ${url}`],
+    up: [`Link para enviar ${fotosEVideos(m)}`, `Coloque o QR code nas mesas, convites ou no telão. Os convidados abrem e enviam ${m.videos ? 'fotos e vídeos de até 30 segundos' : 'as fotos'}.`, `📸 ${m.nome}\nEnvie ${m.videos ? 'as fotos e os vídeos que você fizer' : 'as fotos que você tirar'} no evento por aqui: ${url}`],
     e: ['Site do evento', 'O álbum com todas as fotos e recados. Compartilhe antes, durante e depois do evento.', `✨ Veja o álbum de fotos de ${m.nome}: ${url}`],
     h: [painelNome(m), `Envie para ${m.anfitrioes || 'os anfitriões'}: lá eles enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham tudo.`, `Olá${m.anfitrioes ? ', ' + m.anfitrioes : ''}! 💛 Este é o painel de ${m.nome}. Por ele vocês enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham as fotos dos convidados. Dica: instale como app no celular. ${url}`],
   }[kind];
@@ -3039,6 +3254,7 @@ function linhasJustas(ars, W, H, gap, leg) {
   });
   return out;
 }
+const lvLegenda = f => f.video ? `Vídeo de ${fmtDur(f.video.dur)}${f.desafio ? ': ' + f.desafio : ''}` : f.desafio;
 let lvMed = null;
 const lvCtx = () => (lvMed = lvMed || document.createElement('canvas').getContext('2d'));
 const LV_MSG = s => `italic 500 ${s}px 'Cormorant Garamond',Georgia,serif`, LV_TXT = "'DM Sans',system-ui,sans-serif";
@@ -3069,7 +3285,7 @@ function planejarAlbum(sync, o) {
       while (l.length && l[l.length - 1] === null) l.pop(); while (linhas[0] === null) linhas.shift();
       minhas.push({ tipo: 'convidado', g, fotos: f, linhas: l, pt, lh });
     } while (fotos.length || linhas.length);
-    minhas.forEach((p, i) => { p.parte = i + 1; p.partes = minhas.length; const hMsg = p.linhas.length * p.lh + (p.linhas.length ? 5 : 0); if (p.fotos.length) p.rects = linhasJustas(p.fotos.map(f => f.w && f.h ? f.w / f.h : .75), 176, util - hMsg, 4, p.fotos.map(f => !!f.desafio)).map(r => ({ ...r, x: r.x + 17, y: r.y + topo + hMsg })); });
+    minhas.forEach((p, i) => { p.parte = i + 1; p.partes = minhas.length; const hMsg = p.linhas.length * p.lh + (p.linhas.length ? 5 : 0); if (p.fotos.length) p.rects = linhasJustas(p.fotos.map(f => f.w && f.h ? f.w / f.h : .75), 176, util - hMsg, 4, p.fotos.map(f => !!lvLegenda(f))).map(r => ({ ...r, x: r.x + 17, y: r.y + topo + hMsg })); });
     pages.push(...minhas);
   }
   pages.forEach((p, i) => { p.num = i + 1; });
@@ -3119,7 +3335,7 @@ async function desenharPagina(cv, pagina, livro, comFotos) {
   const nome = g.nome || 'Um convidado especial', n1 = fitFont(ctx, up(nome), fNome, 12.5 * F.k, 168, 1, 6, 1.1);
   ctx.font = fNome(n1.size); ctx.fillStyle = rgbCss(pal.ink); ctx.fillText(n1.lines[0], cx, 36, 172);
   const nd = new Set(g.fotos.filter(f => f.desafio).map(f => f.desafio)).size;
-  const info = pagina.parte > 1 ? `continuação, página ${pagina.parte} de ${pagina.partes}` : [g.fotos.length && plural(g.fotos.length, 'foto'), g.msgs.length && plural(g.msgs.length, 'mensagem', 'mensagens'), nd && plural(nd, 'desafio cumprido', 'desafios cumpridos')].filter(Boolean).join(' · ');
+  const info = pagina.parte > 1 ? `continuação, página ${pagina.parte} de ${pagina.partes}` : [g.fotos.length && contar(g.fotos), g.msgs.length && plural(g.msgs.length, 'mensagem', 'mensagens'), nd && plural(nd, 'desafio cumprido', 'desafios cumpridos')].filter(Boolean).join(' · ');
   ctx.font = `400 3.6px ${LV_TXT}`; ctx.fillStyle = rgbCss(pal.muted); ctx.fillText(info, cx, 47.8); divisor(54.5);
   if (linhas.length) {
     ctx.font = LV_MSG(pt); ctx.fillStyle = rgbCss(pal.ink); let y = 62 + lh * .75;
@@ -3132,8 +3348,8 @@ async function desenharPagina(cv, pagina, livro, comFotos) {
   for (let i = 0; i < pagina.fotos.length; i++) {
     const p = pagina.fotos[i], r = pagina.rects[i], b = 1.1;
     ctx.save(); ctx.shadowColor = pal.escuro ? 'rgba(0,0,0,.6)' : 'rgba(40,30,15,.26)'; ctx.shadowBlur = 2.4 * u; ctx.shadowOffsetY = .7 * u; ctx.fillStyle = '#fff'; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.restore();
-    if (comFotos) { try { const im = await lvImagem(itemURL(p)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, r.x + b, r.y + b, r.w - 2 * b, r.h - 2 * b); } catch {} }
-    if (p.desafio) { const s = 3.1; ctx.font = `400 ${s}px ${LV_TXT}`; let t = p.desafio; while (t.length > 1 && ctx.measureText(t).width > r.w - 1) t = t.slice(0, -2).trimEnd() + '…'; ctx.fillStyle = rgbCss(pal.muted); if (t.length > 3) ctx.fillText(t, r.x + r.w / 2, r.y + r.h + 4.1); }
+    if (comFotos) { try { const im = await lvImagem(itemURL(p)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, r.x + b, r.y + b, r.w - 2 * b, r.h - 2 * b); if (p.video) seloPlay(ctx, r.x + r.w / 2, r.y + r.h / 2, Math.min(r.w, r.h) * .11); } catch {} }
+    if (lvLegenda(p)) { const s = 3.1; ctx.font = `400 ${s}px ${LV_TXT}`; let t = lvLegenda(p); while (t.length > 1 && ctx.measureText(t).width > r.w - 1) t = t.slice(0, -2).trimEnd() + '…'; ctx.fillStyle = rgbCss(pal.muted); if (t.length > 3) ctx.fillText(t, r.x + r.w / 2, r.y + r.h + 4.1); }
   }
   ctx.font = `400 3.1px ${LV_TXT}`; ctx.fillStyle = rgbCss(pal.muted); ctx.textAlign = 'left'; const rod = fitFont(ctx, m.anfitrioes && m.anfitrioes !== m.nome ? `${m.anfitrioes} · ${m.nome}` : m.nome, s => `400 ${s}px ${LV_TXT}`, 3.1, 140, 1, 2.8); ctx.fillText(rod.lines[0], 17, 283.5); ctx.textAlign = 'right'; ctx.fillText(String(pagina.num), 193, 283.5); ctx.textAlign = 'center';
 }
@@ -3147,12 +3363,12 @@ async function lerJPEG(blob) {
   }
   return null;
 }
-async function fotoParaPDF(blob, original) {
-  if (original) { const j = await lerJPEG(blob); if (j && j.ok && j.cores === 3) return { blob, w: j.w, h: j.h }; }
+async function fotoParaPDF(blob, original, video) {
+  if (original && !video) { const j = await lerJPEG(blob); if (j && j.ok && j.cores === 3) return { blob, w: j.w, h: j.h }; }
   const url = URL.createObjectURL(blob);
   try {
     const im = await lvImagem(url), s = Math.min(1, (original ? 2400 : 1100) / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); if (video) seloPlay(x, c.width / 2, c.height / 2, Math.min(c.width, c.height) * .11);
     return { blob: await new Promise(r => c.toBlob(r, 'image/jpeg', original ? .9 : .78)), w: c.width, h: c.height };
   } finally { URL.revokeObjectURL(url); }
 }
@@ -3176,7 +3392,7 @@ async function gerarAlbumPDF(sync, o, onProg) {
     const fundo = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); if (!fundo) throw new AppError('Este aparelho ficou sem memória. Tente pelo computador.');
     const xo = [`/Im0 ${img({ blob: fundo, w: cv.width, h: cv.height })} 0 R`]; let cs = `q ${f(PW)} 0 0 ${f(PH)} 0 0 cm /Im0 Do Q\n`;
     for (let j = 0; j < (pg.fotos || []).length; j++) {
-      try { const r = pg.rects[j], b = 1.1, n = img(await fotoParaPDF(pg.fotos[j].blob, o.original)); xo.push(`/F${j} ${n} 0 R`); cs += `q ${f((r.w - 2 * b) * k)} 0 0 ${f((r.h - 2 * b) * k)} ${f((r.x + b) * k)} ${f(PH - (r.y + r.h - b) * k)} cm /F${j} Do Q\n`; }
+      try { const r = pg.rects[j], b = 1.1, n = img(await fotoParaPDF(pg.fotos[j].blob, o.original, pg.fotos[j].video)); xo.push(`/F${j} ${n} 0 R`); cs += `q ${f((r.w - 2 * b) * k)} 0 0 ${f((r.h - 2 * b) * k)} ${f((r.x + b) * k)} ${f(PH - (r.y + r.h - b) * k)} cm /F${j} Do Q\n`; }
       catch (e) { falhas++; console.warn('Foto fora do PDF', e); }
     }
     const c = prox++, csb = enc.encode(cs); obj(c, `<< /Length ${csb.length} >>\nstream\n`, csb, '\nendstream');
@@ -3200,7 +3416,7 @@ function livroView(box, sync) {
   function form() {
     const pv = sync.visible('previa').length;
     box.innerHTML = `<div class="lv"><div class="lv-prev"><canvas width="760" height="1075" aria-label="Prévia da página"></canvas><div class="lv-nav"><button class="icon-btn" data-pg="-1" aria-label="Página anterior">${ic('chevL')}</button><span id="lvPg"></span><button class="icon-btn" data-pg="1" aria-label="Próxima página">${ic('chevR')}</button></div></div>
-      <div class="pz"><section class="card pz-sec"><h3>Álbum em PDF</h3><p class="muted">Uma capa com a foto dos donos da festa e uma página para cada convidado, com as fotos e as mensagens que ele deixou.</p><div id="lvInfo" style="margin-bottom:14px"></div><button class="btn lg block" id="lvGo">${ic('download')} Baixar álbum em PDF</button></section>
+      <div class="pz"><section class="card pz-sec"><h3>Álbum em PDF</h3><p class="muted">Uma capa com a foto dos donos da festa e uma página para cada convidado, com as fotos e as mensagens que ele deixou. Os vídeos entram com uma imagem.</p><div id="lvInfo" style="margin-bottom:14px"></div><button class="btn lg block" id="lvGo">${ic('download')} Baixar álbum em PDF</button></section>
       <section class="card pz-sec"><h3>Capa</h3><p class="muted">Sem uma foto aqui, usamos a capa do site.</p>
         <div class="lv-foto"><div id="lvFoto"></div><div class="row wrap-row"><label class="btn sm">${ic('upload', 16)} Escolher foto<input class="sr" type="file" accept="image/*" id="lvIn"></label>${sync.list(['previa', 'foto']).length ? `<button class="btn sm ghost" id="lvPick">${ic('images', 16)} Do álbum</button>` : ''}<button class="btn sm ghost" id="lvRm">${ic('trash', 16)} Remover</button></div></div>
         <div class="field"><label class="f" for="lvFoco">Enquadramento da foto</label><input type="range" id="lvFoco" min="0" max="100" value="${o.foco}"></div>
@@ -3215,7 +3431,7 @@ function livroView(box, sync) {
     lista(); capa();
   }
   const capa = () => { const e = $('#lvFoto', box), d = sync.assets.donos || sync.assets.capa; if (e) e.style.backgroundImage = d ? `url("${d}")` : ''; $('#lvRm', box).hidden = !sync.assets.donos; };
-  const lista = () => { const g = convidadosDoAlbum(sync), e = $('#lvG', box), top = e.scrollTop; e.innerHTML = g.map(x => `<label><input type="checkbox" data-g="${esc(x.key)}" ${o.fora.includes(x.key) ? '' : 'checked'}><span>${esc(x.nome || 'Sem nome')}</span><small>${[x.fotos.length && plural(x.fotos.length, 'foto'), x.msgs.length && plural(x.msgs.length, 'mensagem', 'mensagens')].filter(Boolean).join(' · ')}</small></label>`).join('') || '<div class="empty">As páginas aparecem conforme os convidados enviam fotos e mensagens.</div>'; e.scrollTop = top; };
+  const lista = () => { const g = convidadosDoAlbum(sync), e = $('#lvG', box), top = e.scrollTop; e.innerHTML = g.map(x => `<label><input type="checkbox" data-g="${esc(x.key)}" ${o.fora.includes(x.key) ? '' : 'checked'}><span>${esc(x.nome || 'Sem nome')}</span><small>${[x.fotos.length && contar(x.fotos), x.msgs.length && plural(x.msgs.length, 'mensagem', 'mensagens')].filter(Boolean).join(' · ')}</small></label>`).join('') || '<div class="empty">As páginas aparecem conforme os convidados enviam fotos e mensagens.</div>'; e.scrollTop = top; };
   const mostrar = async () => {
     const my = ++seq, l = await montarLivro(sync, o); if (my !== seq || !box.isConnected || !$('.lv-prev canvas', box)) return; livro = l; pg = Math.max(0, Math.min(pg, l.pages.length - 1));
     const p = l.pages[pg], tmp = document.createElement('canvas'); tmp.width = 760; tmp.height = 1075; await desenharPagina(tmp, p, l, true); if (my !== seq || !box.isConnected) return;
@@ -3224,7 +3440,7 @@ function livroView(box, sync) {
     $('[data-pg="-1"]', box).disabled = !pg; $('[data-pg="1"]', box).disabled = pg >= l.pages.length - 1;
     const fotos = l.pages.flatMap(x => x.fotos || []), mb = l.pages.length * 230e3 + fotos.reduce((t, x) => t + (o.original ? x.blob.size : Math.min(x.blob.size, 170e3)), 0);
     const pend = sync.list(['foto', 'recado']).filter(x => itemStatus(sync.meta, x) === 'pendente').length, falta = [...sync.names].filter(n => !sync.items.has(n)).length;
-    $('#lvInfo', box).innerHTML = `<b>${plural(l.pages.length, 'página')}</b> <span class="muted">com ${plural(l.convidados.length, 'convidado')} e ${plural(fotos.length, 'foto')}, cerca de ${fmtMB(mb)}</span>${pend ? `<p class="muted small" style="margin-top:6px">${plural(pend, 'item aguardando', 'itens aguardando')} aprovação ${pend === 1 ? 'fica' : 'ficam'} de fora.</p>` : ''}${falta || !sync.loaded ? '<p class="small" style="margin-top:6px"><b>Ainda carregando fotos neste aparelho.</b> Espere terminar para o álbum sair completo.</p>' : ''}`;
+    $('#lvInfo', box).innerHTML = `<b>${plural(l.pages.length, 'página')}</b> <span class="muted">com ${plural(l.convidados.length, 'convidado')} e ${contar(fotos)}, cerca de ${fmtMB(mb)}</span>${pend ? `<p class="muted small" style="margin-top:6px">${plural(pend, 'item aguardando', 'itens aguardando')} aprovação ${pend === 1 ? 'fica' : 'ficam'} de fora.</p>` : ''}${falta || !sync.loaded ? '<p class="small" style="margin-top:6px"><b>Ainda carregando fotos neste aparelho.</b> Espere terminar para o álbum sair completo.</p>' : ''}`;
     if (!gerando) $('#lvGo', box).disabled = !l.convidados.length;
   };
   const previa = (ms = 200) => { clearTimeout(tm); tm = setTimeout(() => mostrar().catch(e => console.warn('Prévia', e)), ms); };
@@ -3264,7 +3480,7 @@ async function moderate(sync, act, file) {
   const rm = (a, v) => { const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); };
   const it = sync.items.get(file); if (!it) return;
   if (act === 'del') {
-    await sync.gh.update(it.gistId, { files: { [file]: null } });
+    await sync.apagar(it);
     sync.removeLocal(file); toast('Excluído', 'ok'); return;
   }
   const apply = m => {
@@ -3286,9 +3502,9 @@ function moderationView(box, sync, role, kind) {
   const canDel = role === 'admin' || kind === 'previa';
   const label = { visivel: 'Publicada', pendente: 'Pendente', oculta: 'Oculta' };
   function draw() {
-    const m = sync.meta, tudo = sync.list(kind), nomes = [...new Set(tudo.map(p => p.autor || 'Sem nome'))].sort((a, b) => a.localeCompare(b)), all = tudo.filter(p => !autor || (p.autor || 'Sem nome') === autor), by = { todas: all, visivel: [], pendente: [], oculta: [] };
+    const m = sync.meta, tudo = sync.list(kind), nomes = [...new Set(tudo.map(p => p.autor || 'Sem nome'))].sort((a, b) => a.localeCompare(b)), all = tudo.filter(p => !autor || (p.autor || 'Sem nome') === autor), by = { todas: all, visivel: [], pendente: [], oculta: [], video: all.filter(p => p.video) };
     all.forEach(p => by[itemStatus(m, p)].push(p));
-    const tabs = [['todas', 'Todas'], ['visivel', 'Publicadas'], ...((m.moderacao && kind !== 'previa') || by.pendente.length ? [['pendente', 'Pendentes']] : []), ['oculta', 'Ocultas']];
+    const tabs = [['todas', 'Todas'], ['visivel', 'Publicadas'], ...((m.moderacao && kind !== 'previa') || by.pendente.length ? [['pendente', 'Pendentes']] : []), ['oculta', 'Ocultas'], ...(by.video.length ? [['video', 'Vídeos']] : [])];
     const list = by[filter] || all;
     const acts = p => { const st = itemStatus(m, p); return `${st === 'pendente' ? `<button class="icon-btn ok" data-act="approve" data-file="${esc(p.file)}" title="Aprovar">${ic('check', 17)}</button>` : ''}${st === 'oculta' ? `<button class="icon-btn" data-act="show" data-file="${esc(p.file)}" title="Mostrar">${ic('eye', 17)}</button>` : `<button class="icon-btn" data-act="hide" data-file="${esc(p.file)}" title="Ocultar">${ic('eyeOff', 17)}</button>`}${kind === 'previa' ? `<button class="icon-btn" data-act="cover" data-file="${esc(p.file)}" title="Usar como capa">${ic('star', 17)}</button>` : ''}${canDel ? `<button class="icon-btn del" data-act="del" data-file="${esc(p.file)}" title="Excluir">${ic('trash', 17)}</button>` : ''}`; };
     box.innerHTML = `<div class="filtros"><div class="seg" style="margin:0">${tabs.map(([k, l]) => `<button class="${filter === k ? 'on' : ''}" data-f="${k}">${l} <small>${by[k].length}</small></button>`).join('')}</div>
@@ -3296,7 +3512,7 @@ function moderationView(box, sync, role, kind) {
       <div class="fim">${by.pendente.length ? `<button class="btn sm" data-todas>${ic('check', 16)} Aprovar ${by.pendente.length === 1 ? 'a pendente' : `as ${by.pendente.length} pendentes`}</button>` : ''}${kind !== 'recado' && tudo.length ? `<button class="btn sm ghost" data-zip>${ic('download', 16)} Baixar todas</button>` : ''}</div></div>
       ${!list.length ? `<div class="empty">${all.length ? 'Nada neste filtro.' : sync.loaded ? ic2(kind === 'recado' ? 'msg' : 'images', 44).replace('class="ic"', 'class="ic vazio-ic"') + (kind === 'recado' ? 'Nenhum recado ainda.' : kind === 'previa' ? 'Nenhuma foto de prévia ainda.' : 'Nenhuma foto recebida ainda. Compartilhe o QR code de envio!') : 'Carregando…'}</div>`
       : kind === 'recado' ? `<div class="nlist">${list.map(r => `<div class="card nitem st-${itemStatus(m, r)}"><blockquote>${esc(r.msg)}</blockquote><footer><span>${esc(r.autor || 'Anônimo')} · ${esc(ago(r.ts))}${itemStatus(m, r) !== 'visivel' ? ` · <b>${label[itemStatus(m, r)]}</b>` : ''}</span><span class="acts">${acts(r)}</span></footer></div>`).join('')}</div>`
-      : `<div class="agrid">${list.map(p => { const st = itemStatus(m, p); return `<div class="atile st-${st}"><button class="atile-img" data-open="${esc(p.file)}"><img src="${itemURL(p)}" alt="" loading="lazy"></button>${st !== 'visivel' ? `<span class="badge">${label[st]}</span>` : ''}<div class="atile-bar"><span class="who" title="${esc(p.msg)}">${esc(p.autor || 'Anônimo')}</span><div class="acts">${acts(p)}</div></div></div>`; }).join('')}</div>`}`;
+      : `<div class="agrid">${list.map(p => { const st = itemStatus(m, p); return `<div class="atile st-${st}"><button class="atile-img" data-open="${esc(p.file)}"><img src="${itemURL(p)}" alt="" loading="lazy">${seloVideo(p)}</button>${st !== 'visivel' ? `<span class="badge">${label[st]}</span>` : ''}<div class="atile-bar"><span class="who" title="${esc(p.msg)}">${esc(p.autor || 'Anônimo')}</span><div class="acts">${acts(p)}</div></div></div>`; }).join('')}</div>`}`;
   }
   box.addEventListener('change', e => { if (e.target.matches('[data-autor]')) { autor = e.target.value; draw(); } });
   box.addEventListener('click', async e => {
@@ -3380,10 +3596,11 @@ function personalizeView(box, sync, role) {
       ${fields('mensagem', 'Mensagem na página de envio', { opt: 1, area: 1, max: 300, ph: 'Ex.: Obrigado por fazer parte desse dia! Envie suas fotos favoritas.' })}
       ${fields('albumPrevia', 'Nome do álbum de prévia', { max: 40, hint: 'Ex.: Pré-wedding, Book 15 anos, Ensaio.' })}</section>
     <section class="card pz-sec"><h3>Recursos do site</h3><p class="muted">Ligue ou desligue o que aparece para os convidados.</p>
-      ${sw('aberto', 'Receber fotos dos convidados', 'Quando desligado, o link de envio mostra "envio encerrado".')}
+      ${sw('aberto', 'Receber envios dos convidados', 'Quando desligado, o link de envio mostra "envio encerrado".')}
+      ${sw('videos', 'Receber vídeos de até 30 segundos', 'Seguem as mesmas regras das fotos: desafios, aprovação, telão e prazo.')}
       ${sw('recados', 'Mural de recados', 'Convidados deixam mensagens que aparecem no site e no telão.')}
       ${sw('contagem', 'Contagem regressiva', 'Mostra quanto falta para o grande dia no topo do site.')}
-      ${isAdmin ? sw('moderacao', 'Aprovar fotos antes de publicar', 'Fotos e recados de convidados só aparecem depois de aprovados.') : ''}</section>
+      ${isAdmin ? sw('moderacao', 'Aprovar antes de publicar', 'Fotos, vídeos e recados de convidados só aparecem depois de aprovados.') : ''}</section>
     ${isAdmin ? `<section class="card pz-sec"><h3>Tipo de evento e anfitriões</h3><p class="muted">Define textos padrão e o que o painel dos anfitriões pode fazer.</p>
       <div class="grid2"><div class="field"><label class="f" for="pz_tipo">Tipo de evento</label><select id="pz_tipo" data-k="tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}" ${w.tipo === k ? 'selected' : ''}>${t.nome}</option>`).join('')}</select></div>${fields('hostLabel', 'Como chamar os anfitriões', { max: 30, ph: 'Noivos' })}</div>
       ${fields('retencao', 'Dias online após o evento', { type: 'number', hint: 'Passado esse prazo, as fotos são excluídas da nuvem automaticamente e ficam salvas apenas nos aparelhos. Padrão: 60 dias.' })}
@@ -3466,7 +3683,7 @@ function personalizeView(box, sync, role) {
       if (w.fundo.tipo === 'imagem' && !cur('fundo')) { w.fundo.tipo = 'template'; toast('Nenhuma imagem de fundo escolhida — usando o fundo do modelo.'); }
       if (sync.meta.capa && !('capa' in pend) && !sync.assetRaw.capa) pend.capa = sync.meta.capa;
       for (const k of Object.keys(pend)) await setAsset(sync, k, pend[k]);
-      const keys = ['nome', 'anfitrioes', 'data', 'hora', 'local', 'descricao', 'mensagem', 'albumPrevia', 'template', 'cor', 'fundo', 'aberto', 'recados', 'contagem', ...(isAdmin ? ['moderacao', 'tipo', 'hostLabel', 'host', 'retencao'] : [])];
+      const keys = ['nome', 'anfitrioes', 'data', 'hora', 'local', 'descricao', 'mensagem', 'albumPrevia', 'template', 'cor', 'fundo', 'aberto', 'recados', 'videos', 'contagem', ...(isAdmin ? ['moderacao', 'tipo', 'hostLabel', 'host', 'retencao'] : [])];
       const turningOnMod = isAdmin && w.moderacao && !sync.meta.moderacao;
       await mutateMeta(sync, m => {
         // ao ligar a aprovação, o que já estava publicado continua publicado
@@ -3643,7 +3860,7 @@ async function AdminHome() {
     const out = [];
     await pool(mains, 4, async g => {
       const parts = list.filter(p => (p.description || '').includes(TAG_PART(g.id)));
-      const count = [g, ...parts].reduce((n, x) => n + Object.keys(x.files).filter(n2 => /^[fp]_/.test(n2) && isItem(n2)).length, 0);
+      const count = [g, ...parts].reduce((n, x) => n + Object.keys(x.files).filter(n2 => /^[fpv]_/.test(n2) && isItem(n2)).length, 0);
       const raw = g.files['evento.json'].raw_url, old = await DB.get('events', g.id);
       let meta = old && old.metaRaw === raw && old.meta ? normalizeMeta(old.meta) : null;
       if (!meta) { try { meta = normalizeMeta(await fetchRaw(raw)); } catch { meta = normalizeMeta({ nome: g.description.slice(TAG_MAIN.length) }); } }
@@ -3741,7 +3958,7 @@ async function AdminEvent(id, tab = 'resumo') {
       await sync.refresh({ force: true }).catch(() => {});
       for (const g of sync.gists.filter(g => !g.main)) await sync.gh.remove(g.id);
       await sync.gh.remove(id);
-      for (const p of sync.items.values()) await DB.del('items', p.key);
+      for (const p of sync.items.values()) { await DB.del('items', p.key); if (p.video) await DB.del('assets', sync.videoKey(p.file)); }
       await DB.del('events', id); await DB.del('assets', id + '|capa'); await DB.del('assets', id + '|fundo'); await DB.del('assets', id + '|donos');
       state.syncs.forEach((v, k) => { if (k.startsWith(id + '|')) state.syncs.delete(k); });
       toast('Evento excluído', 'ok'); location.hash = '#/admin';
@@ -3823,7 +4040,8 @@ function AdminAccount(sec = 'conta') {
       ['tv', 'Durante a festa', 'Abra o telão numa TV ou projetor. Fotos e recados entram sozinhos, com o nome dos anfitriões e o QR code no canto.'],
       ['livro', 'Depois da festa', 'Baixe o álbum em PDF, com uma página para cada convidado, ou todas as fotos em ZIP.'],
       ['clock', 'Prazo das fotos', 'As fotos ficam online por 60 dias após o evento. O prazo pode ser mudado em <b>Personalizar site</b>, aba Evento.'],
-      ['image', 'Tamanho das fotos', `Cada foto de convidado é reduzida para até 600 KB, e as da prévia para até 900 KB. Cada Gist guarda ${MAX_FILES_PER_GIST} itens; quando enche, outro é criado sozinho.`],
+      ['video', 'Vídeos dos convidados', 'Até 30 segundos, com as mesmas regras das fotos. O celular do convidado reduz o vídeo antes de enviar. Para desligar, use <b>Personalizar site</b>, aba Recursos.'],
+      ['image', 'Tamanho dos arquivos', `Cada foto de convidado é reduzida para até 600 KB, as da prévia para até 900 KB e os vídeos para perto de 4 MB. Cada Gist guarda ${MAX_FILES_PER_GIST} itens; quando enche, outro é criado sozinho.`],
     ].map(([i, t, d]) => `<div class="bloco">${ic2(i, 36)}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section></div>`;
   $$('.pz>section', box).forEach((x, i) => { x.hidden = ['conta', 'links', 'conta', 'ajuda'][i] !== sec; }); if (sec === 'ajuda') $('.pz', box).style.maxWidth = 'none';
   $$('[data-inst]', box).forEach(b => b.onclick = installApp);
