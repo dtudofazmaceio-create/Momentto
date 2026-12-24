@@ -615,23 +615,102 @@ code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:.9em}
 /* telão */
 .ss{position:fixed;inset:0;z-index:400;background:#000;color:#fff;overflow:hidden;cursor:none}
 .ss.ui{cursor:default}
-.ss-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.2s ease}
-.ss-blur{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(40px) brightness(.45);opacity:0;transition:opacity 1.2s ease}
-.ss-img.on,.ss-blur.on{opacity:1}
-.ss-quote{position:absolute;inset:0;display:grid;place-items:center;padding:8vw;text-align:center;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent) 45%,#000),#000 70%)}
-.ss-quote.on{opacity:1}
-.ss-quote blockquote{margin:0;font-family:var(--tfont);font-weight:var(--tweight);font-size:clamp(28px,4.4vw,64px);line-height:1.15;max-width:22ch}
+.ss-stage{position:absolute;inset:0;isolation:isolate}
+.ss-layer{position:absolute;inset:0;overflow:hidden;background:#000;opacity:0;transition:opacity var(--ss-fade,2s) cubic-bezier(.45,.05,.35,1);will-change:opacity}
+.ss-layer.on{opacity:1}
+.ss-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(22px) brightness(.42)}
+.ss-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(.955)}
+.ss-img.zoom{transform:scale(1);transition:transform 10s cubic-bezier(.2,.4,.3,1)}
+.ss-quote{display:grid;place-items:center;padding:8vw;text-align:center;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent) 45%,#000),#000 70%)}
+.ss-quote blockquote{margin:0;font-family:var(--tfont);font-weight:var(--tweight);font-size:calc(clamp(28px,4.4vw,64px)*var(--qs,1));line-height:1.18;max-width:26ch;overflow-wrap:anywhere}
 .ss-quote p{margin-top:24px;font-size:clamp(16px,1.8vw,24px);opacity:.8}
-.ss-top{position:absolute;top:0;left:0;right:0;padding:24px 30px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:3}
-.ss-top h2{font-family:var(--tfont);font-weight:var(--tweight);text-transform:var(--ttr);letter-spacing:var(--tls);font-size:clamp(24px,3.4vw,46px);color:#fff}
-.ss-ctrl{display:flex;gap:8px;opacity:0;transition:opacity .3s}.ss.ui .ss-ctrl{opacity:1}
-.ss-cap{position:absolute;left:30px;bottom:30px;z-index:3;max-width:55%;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-.ss-cap b{font-family:var(--display);font-size:clamp(18px,2.2vw,28px);display:block}.ss-cap p{font-size:clamp(15px,1.6vw,20px);opacity:.9}
+.ss-title{display:grid;place-items:end center;text-align:center;padding:4vw max(4vw,250px) 7vh;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 34%,#0c0a0d),#0c0a0d 75%)}
+.ss-title-bg{position:absolute;inset:0;background:center 35%/cover no-repeat;opacity:.9}
+.ss-title-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12) 30%,rgba(0,0,0,.82) 88%)}
+.ss-title-in{position:relative;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+.ss-title-in h1{font-family:var(--tfont);font-weight:400;text-transform:var(--ttr);letter-spacing:0;font-size:clamp(44px,8.4vw,150px);line-height:1.12;color:#fff;overflow-wrap:anywhere;padding:0 .12em}
+.ss-title-in>i{display:block;width:clamp(80px,12vw,190px);height:1px;background:rgba(255,255,255,.65);margin:2.2vh auto}
+.ss-tipo,.ss-data{font-size:clamp(14px,1.7vw,26px);opacity:.88}
+.ss-title-in::after{content:attr(data-vazio);display:block;margin-top:4vh;font-size:clamp(16px,1.8vw,26px);opacity:.75}
+.ss-title-in h1,.ss-title-in>i,.ss-title-in p{opacity:0;transform:translateY(14px);transition:opacity 1.8s ease .5s,transform 2.2s cubic-bezier(.2,.7,.2,1) .5s}
+.ss-title.on h1{opacity:1;transform:none;transition-delay:.7s}.ss-title.on .ss-tipo{opacity:.88;transform:none}.ss-title.on .ss-title-in>i{opacity:1;transform:none;transition-delay:1.1s}.ss-title.on .ss-data{opacity:.88;transform:none;transition-delay:1.4s}
+.ss-sign{position:absolute;top:0;left:0;right:0;padding:26px 220px 60px 34px;background:linear-gradient(rgba(0,0,0,.5),transparent);z-index:3;opacity:0;transition:opacity 2.4s ease;pointer-events:none}
+.ss-sign.on{opacity:1}
+.ss-sign span{display:inline-flex;align-items:center;gap:8px;font-size:clamp(12px,1vw,16px);opacity:.85}
+.ss-sign span i{width:8px;height:8px;border-radius:50%;background:#ff4d4f}
+.ss-sign h2{font-family:var(--tfont);font-weight:400;text-transform:var(--ttr);letter-spacing:0;font-size:clamp(26px,3.4vw,58px);line-height:1.2;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px .1em 4px 0}
+.ss-ctrl{position:absolute;top:24px;right:30px;z-index:5;display:flex;gap:8px;opacity:0;transition:opacity .3s}.ss.ui .ss-ctrl{opacity:1}
+.ss-cap{position:absolute;left:34px;bottom:30px;z-index:3;max-width:55%;text-shadow:0 1px 3px rgba(0,0,0,.75),0 2px 18px rgba(0,0,0,.7);opacity:0;transition:opacity .65s ease}
+.ss-cap.on{opacity:1;transition-duration:1.2s}
+.ss-cap b{font-family:var(--display);font-size:clamp(18px,2.2vw,32px);display:block}.ss-cap p{font-size:clamp(15px,1.6vw,22px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ss-ds{display:inline-flex;align-items:center;gap:8px;font-size:clamp(14px,1.4vw,20px);font-weight:600;margin-bottom:6px}.ss-ds svg{flex:none}
 .ss-qr{position:absolute;right:30px;bottom:30px;z-index:3;background:#fff;color:#17161a;border-radius:20px;padding:14px;text-align:center;width:clamp(150px,14vw,220px);box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
 .ss-qr svg{width:100%;height:auto;display:block}.ss-qr b{display:block;font-family:var(--display);font-size:15px;margin-top:8px;line-height:1.15}
-.ss-new{position:absolute;top:90px;left:50%;transform:translateX(-50%);z-index:4;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 18px;border-radius:99px;animation:tin .4s}
-.ss-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--display);font-size:clamp(24px,3vw,40px)}
-@media(max-width:700px){.ss-qr{width:110px;right:14px;bottom:14px;padding:8px;border-radius:14px}.ss-qr b{font-size:11px}.ss-cap{left:16px;bottom:16px;max-width:60%}.ss-top{padding:16px}}
+.ss-new{position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:4;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 18px;border-radius:99px;animation:ssnew 4.5s ease both}
+@keyframes ssnew{0%,100%{opacity:0}15%,80%{opacity:1}}
+@media(max-width:700px){.ss-title{padding:20px 20px 190px}.ss-qr{width:110px;right:14px;bottom:14px;padding:8px;border-radius:14px}.ss-qr b{font-size:11px}.ss-cap{left:16px;bottom:16px;max-width:60%}.ss-sign{padding:18px 160px 40px 16px}.ss-ctrl{top:14px;right:12px}.ss-new{top:92px}}
+
+/* câmera com desafio */
+.cam{position:fixed;inset:0;z-index:250;background:#0b0a0c;color:#fff;display:flex;flex-direction:column;padding:calc(10px + var(--sat)) 0 calc(18px + var(--sab));animation:fade .2s}
+.cam-top{order:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;min-height:44px}
+.cam-count{flex:1;text-align:center;font-size:13.5px;opacity:.8}
+.cam-top [data-c=torch].on{background:#fff;color:#17161a}
+.cam-ch{order:1;padding:12px 22px 14px;text-align:center;max-width:680px;width:100%;margin:0 auto}
+.cam-ch.in{animation:camin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes camin{from{opacity:0;transform:translateY(-10px)}}
+.cam-eb{font-size:14px;font-weight:600;color:color-mix(in srgb,var(--accent) 45%,#fff);margin-bottom:4px}
+.cam-ch h2{color:#fff;font-size:clamp(22px,6.2vw,32px);line-height:1.15;text-wrap:balance}
+.cam-p{opacity:.8;margin-top:6px}
+.cam-acts{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cam-acts button{display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.13);color:#fff;border-radius:99px;padding:10px 15px;font-size:14px;font-weight:600}
+.cam-ch.rev .cam-acts{display:none}
+.cam-stage{order:2;position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.cam-stage video,.cam-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cam-stage video.mirror{transform:scaleX(-1)}
+.cam-msg{position:relative;max-width:360px;padding:20px;text-align:center}.cam-msg p{margin-bottom:18px}
+.cam-bar{order:3;display:flex;align-items:center;justify-content:center;gap:34px;padding:16px 16px 0}
+.cam-bar[data-review]{gap:12px}.cam-bar[data-review] .btn{flex:1;max-width:220px}
+.cam-side{width:50px;height:50px;cursor:pointer}
+.cam-shoot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:#fff;background-clip:content-box;padding:5px;transition:transform .12s,opacity .2s}
+.cam-shoot:active{transform:scale(.92)}.cam-shoot[disabled]{opacity:.35}
+.cam.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:camflash .35s ease}
+@keyframes camflash{from{opacity:.85}}
+.cam :focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-height:480px){.cam-ch{padding:4px 20px 6px}.cam-ch h2{font-size:20px}.cam-bar{padding-top:8px}.cam-shoot{width:58px;height:58px}}
+
+/* desafios: site e painel */
+.nitem blockquote,.lb-cap p{overflow-wrap:anywhere}
+.ds-up{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin:0 0 12px;color:var(--muted)}.ds-up svg{color:var(--accent);flex:none}
+button.drop{width:100%;font:inherit;font-weight:700}
+.pv .pv-ds{position:absolute;left:5px;bottom:5px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.tile .t-ds{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);z-index:1}
+.lb-ds{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}
+.ds-prog{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:20px;margin-bottom:18px}.ds-prog>div{flex:1;min-width:230px}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding-bottom:30px}
+.ds-card{padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;color:inherit;font:inherit}
+.ds-card img,.ds-ph{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft)}.ds-ph{display:grid;place-items:center;color:var(--muted)}
+.ds-tx{padding:13px 15px 15px;display:block}.ds-tx b{display:block;line-height:1.3;margin-bottom:6px}.ds-tx small{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13px}
+@media(max-width:560px){.ds-grid{grid-template-columns:repeat(2,1fr);gap:8px}.ds-tx{padding:10px 11px 12px}.ds-tx b{font-size:14px}}
+.ds-add{display:flex;gap:8px;margin-bottom:14px}.ds-add input{flex:1;min-width:0}
+.ds-row{display:grid;grid-template-columns:minmax(0,1fr) 210px 42px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ds-row>input{border-color:transparent;background:transparent;padding:9px 10px}.ds-row>input:focus,.ds-row>input:hover{background:var(--soft)}
+.ds-st{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-width:0}.ds-st span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-row.ok .ds-st{color:#079455;font-weight:600}
+.ds-st button{border:0;padding:0;background:none;flex:none}.ds-st img{width:38px;height:38px;object-fit:cover;border-radius:9px}
+@media(max-width:620px){.ds-row{grid-template-columns:minmax(0,1fr) 42px}.ds-st{grid-row:2;padding-left:10px}}
+
+/* álbum em PDF */
+.lv{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:26px;align-items:start;max-width:1080px}
+.lv-prev{position:sticky;top:96px}
+.lv-prev canvas{width:100%;display:block;aspect-ratio:210/297;background:var(--soft);box-shadow:0 24px 50px -24px rgba(20,16,10,.5);border-radius:3px}
+.lv-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:14px}
+.lv-nav span{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-guests{max-height:300px;overflow:auto;margin-top:12px}
+.lv-guests label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);cursor:pointer}.lv-guests input{width:auto;flex:none}.lv-guests span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lv-guests small{color:var(--muted)}
+.lv-foto{display:flex;gap:14px;align-items:center;margin-bottom:14px}.lv-foto>div:first-child{width:84px;height:104px;border-radius:42px 42px 8px 8px;background:var(--soft) center/cover no-repeat;flex:none}
+@media(max-width:820px){.lv{grid-template-columns:1fr}.lv-prev{position:static;max-width:330px;margin:0 auto;width:100%}}
+.shell .tabbar{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:none}.shell .tabbar::-webkit-scrollbar{display:none}
+.shell .tabbar.many .tab-item{flex:1 0 74px}
+.shell .tabbar:not(.many){overflow:visible}
 
 /* página de envio */
 .up{min-height:100dvh;padding-bottom:130px}
@@ -652,7 +731,9 @@ code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:.9em}
 .up-foot{text-align:center;margin-top:18px;font-size:14px}
 .up-foot a{color:var(--accent);font-weight:600;text-decoration:none}
 
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+  /* o telão continua com o esmaecer suave (sem zoom nem deslocamento) */
+  .ss .ss-layer,.ss .ss-sign,.ss .ss-cap,.ss .ss-title-in>*{transition:opacity var(--ss-fade,2s) ease!important;transform:none!important}}
 </style>
 </head>
 <body>
@@ -671,7 +752,7 @@ code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:.9em}
      #/admin/evento/<id>/<aba>       gerenciar evento
      #/admin/aparencia | /conta      aparência do sistema | conta
      #/e/<id>/<chave>                site/álbum do evento (convidados)
-     #/up/<id>/<chave>[/recado]      enviar fotos/recado (QR code)
+     #/up/<id>/<chave>[/recado|/desafio]  enviar fotos/recado (QR code) | abrir a câmera com um desafio
      #/h/<id>/<chave>/<aba>          painel dos anfitriões (noivos, debutante…)
    ===================================================================== */
 
@@ -685,6 +766,7 @@ const COLORS = ['#e11d48','#db2777','#c2410c','#b7791f','#a16207','#059669','#08
 
 const TIPOS = {
   casamento:   { nome: 'Casamento',      emoji: '💍', host: 'Noivos',         previa: 'Pré-wedding',  tpl: 'classico',  cor: '#b7791f', campo: 'Nomes dos noivos',   ph: 'Ana & Pedro' },
+  noivado:     { nome: 'Noivado',        emoji: '💕', host: 'Noivos',         previa: 'Ensaio',       tpl: 'romantico', cor: '#db2777', campo: 'Nomes dos noivos',   ph: 'Ana & Pedro' },
   debutante:   { nome: '15 anos',        emoji: '👑', host: 'Debutante',      previa: 'Book 15 anos', tpl: 'festa',     cor: '#db2777', campo: 'Nome da debutante',  ph: 'Maria Clara' },
   aniversario: { nome: 'Aniversário',    emoji: '🎂', host: 'Aniversariante', previa: 'Prévia',       tpl: 'polaroid',  cor: '#c2410c', campo: 'Aniversariante',     ph: 'Lucas' },
   formatura:   { nome: 'Formatura',      emoji: '🎓', host: 'Formandos',      previa: 'Ensaio',       tpl: 'moderno',   cor: '#2563eb', campo: 'Turma / formandos',  ph: 'Medicina 2026' },
@@ -719,6 +801,7 @@ const TEMPLATES = {
   junina:    { nome: 'Arraiá',          desc: 'Bandeirinhas e clima de festa junina',    hero: 'polaroid', grid: 'polaroid', cor: '#e63946', font: "'Lobster'", script: 1, tags: ['aniversario', 'outro', 'corporativo'] },
   noir:      { nome: 'Noir',            desc: 'Preto e branco, fotos ganham cor ao tocar', hero: 'magazine', grid: 'square', cor: '#e5e5e5', font: "'Playfair Display'", dark: 1, tags: ['corporativo', 'casamento', 'outro', 'formatura'] },
 };
+Object.values(TEMPLATES).forEach(t => { if (t.tags.includes('casamento')) t.tags.push('noivado'); }); // noivado usa os modelos de casamento
 const GRADIENTS = {
   aurora:    { nome: 'Aurora',     css: 'linear-gradient(135deg,#a8edea,#fed6e3)' },
   champagne: { nome: 'Champanhe',  css: 'linear-gradient(135deg,#f6e7cb,#e8c99b 50%,#f9f3e6)' },
@@ -742,7 +825,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 class AppError extends Error { constructor(m, code) { super(m); this.code = code; } }
 function encTok(t) { return btoa(t.split('').reverse().join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function decTok(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return atob(s).split('').reverse().join(''); }
-const ITEM_RE = /^([fpm])_(\d+)_[a-z0-9]+\.json$/i;
+/* f_<data>_<aleatório>.json · quando a foto cumpre um desafio: f_<data>_d<id do desafio>-<aleatório>.json */
+const ITEM_RE = /^([fpm])_(\d+)_(?:d([a-z0-9]+)-)?[a-z0-9]+\.json$/i;
 const isItem = n => ITEM_RE.test(n);
 const KIND = { f: 'foto', p: 'previa', m: 'recado' };
 const rand = () => Math.random().toString(36).slice(2, 8);
@@ -948,7 +1032,7 @@ class GH {
       }
       const ra = r.headers.get('Retry-After'), rem = r.headers.get('X-RateLimit-Remaining');
       if ((r.status === 403 || r.status === 429) && ra && attempt < 2) { await sleep(Math.min(+ra || 5, 60) * 1000); continue; }
-      if (r.status >= 500 && attempt < 2) { await sleep(2000 * (attempt + 1)); continue; }
+      if ((r.status >= 500 || r.status === 409) && attempt < 2) { await sleep(2000 * (attempt + 1) + Math.random() * 1500); continue; } // 409: vários convidados gravando ao mesmo tempo
       let msg = ''; try { msg = (await r.json()).message || ''; } catch {}
       if (r.status === 401) throw new AppError('Chave de acesso inválida ou expirada.', 'auth');
       if ((r.status === 403 || r.status === 429) && rem === '0') throw new AppError('Limite de acessos do GitHub atingido. Aguarde alguns minutos.', 'rate');
@@ -988,6 +1072,7 @@ function normalizeMeta(m = {}) {
     ocultas: Array.isArray(m.ocultas) ? m.ocultas : [], aprovadas: Array.isArray(m.aprovadas) ? m.aprovadas : [],
     criado: m.criado || new Date().toISOString(), capa: m.capa || '',
     curtos: m.curtos && typeof m.curtos === 'object' ? m.curtos : null,
+    desafios: { ativo: m.desafios?.ativo !== false, repetir: !!m.desafios?.repetir, lista: Array.isArray(m.desafios?.lista) ? m.desafios.lista.filter(d => d && /^[a-z0-9]+$/i.test(d.id || '') && d.texto).map(d => ({ id: d.id.toLowerCase(), texto: String(d.texto).slice(0, 120) })) : null },
     retencao: Math.max(1, Math.min(3650, parseInt(m.retencao) || 60)), arquivado: m.arquivado || null,
   };
 }
@@ -1010,6 +1095,211 @@ function pubLinks(sync, base) {
   return out;
 }
 function livePub(sync, baseFn) { return { get up() { return pubLinks(sync, baseFn()).up; }, get e() { return pubLinks(sync, baseFn()).e; }, get h() { return pubLinks(sync, baseFn()).h; } }; }
+
+/* ---------------- Desafios de fotos ---------------- */
+/* {donos} é trocado pelo nome dos anfitriões (ou por "os noivos", "a debutante"…). */
+const DESAFIOS_GERAIS = [
+  ['g1', 'Uma selfie com alguém que você acabou de conhecer'], ['g2', 'O sorriso mais bonito da sua mesa'], ['g3', 'Um brinde com os copos no alto'],
+  ['g4', 'A melhor careta em grupo'], ['g5', 'Alguém dançando sem perceber a câmera'], ['g6', 'O abraço mais apertado da festa'],
+  ['g7', 'Um detalhe da decoração que quase ninguém notou'], ['g8', 'A pessoa mais animada da pista'], ['g9', 'O sapato mais estiloso da festa'],
+  ['g10', 'Três gerações na mesma foto'], ['g11', 'O doce mais bonito antes de sumir da mesa'], ['g12', 'Alguém caindo na gargalhada'],
+  ['g13', 'Uma foto tirada bem de baixo'], ['g14', 'Uma foto com cinco pessoas pulando'], ['g15', 'O reflexo da festa em um espelho, vidro ou taça'],
+  ['g16', 'A sua mesa inteira fazendo a mesma pose'], ['g17', 'Alguém da equipe que está fazendo a festa acontecer'], ['g18', 'Dois amigos de longa data juntos'],
+  ['g19', 'Um coração feito com as mãos de duas pessoas'], ['g20', 'O look mais elegante da noite'], ['g21', 'Uma foto imitando uma capa de disco'],
+  ['g22', 'O prato mais caprichado do buffet'], ['g23', 'Uma selfie com pelo menos oito pessoas'], ['g24', 'O momento mais fofo que você encontrar agora'],
+  ['g25', 'Mãos de várias pessoas juntas no centro da foto'], ['g26', 'Alguém usando um acessório que não é seu'],
+];
+const DESAFIOS_TIPO = {
+  casamento: [['c1', 'Uma selfie com {donos}'], ['c2', 'As alianças em destaque'], ['c3', 'Um casal que está junto há mais de 20 anos'], ['c4', 'Os pais dos noivos sorrindo'], ['c5', 'O buquê visto de um ângulo diferente'], ['c6', 'Um olhar apaixonado entre {donos}'], ['c7', 'As madrinhas ou os padrinhos fazendo pose'], ['c8', 'Alguém emocionado (com carinho!)'], ['c9', 'O bolo antes do corte'], ['c10', 'Quem você acha que casa a seguir'], ['c11', 'A lapela ou o detalhe mais bonito dos trajes'], ['c12', 'Recrie a pose do bolo com o seu par']],
+  noivado: [['n1', 'Uma selfie com {donos}'], ['n2', 'O anel em destaque'], ['n3', 'As duas famílias juntas na mesma foto'], ['n4', 'Quem mais torceu por esse casal'], ['n5', 'Um beijo de {donos}'], ['n6', 'Recrie o pedido de casamento com alguém'], ['n7', 'Um futuro padrinho ou madrinha fazendo campanha'], ['n8', 'Um brinde ao “sim” com {donos}'], ['n9', 'O amigo que apresentou o casal, ou quem jura que foi']],
+  debutante: [['d1', 'Uma selfie com {donos}'], ['d2', 'O vestido rodando na pista'], ['d3', 'A turma da escola reunida'], ['d4', 'Os 15 anos feitos com os dedos em grupo'], ['d5', 'A melhor amiga ou o melhor amigo de {donos}'], ['d6', 'Alguém da família emocionado'], ['d7', 'O bolo antes do parabéns'], ['d8', 'Uma pose de realeza com coroa imaginária'], ['d9', 'O passo de dança mais ousado'], ['d10', 'Os pais ou avós dançando'], ['d11', 'Uma foto digna de capa de revista']],
+  aniversario: [['a1', 'Uma selfie com {donos}'], ['a2', 'O bolo antes do parabéns'], ['a3', 'Quem conhece {donos} há mais tempo'], ['a4', 'A hora do primeiro pedaço de bolo'], ['a5', 'Um chapéu improvisado'], ['a6', 'Alguém escondendo um brigadeiro'], ['a7', 'A idade nova feita com os dedos em grupo'], ['a8', 'O presente mais curioso']],
+  formatura: [['f1', 'Um capelo voando, ou imitando um'], ['f2', 'A turma do fundão reunida'], ['f3', 'Um professor ou professora homenageado'], ['f4', 'A família mais barulhenta da torcida'], ['f5', 'Quem quase não acreditou que ia se formar'], ['f6', 'Um abraço entre formando e família'], ['f7', 'O grupo do TCC finalmente feliz'], ['f8', 'Uma pose representando a profissão']],
+  cha: [['h1', 'Uma foto com {donos}'], ['h2', 'Os avós ou padrinhos babando'], ['h3', 'O detalhe mais delicado da mesa'], ['h4', 'A menor roupinha ou lembrancinha'], ['h5', 'Alguém dando o melhor conselho da festa'], ['h6', 'As mãos da família reunidas'], ['h7', 'A criança mais arteira da festa']],
+  corporativo: [['p1', 'Alguém de outra área que você ainda não conhecia'], ['p2', 'A sua equipe em pose de super-heróis'], ['p3', 'O palco visto da última fileira'], ['p4', 'Um aperto de mão que fechou uma boa ideia'], ['p5', 'O crachá mais viajado, de quem veio de mais longe'], ['p6', 'A conversa mais animada do coffee break'], ['p7', 'Alguém anotando algo importante'], ['p8', 'A liderança fora da pose oficial']],
+  outro: [['o1', 'Uma foto com {donos}'], ['o2', 'O momento que melhor resume a festa'], ['o3', 'Quem veio de mais longe'], ['o4', 'A dupla mais divertida do evento'], ['o5', 'O lugar mais bonito do espaço']],
+};
+const DESAFIO_FORA = { corporativo: ['g5', 'g6', 'g8', 'g10', 'g11', 'g19', 'g20', 'g24', 'g26'], cha: ['g8'] };
+const DONOS_PADRAO = { casamento: 'os noivos', noivado: 'os noivos', debutante: 'a debutante', aniversario: 'quem faz aniversário', formatura: 'os formandos', cha: 'a família', corporativo: 'a organização', outro: 'os anfitriões' };
+const nomeDonos = m => m.anfitrioes || m.nome;
+const desafioTexto = (m, t) => String(t || '').replace(/\{donos\}/gi, m.anfitrioes || DONOS_PADRAO[m.tipo] || 'os anfitriões');
+function desafiosPadrao(tipo) {
+  const fora = DESAFIO_FORA[tipo] || [];
+  return [...(DESAFIOS_TIPO[tipo] || DESAFIOS_TIPO.outro), ...DESAFIOS_GERAIS.filter(d => !fora.includes(d[0]))].map(([id, texto]) => ({ id, texto }));
+}
+/** Lista de desafios do evento: a personalizada ou, se ninguém mexeu, a sugerida para o tipo de festa. */
+const listaDesafios = m => (m.desafios.lista || desafiosPadrao(m.tipo));
+const desafiosAtivos = m => !!m && m.desafios.ativo && listaDesafios(m).length > 0;
+/** Quem cumpriu cada desafio. Usa só o nome dos arquivos, então o celular do convidado não precisa baixar as fotos. */
+function desafiosFeitos(sync) {
+  const out = new Map(), ocultas = new Set(sync.meta ? sync.meta.ocultas : []);
+  for (const file of sync.names) {
+    const mm = file.match(ITEM_RE); if (!mm || !mm[3] || ocultas.has(file)) continue;
+    const id = mm[3].toLowerCase(), ts = +mm[2], d = out.get(id);
+    if (!d) out.set(id, { n: 1, file, ts }); else { d.n++; if (ts < d.ts) { d.ts = ts; d.file = file; } }
+  }
+  return out;
+}
+function progressoDesafios(sync) {
+  const l = listaDesafios(sync.meta), f = desafiosFeitos(sync);
+  return { total: l.length, feitos: l.filter(d => f.has(d.id)).length };
+}
+/** Desafios que ainda ninguém cumpriu. Com "repetir" ligado, uma nova rodada começa quando a lista acaba. */
+function desafiosAbertos(sync, reservados = new Set()) {
+  const l = listaDesafios(sync.meta), f = desafiosFeitos(sync), n = d => (f.get(d.id)?.n || 0);
+  const base = sync.meta.desafios.repetir && l.length ? Math.min(...l.map(n)) : 0;
+  return l.filter(d => n(d) === base && !reservados.has(d.id));
+}
+/** Sorteia um desafio aberto dando preferência aos que este aparelho ainda não viu. */
+async function sortearDesafio(sync, reservados, evitar) {
+  let abertos = desafiosAbertos(sync, reservados);
+  if (abertos.length > 1) abertos = abertos.filter(d => d.id !== evitar);
+  if (!abertos.length) return null;
+  const vistos = (await DB.get('kv', 'vistos_' + sync.id)) || [], novos = abertos.filter(d => !vistos.includes(d.id));
+  const d = novos.length ? novos[Math.floor(Math.random() * novos.length)] : abertos.sort((a, b) => vistos.indexOf(a.id) - vistos.indexOf(b.id))[0];
+  await DB.put('kv', [...vistos.filter(x => x !== d.id), d.id], 'vistos_' + sync.id);
+  return d;
+}
+
+/** Câmera em tela cheia com um desafio. onFoto(arquivo, desafio|null) recebe a foto aceita. */
+function abrirCamera(sync, { reservados, onFoto }) {
+  const m = sync.meta, el = document.createElement('div'); el.className = 'cam';
+  el.innerHTML = `<div class="cam-stage"><video playsinline muted autoplay></video><img class="cam-shot" alt="Foto tirada" hidden><div class="cam-msg" hidden></div></div>
+    <div class="cam-top"><button class="icon-btn light" data-c="close" aria-label="Fechar câmera">${ic('x')}</button><span class="cam-count"></span><button class="icon-btn light" data-c="torch" aria-label="Ligar luz" hidden>${ic('sun')}</button></div>
+    <div class="cam-ch" aria-live="polite"></div>
+    <div class="cam-bar" data-live><label class="icon-btn light cam-side" title="Usar a câmera do aparelho">${ic('phone')}<input class="sr" type="file" accept="image/*" capture="environment" data-native></label><button class="cam-shoot" data-c="shoot" aria-label="Tirar foto" disabled></button><button class="icon-btn light cam-side" data-c="flip" aria-label="Virar câmera">${ic('refresh')}</button></div>
+    <div class="cam-bar" data-review hidden><button class="btn lg glass" data-c="retake">Refazer</button><button class="btn lg" data-c="use">${ic('check')} Usar foto</button></div>`;
+  document.body.appendChild(el); document.body.classList.add('noscroll');
+  const video = $('video', el), shot = $('.cam-shot', el), box = $('.cam-ch', el), msg = $('.cam-msg', el), live = $('[data-live]', el), review = $('[data-review]', el), shoot = $('.cam-shoot', el), torchB = $('[data-c=torch]', el);
+  let stream = null, facing = 'environment', closed = false, atual = null, livre = false, foto = null, fotoURL = '', torch = false, pedido = 0;
+  const usados = () => new Set(reservados());
+  const parar = () => { stream && stream.getTracks().forEach(t => t.stop()); stream = null; };
+  function close() {
+    if (closed) return; closed = true; parar(); clearInterval(poll); if (fotoURL) URL.revokeObjectURL(fotoURL);
+    document.removeEventListener('visibilitychange', vis); document.removeEventListener('keydown', key); el.remove();
+    if (!$('.modal-bg') && !$('.lb') && !$('.ss')) document.body.classList.remove('noscroll');
+  }
+  function drawCh(aviso = '') {
+    const p = progressoDesafios(sync);
+    $('.cam-count', el).textContent = `${p.feitos} de ${p.total} desafios cumpridos`;
+    if (livre) box.innerHTML = `<p class="cam-eb">Foto livre</p><h2>Fotografe o que quiser</h2><div class="cam-acts"><button data-c="next">${ic('sparkle', 16)} Quero um desafio</button></div>`;
+    else if (atual) box.innerHTML = `<p class="cam-eb">${aviso ? esc(aviso) : 'Seu desafio'}</p><h2>${esc(desafioTexto(sync.meta, atual.texto))}</h2><div class="cam-acts"><button data-c="next">${ic('refresh', 16)} Trocar desafio</button><button data-c="free">Foto livre</button></div>`;
+    else box.innerHTML = `<p class="cam-eb">Parabéns!</p><h2>${p.feitos >= p.total ? 'Todos os desafios já foram cumpridos' : 'Os desafios que faltam já estão com você'}</h2><p class="cam-p">Continue registrando a festa com fotos livres.</p>`;
+    box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+  }
+  async function novo(aviso) { livre = false; atual = await sortearDesafio(sync, usados(), atual?.id); if (!closed) drawCh(aviso); }
+  async function ligar() {
+    const my = ++pedido; parar(); torch = false; torchB.hidden = true; shoot.disabled = true; msg.hidden = true;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('sem suporte');
+      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+      if (closed || my !== pedido) { s.getTracks().forEach(t => t.stop()); return; }
+      stream = s; video.srcObject = s; video.classList.toggle('mirror', facing === 'user');
+      await video.play().catch(() => {}); shoot.disabled = false;
+      try { torchB.hidden = !s.getVideoTracks()[0].getCapabilities?.().torch; } catch {}
+    } catch (e) {
+      if (closed || my !== pedido) return;
+      msg.hidden = false;
+      msg.innerHTML = `<p>${e.name === 'NotAllowedError' ? 'O navegador não liberou a câmera aqui.' : 'Não foi possível abrir a câmera aqui.'} Sem problema: use a câmera do aparelho e o desafio continua valendo.</p><label class="btn lg">${ic('camera')} Abrir câmera do aparelho<input class="sr" type="file" accept="image/*" capture="environment" data-native></label>`;
+    }
+  }
+  function revisar(blob) {
+    foto = blob; if (fotoURL) URL.revokeObjectURL(fotoURL); fotoURL = URL.createObjectURL(blob);
+    shot.src = fotoURL; shot.hidden = false; video.hidden = true; msg.hidden = true; live.hidden = true; review.hidden = false; box.classList.add('rev');
+  }
+  function voltar() { foto = null; shot.hidden = true; video.hidden = false; live.hidden = false; review.hidden = true; box.classList.remove('rev'); if (!stream || stream.getVideoTracks()[0]?.readyState !== 'live') ligar(); }
+  const tirar = () => {
+    if (!video.videoWidth || shoot.disabled) return;
+    const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0);
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    c.toBlob(b => { if (b && !closed) revisar(b); }, 'image/jpeg', .95);
+  };
+  el.addEventListener('click', async e => {
+    const a = e.target.closest('[data-c]')?.dataset.c; if (!a) return;
+    if (a === 'close') close();
+    else if (a === 'next') novo();
+    else if (a === 'free') { livre = true; drawCh(); }
+    else if (a === 'flip') { facing = facing === 'user' ? 'environment' : 'user'; ligar(); }
+    else if (a === 'torch') { try { torch = !torch; await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }); torchB.classList.toggle('on', torch); } catch { torch = false; } }
+    else if (a === 'shoot') tirar();
+    else if (a === 'retake') voltar();
+    else if (a === 'use' && foto) { const d = livre || !atual ? null : { id: atual.id, texto: desafioTexto(sync.meta, atual.texto) }; const f = new File([foto], `camera_${stamp(Date.now())}.jpg`, { type: foto.type || 'image/jpeg' }); close(); onFoto(f, d); }
+  });
+  el.addEventListener('change', e => { if (e.target.matches('[data-native]')) { const f = e.target.files[0]; e.target.value = ''; if (f) revisar(f); } });
+  const vis = () => { if (!document.hidden && !foto && (!stream || stream.getVideoTracks()[0]?.readyState !== 'live')) ligar(); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('visibilitychange', vis); document.addEventListener('keydown', key);
+  /* se outro convidado cumprir este desafio enquanto a câmera está aberta, troca por um que ainda falta */
+  const conferir = () => { if (closed || foto || livre || !atual) return; if (!desafiosAbertos(sync, usados()).some(d => d.id === atual.id)) novo('Esse já foi cumprido, aqui vai outro'); };
+  const poll = setInterval(async () => { if (document.hidden || closed) return; try { await sync.refresh(); } catch {} conferir(); }, 20000);
+  state.cleanup.push(close);
+  box.innerHTML = '<p class="cam-eb">Sorteando seu desafio…</p>';
+  ligar();
+  (async () => {
+    // confere na nuvem o que já foi cumprido antes de sortear (sem travar quem está com internet lenta)
+    if (Date.now() - (sync.lastSync || 0) > 5000) await Promise.race([sync.refresh().catch(() => {}), sleep(4000)]);
+    if (!closed) { await novo(); }
+  })();
+}
+
+/** Aba "Desafios" do site dos convidados */
+function desafiosHTML(sync, camHref) {
+  const m = sync.meta, l = listaDesafios(m), f = desafiosFeitos(sync), p = progressoDesafios(sync);
+  const feitos = l.filter(d => f.has(d.id)).map(d => ({ ...d, ...f.get(d.id), it: sync.items.get(f.get(d.id).file) })).sort((a, b) => b.ts - a.ts);
+  const falta = p.total - p.feitos;
+  return `<section class="sec"><div class="sec-t"><h2 class="ttl">Desafios</h2></div>
+    <div class="card ds-prog"><div><b>${p.feitos} de ${p.total} desafios cumpridos</b><p class="muted small">${falta ? 'Abra a câmera para descobrir o seu. Cada vez aparece um que ninguém fez ainda.' : 'Os convidados cumpriram todos. Que festa!'}</p><div class="progress"><i style="width:${p.total ? p.feitos / p.total * 100 : 0}%"></i></div></div>${m.aberto ? `<a class="btn" href="${camHref}">${ic('camera', 18)} Receber um desafio</a>` : ''}</div>
+    ${feitos.length ? `<div class="ds-grid">${feitos.map(d => `<button class="card ds-card" ${d.it && itemStatus(m, d.it) === 'visivel' ? `data-dk="${esc(d.it.key)}"` : 'disabled'}>${d.it && d.it.blob && itemStatus(m, d.it) === 'visivel' ? `<img src="${itemURL(d.it)}" alt="" loading="lazy">` : `<span class="ds-ph">${ic('image', 26)}</span>`}<span class="ds-tx"><b>${esc(desafioTexto(m, d.texto))}</b><small>${ic('check', 14)} ${esc(d.it?.autor || 'Um convidado')}</small></span></button>`).join('')}</div>` : '<div class="gempty"><p>Nenhum desafio cumprido ainda. Quem será a primeira pessoa?</p></div>'}</section>`;
+}
+
+/** Gestão dos desafios (administrador e anfitriões) */
+function desafiosView(box, sync) {
+  let w, sujo = false;
+  const carregar = () => { w = { ativo: sync.meta.desafios.ativo, repetir: sync.meta.desafios.repetir, lista: structuredClone(listaDesafios(sync.meta)) }; sujo = false; };
+  const status = () => {
+    const f = desafiosFeitos(sync);
+    $$('[data-row]', box).forEach(r => {
+      const d = f.get(r.dataset.row), it = d && sync.items.get(d.file), s = $('.ds-st', r);
+      r.classList.toggle('ok', !!d);
+      s.innerHTML = d ? `${it && it.blob ? `<button type="button" data-ver="${esc(d.file)}" aria-label="Ver foto"><img src="${itemURL(it)}" alt=""></button>` : ''}<span>${ic('check', 14)} ${esc(it?.autor || 'Um convidado')}${d.n > 1 ? ` e mais ${d.n - 1}` : ''}</span>` : '<span>Ainda não cumprido</span>';
+    });
+    const n = w.lista.filter(d => f.has(d.id)).length;
+    $('#dsProg', box).innerHTML = `<b>${n} de ${w.lista.length} cumpridos</b><div class="progress"><i style="width:${w.lista.length ? n / w.lista.length * 100 : 0}%"></i></div>`;
+  };
+  function full() {
+    box.innerHTML = `<div class="pz"><section class="card pz-sec"><h3>Desafios de fotos</h3><p class="muted">Quando o convidado abre a câmera, aparece um desafio que ninguém cumpriu ainda.</p>
+        <label class="switch"><input type="checkbox" id="dsOn" ${w.ativo ? 'checked' : ''}><span class="knob"></span><span><b>Mostrar desafios na câmera</b><span class="d">Desligado, o convidado usa a câmera comum do celular.</span></span></label>
+        <label class="switch"><input type="checkbox" id="dsRep" ${w.repetir ? 'checked' : ''}><span class="knob"></span><span><b>Começar outra rodada quando todos forem cumpridos</b><span class="d">Desligado, depois do último desafio as fotos passam a ser livres.</span></span></label>
+        <div id="dsProg"></div></section>
+      <section class="card pz-sec"><h3>Lista</h3><p class="muted">Edite à vontade. Escreva <b>{donos}</b> onde deve entrar ${esc(desafioTexto(sync.meta, '{donos}'))}. Ocultar ou excluir uma foto libera o desafio dela outra vez.</p>
+        <form class="ds-add" id="dsAdd"><input id="dsNew" maxlength="120" placeholder="Escreva um novo desafio" aria-label="Novo desafio"><button class="btn">${ic('plus', 18)} Incluir</button></form>
+        <div class="ds-list">${w.lista.map(d => `<div class="ds-row" data-row="${esc(d.id)}"><input value="${esc(d.texto)}" maxlength="120" aria-label="Texto do desafio"><div class="ds-st"></div><button type="button" class="icon-btn del" data-rmd aria-label="Remover desafio">${ic('trash', 17)}</button></div>`).join('') || '<div class="empty">Nenhum desafio na lista.</div>'}</div>
+        <button type="button" class="btn sm ghost" id="dsReset" style="margin-top:14px">${ic('refresh', 15)} Voltar à lista sugerida</button></section>
+      <div class="savebar"><button class="btn lg" id="dsSave">${ic('check')} Salvar desafios</button></div></div>`;
+    status();
+    $('#dsOn', box).onchange = e => { w.ativo = e.target.checked; sujo = true; };
+    $('#dsRep', box).onchange = e => { w.repetir = e.target.checked; sujo = true; };
+    $('#dsAdd', box).onsubmit = e => { e.preventDefault(); const t = $('#dsNew', box).value.trim(); if (!t) return; w.lista.unshift({ id: 'x' + rand() + rand(), texto: t }); sujo = true; full(); $('#dsNew', box).focus(); };
+    $('#dsReset', box).onclick = async () => { if (await confirmDlg('Voltar à lista sugerida?', 'Os desafios que você escreveu ou alterou saem da lista quando você salvar.', 'Voltar à sugerida')) { w.lista = desafiosPadrao(sync.meta.tipo); sujo = true; full(); } };
+    $('#dsSave', box).onclick = salvar;
+  }
+  async function salvar() {
+    const b = $('#dsSave', box); w.lista = w.lista.map(d => ({ id: d.id, texto: d.texto.trim() })).filter(d => d.texto);
+    if (w.ativo && !w.lista.length) return toast('Inclua pelo menos um desafio ou desligue a opção.', 'err');
+    const padrao = JSON.stringify(w.lista) === JSON.stringify(desafiosPadrao(sync.meta.tipo));
+    b.disabled = true; b.textContent = 'Salvando…'; sujo = false;
+    try { await mutateMeta(sync, m => { m.desafios = { ativo: w.ativo, repetir: w.repetir, lista: padrao ? null : structuredClone(w.lista) }; }); toast('Desafios salvos!', 'ok'); }
+    catch (e) { sujo = true; toast(e.message, 'err'); }
+    if ($('#dsSave', box)) { const x = $('#dsSave', box); x.disabled = false; x.innerHTML = `${ic('check')} Salvar desafios`; }
+  }
+  box.addEventListener('input', e => { const r = e.target.closest('[data-row]'); if (r) { w.lista.find(d => d.id === r.dataset.row).texto = e.target.value; sujo = true; } });
+  box.addEventListener('click', e => {
+    const v = e.target.closest('[data-ver]'); if (v) return openLightbox([sync.items.get(v.dataset.ver)], 0);
+    const r = e.target.closest('[data-rmd]'); if (r) { const id = r.closest('[data-row]').dataset.row; w.lista = w.lista.filter(d => d.id !== id); sujo = true; full(); }
+  });
+  carregar(); full();
+  return { draw: () => { if (sujo || box.contains(document.activeElement)) status(); else { carregar(); full(); } } };
+}
 
 /* ---------------- Encurtadores de link (grátis) ---------------- */
 const SHORTENERS = {
@@ -1108,7 +1398,8 @@ class EventSync {
   constructor(id, token, { metaOnly = false } = {}) {
     this.id = id; this.token = token; this.gh = new GH(token); this.metaOnly = metaOnly;
     this.meta = null; this.metaRaw = null; this.items = new Map(); this.gists = []; this.ls = {}; this.loaded = false;
-    this.assets = { capa: '', fundo: '' }; this.assetRaw = {}; this._p = null;
+    this.assets = { capa: '', fundo: '', donos: '' }; this.assetRaw = {}; this._p = null;
+    this.names = new Set(); this.lastSync = 0; this.assetNames = metaOnly ? ['capa', 'fundo'] : ['capa', 'fundo', 'donos'];
   }
   on(ev, fn) { (this.ls[ev] = this.ls[ev] || []).push(fn); const off = () => { this.ls[ev] = (this.ls[ev] || []).filter(f => f !== fn); }; state.cleanup.push(off); return off; }
   emit(ev, ...a) { (this.ls[ev] || []).slice().forEach(f => { try { f(...a); } catch (e) { console.error(e); } }); }
@@ -1116,13 +1407,15 @@ class EventSync {
     if (this._cached) return; this._cached = true;
     const ev = await DB.get('events', this.id);
     if (ev && ev.meta) { this.meta = normalizeMeta(ev.meta); this.metaRaw = ev.metaRaw; }
-    for (const n of ['capa', 'fundo']) { const a = await DB.get('assets', this.id + '|' + n); if (a) { this.assets[n] = a.data || ''; this.assetRaw[n] = a.raw || null; } }
+    for (const n of this.assetNames) { const a = await DB.get('assets', this.id + '|' + n); if (a) { this.assets[n] = a.data || ''; this.assetRaw[n] = a.raw || null; } }
     if (!this.assets.capa && this.meta?.capa) this.assets.capa = this.meta.capa;
     if (!this.metaOnly) (await DB.byIndex('items', 'eventId', this.id)).forEach(p => this.items.set(p.file, p));
+    this.names = new Set(this.metaOnly ? (await DB.get('kv', 'feitos_' + this.id)) || [] : this.items.keys());
   }
   refresh(opts = {}) { const p = (this._p || Promise.resolve()).catch(() => {}).then(() => this._refresh(opts)); this._p = p; return p; }
   async _refresh({ force = false } = {}) {
     const list = await this.gh.listGists(!force);
+    this.lastSync = Date.now();
     if (!list) return false;
     const mine = list.filter(g => g.id === this.id || (g.description || '').includes(TAG_PART(this.id)));
     const main = mine.find(g => g.id === this.id);
@@ -1137,7 +1430,7 @@ class EventSync {
       this.emit('meta', m);
     }
     let assetsChanged = false;
-    for (const n of ['capa', 'fundo']) {
+    for (const n of this.assetNames) {
       const f = main.files[n + '.txt'], r = f ? f.raw_url : null;
       if ((r || null) !== (this.assetRaw[n] || null)) {
         let data = '';
@@ -1148,6 +1441,10 @@ class EventSync {
       }
     }
     if (assetsChanged) this.emit('assets', this.assets);
+    const nomes = mine.flatMap(g => Object.keys(g.files).filter(isItem));
+    this.names = new Set(this.meta?.arquivado ? [...this.items.keys(), ...nomes] : nomes);
+    if (this.metaOnly) await DB.put('kv', nomes.filter(n => n.match(ITEM_RE)[3]), 'feitos_' + this.id);
+    this.emit('names');
     this.loaded = true;
     if (this.metaOnly) return true;
 
@@ -1165,7 +1462,7 @@ class EventSync {
       await pool(missing, 4, async ([n, info]) => {
         try {
           const j = await fetchRaw(info.raw), mm = n.match(ITEM_RE), kind = KIND[mm[1]];
-          const rec = { key: this.id + '|' + n, eventId: this.id, file: n, gistId: info.gistId, kind, autor: (j.autor || '').slice(0, 60), msg: (j.msg || '').slice(0, 400), ts: j.ts || +mm[2], w: j.w || 0, h: j.h || 0 };
+          const rec = { key: this.id + '|' + n, eventId: this.id, file: n, gistId: info.gistId, kind, autor: (j.autor || '').slice(0, 60), msg: (j.msg || '').slice(0, 400), ts: j.ts || +mm[2], w: j.w || 0, h: j.h || 0, gid: String(j.gid || '').slice(0, 24), desafio: String(j.desafio?.texto || '').slice(0, 160) };
           if (kind !== 'recado') { if (!j.img) return; rec.blob = dataURLtoBlob(j.img); }
           await DB.put('items', rec);
           this.items.set(n, rec); added.push(rec); this.emit('item', rec);
@@ -1177,7 +1474,7 @@ class EventSync {
   }
   list(kind) { return [...this.items.values()].filter(i => !kind || (Array.isArray(kind) ? kind.includes(i.kind) : i.kind === kind)).sort((a, b) => b.ts - a.ts); }
   visible(kind) { return this.list(kind).filter(p => itemStatus(this.meta, p) === 'visivel'); }
-  removeLocal(file) { const it = this.items.get(file); if (!it) return; this.items.delete(file); DB.del('items', it.key); this.emit('items', []); }
+  removeLocal(file) { const it = this.items.get(file); if (!it) return; this.items.delete(file); this.names.delete(file); DB.del('items', it.key); this.emit('items', []); }
   pickTarget(n) {
     const c = this.gists.filter(g => g.count + n <= MAX_FILES_PER_GIST).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
     return c[0] || null;
@@ -1368,7 +1665,7 @@ function openLightbox(list, index) {
   const show = () => {
     const p = list[i]; img.src = itemURL(p);
     cnt.textContent = `${i + 1} de ${list.length}`;
-    cap.innerHTML = `${p.autor ? `<b>${esc(p.autor)}</b>` : ''}${p.msg ? `<p>${esc(p.msg)}</p>` : ''}<small>${esc(ago(p.ts))}</small>`;
+    cap.innerHTML = `${p.desafio ? `<span class="lb-ds">${ic('star', 15)} ${esc(p.desafio)}</span>` : ''}${p.autor ? `<b>${esc(p.autor)}</b>` : ''}${p.msg ? `<p>${esc(p.msg)}</p>` : ''}<small>${esc(ago(p.ts))}</small>`;
   };
   const go = d => { i = (i + d + list.length) % list.length; show(); };
   const close = () => { el.remove(); document.removeEventListener('keydown', key); if (!$('.modal-bg') && !$('.ss')) document.body.classList.remove('noscroll'); };
@@ -1392,64 +1689,99 @@ function openLightbox(list, index) {
   show();
 }
 
-/* ---------------- Telão ---------------- */
+/* ---------------- Telão (apresentação ao vivo) ---------------- */
+const SS_FADE = 2000, SS_TEMPO = 7000, SS_ABERTURA = 5500;
 function openSlideshow(sync, uploadUrl) {
-  const m = sync.meta || normalizeMeta();
+  const m0 = sync.meta || normalizeMeta(), T = TEMPLATES[m0.template] || TEMPLATES.moderno;
   const el = document.createElement('div'); el.className = 'ss ui';
-  el.innerHTML = `<div class="ss-blur"></div><div class="ss-blur"></div><img class="ss-img" alt=""><img class="ss-img" alt=""><div class="ss-quote"><div><blockquote></blockquote><p></p></div></div>
-    <div class="ss-top"><div><p class="eyebrow light" style="margin-bottom:6px">Ao vivo</p><h2>${esc(m.nome)}</h2></div>
-    <div class="ss-ctrl"><button class="icon-btn light" data-a="pause">${ic('pause')}</button><button class="icon-btn light" data-a="fs">${ic('max')}</button><button class="icon-btn light" data-a="close">${ic('x')}</button></div></div>
+  el.style.setProperty('--accent', m0.cor); el.style.setProperty('--accent-ink', inkFor(m0.cor));
+  el.style.setProperty('--tfont', T.font + ',serif'); el.style.setProperty('--ttr', T.upper ? 'uppercase' : 'none'); el.style.setProperty('--tls', T.script ? '0' : '-.01em');
+  el.style.setProperty('--ss-fade', SS_FADE + 'ms');
+  const foto = '<div class="ss-layer ss-photo"><canvas class="ss-bg" width="48" height="30"></canvas><img class="ss-img" alt=""></div>';
+  el.innerHTML = `<div class="ss-stage">${foto}${foto}<div class="ss-layer ss-quote"><div><blockquote></blockquote><p></p></div></div>
+      <div class="ss-layer ss-title"><div class="ss-title-bg"></div><div class="ss-title-in"><p class="ss-tipo"></p><h1></h1><i></i><p class="ss-data"></p></div></div></div>
+    <div class="ss-sign"><span><i></i>Ao vivo</span><h2></h2></div>
+    <div class="ss-ctrl"><button class="icon-btn light" data-a="pause" aria-label="Pausar">${ic('pause')}</button><button class="icon-btn light" data-a="fs" aria-label="Tela cheia">${ic('max')}</button><button class="icon-btn light" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
     <div class="ss-cap"></div>
-    ${m.aberto ? `<div class="ss-qr">${qrSVG(uploadUrl)}<b>Aponte a câmera e envie suas fotos</b></div>` : ''}`;
+    ${m0.aberto ? `<div class="ss-qr">${qrSVG(uploadUrl)}<b>Aponte a câmera e envie suas fotos</b></div>` : ''}`;
   document.body.appendChild(el); document.body.classList.add('noscroll');
-  const imgs = $$('.ss-img', el), blurs = $$('.ss-blur', el), cap = $('.ss-cap', el), quote = $('.ss-quote', el);
-  let cur = 0, order = [], notes = [], idx = -1, nIdx = -1, count = 0, priority = [], paused = false, timer = null, uiTimer = null;
-  const rebuild = () => { order = sync.visible(['foto', 'previa']); notes = m.recados ? sync.visible('recado') : []; };
-  rebuild();
-  const showRec = p => {
-    cur = 1 - cur; const u = itemURL(p);
-    imgs[cur].src = u; blurs[cur].style.backgroundImage = `url("${u}")`;
-    imgs[cur].classList.add('on'); blurs[cur].classList.add('on');
-    imgs[1 - cur].classList.remove('on'); blurs[1 - cur].classList.remove('on'); quote.classList.remove('on');
-    cap.innerHTML = `${p.autor ? `<b>${esc(p.autor)}</b>` : ''}${p.msg ? `<p>${esc(p.msg)}</p>` : ''}`;
+  const photos = $$('.ss-photo', el), cap = $('.ss-cap', el), quote = $('.ss-quote', el), title = $('.ss-title', el), sign = $('.ss-sign', el);
+  let z = 1, cur = 0, order = [], notes = [], idx = -1, nIdx = -1, count = 0, priority = [], paused = false, timer = null, uiTimer = null, capTimer = null, closed = false, busy = false, again = false, lock = null, vazio = true;
+  const rebuild = () => { order = sync.visible(['foto', 'previa']); notes = sync.meta?.recados ? sync.visible('recado') : []; };
+  const nomes = () => {
+    const m = sync.meta || m0, d = [fmtDate(m.data), m.local].filter(Boolean).join(' · ');
+    $('h2', sign).textContent = nomeDonos(m); $('h1', title).textContent = nomeDonos(m);
+    $('.ss-tipo', title).textContent = m.anfitrioes && m.anfitrioes !== m.nome ? m.nome : (TIPOS[m.tipo] || TIPOS.outro).nome; $('.ss-data', title).textContent = d;
+    const f = sync.assets.donos || sync.assets.capa; $('.ss-title-bg', title).style.backgroundImage = f ? `url("${f}")` : '';
   };
-  const showNote = n => {
-    $('blockquote', quote).textContent = n.msg; $('p', quote).textContent = '— ' + (n.autor || 'Um convidado');
-    quote.classList.add('on'); imgs.forEach(i => i.classList.remove('on')); blurs.forEach(b => b.classList.remove('on')); cap.innerHTML = '';
+  rebuild(); nomes();
+  /* a camada nova aparece por cima da anterior, que só some quando já está coberta: não há "piscada" nem escurecimento */
+  const mostrar = async layer => {
+    layer.style.zIndex = ++z; void layer.offsetWidth; layer.classList.add('on');
+    await sleep(SS_FADE + 60);
+    $$('.ss-layer', el).forEach(l => { if (l !== layer) l.classList.remove('on'); });
   };
-  const next = () => {
-    clearTimeout(timer); $('.ss-empty', el)?.remove(); count++;
-    if (!order.length && !notes.length) el.insertAdjacentHTML('beforeend', `<div class="ss-empty">As fotos aparecerão aqui ✨</div>`);
-    else if (notes.length && (!order.length || (count % 5 === 0 && !priority.length))) { nIdx = (nIdx + 1) % notes.length; showNote(notes[nIdx]); }
-    else {
-      let p = priority.shift();
-      if (p) { const k = order.findIndex(x => x.key === p.key); if (k >= 0) idx = k; else p = null; }
-      if (!p) { idx = (idx + 1) % order.length; p = order[idx]; }
-      showRec(p);
-    }
-    if (!paused) timer = setTimeout(next, 6500);
+  const legenda = html => { clearTimeout(capTimer); cap.classList.remove('on'); capTimer = setTimeout(() => { cap.innerHTML = html; if (html) cap.classList.add('on'); }, 700); };
+  const slideFoto = async p => {
+    const layer = photos[cur = 1 - cur], img = $('img', layer), cv = $('canvas', layer);
+    img.classList.remove('zoom'); img.src = itemURL(p);
+    try { await Promise.race([img.decode(), sleep(6000)]); } catch { return false; }
+    if (closed) return false;
+    try { const c = cv.getContext('2d'), r = Math.max(48 / img.naturalWidth, 30 / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r; c.drawImage(img, (48 - w) / 2, (30 - h) / 2, w, h); } catch {}
+    void img.offsetWidth; img.classList.add('zoom');
+    legenda(`${p.desafio ? `<span class="ss-ds">${ic('star', 18)} ${esc(p.desafio)}</span>` : ''}${p.autor ? `<b>${esc(p.autor)}</b>` : ''}${p.msg ? `<p>${esc(p.msg)}</p>` : ''}`);
+    sign.classList.toggle('on', count % 5 !== 0);
+    await mostrar(layer); return true;
+  };
+  const slideRecado = async n => {
+    $('blockquote', quote).textContent = n.msg; $('p', quote).textContent = n.autor || 'Um convidado';
+    quote.style.setProperty('--qs', n.msg.length > 260 ? '.55' : n.msg.length > 130 ? '.72' : '1');
+    legenda(''); sign.classList.add('on'); await mostrar(quote);
+  };
+  const slideTitulo = async () => { legenda(''); sign.classList.remove('on'); await mostrar(title); };
+  const next = async () => {
+    clearTimeout(timer); if (closed) return; if (busy) { again = true; return; }
+    busy = true; let espera = SS_TEMPO - SS_FADE; count++;
+    try {
+      vazio = !order.length && !notes.length;
+      if (vazio || (count % 12 === 1 && !priority.length)) { $('.ss-title-in', el).dataset.vazio = vazio ? 'As fotos aparecerão aqui' : ''; if (!title.classList.contains('on') || count === 1) await slideTitulo(); espera = vazio ? 4000 : SS_ABERTURA - SS_FADE; }
+      else if (notes.length && (!order.length || (count % 5 === 0 && !priority.length))) { nIdx = (nIdx + 1) % notes.length; await slideRecado(notes[nIdx]); }
+      else {
+        let p = priority.shift();
+        if (p) { const k = order.findIndex(x => x.key === p.key); if (k >= 0) idx = k; else p = null; }
+        if (!p) { idx = (idx + 1) % order.length; p = order[idx]; }
+        if (!await slideFoto(p)) espera = 100;
+      }
+    } catch (e) { console.warn('Telão', e); }
+    busy = false; if (closed) return;
+    if (again) { again = false; return next(); }
+    clearTimeout(timer); if (!paused) timer = setTimeout(next, espera);
   };
   const off = sync.on('items', added => {
     rebuild();
     const vis = added.filter(p => p.kind !== 'recado' && itemStatus(sync.meta, p) === 'visivel');
     if (vis.length) {
       priority.push(...vis);
-      const b = document.createElement('div'); b.className = 'ss-new'; b.textContent = `✨ ${plural(vis.length, 'nova foto', 'novas fotos')}!`;
-      el.appendChild(b); setTimeout(() => b.remove(), 4000);
-      if (order.length === vis.length) next();
+      const b = document.createElement('div'); b.className = 'ss-new'; b.textContent = plural(vis.length, 'nova foto', 'novas fotos');
+      el.appendChild(b); setTimeout(() => b.remove(), 4500);
+      if (vazio && !paused) next();
     }
   });
-  const offMeta = sync.on('meta', rebuild);
+  const offMeta = sync.on('meta', () => { rebuild(); nomes(); }), offA = sync.on('assets', nomes);
   const showUI = () => { el.classList.add('ui'); clearTimeout(uiTimer); uiTimer = setTimeout(() => el.classList.remove('ui'), 2500); };
   el.addEventListener('mousemove', showUI); el.addEventListener('touchstart', showUI, { passive: true });
-  const close = () => { clearTimeout(timer); clearTimeout(uiTimer); off(); offMeta(); document.removeEventListener('keydown', key); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); el.remove(); if (!$('.modal-bg') && !$('.lb')) document.body.classList.remove('noscroll'); };
-  const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' || e.key === ' ') next(); };
+  /* impede a TV/computador de apagar a tela durante a apresentação */
+  const acordado = async () => { try { if (!document.hidden && !closed) { lock = await navigator.wakeLock?.request('screen'); if (closed) lock?.release(); } } catch {} };
+  document.addEventListener('visibilitychange', acordado); acordado();
+  const close = () => { if (closed) return; closed = true; clearTimeout(timer); clearTimeout(uiTimer); clearTimeout(capTimer); off(); offMeta(); offA(); lock?.release?.().catch(() => {}); document.removeEventListener('visibilitychange', acordado); document.removeEventListener('keydown', key); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); el.remove(); if (!$('.modal-bg') && !$('.lb')) document.body.classList.remove('noscroll'); };
+  const pausar = () => { paused = !paused; const b = $('[data-a=pause]', el); b.innerHTML = ic(paused ? 'play' : 'pause'); b.setAttribute('aria-label', paused ? 'Continuar' : 'Pausar'); if (!paused) next(); else clearTimeout(timer); };
+  const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') next(); else if (e.key === ' ') { e.preventDefault(); pausar(); } };
   document.addEventListener('keydown', key);
   el.addEventListener('click', e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'close') close();
     else if (a === 'fs') { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.().catch(() => {}); }
-    else if (a === 'pause') { paused = !paused; e.target.closest('button').innerHTML = ic(paused ? 'play' : 'pause'); if (!paused) next(); else clearTimeout(timer); }
+    else if (a === 'pause') pausar();
   });
   state.cleanup.push(close);
   el.requestFullscreen?.().catch(() => {});
@@ -1473,7 +1805,7 @@ class PhotoGrid {
         const r = p.w && p.h ? p.w / p.h : 0.75;
         el.style.setProperty('--ar', r.toFixed(3)); el.style.setProperty('--rot', hashRot(p.key, 2.5));
         if (this.variant === 'mosaic' && r > 1.15) el.classList.add('w2');
-        el.innerHTML = `<span class="ph"><img alt="${esc(p.autor ? 'Foto de ' + p.autor : 'Foto do evento')}" loading="${i < 12 ? 'eager' : 'lazy'}" decoding="async"></span><span class="cap">${esc(p.autor || '')}</span>`;
+        el.innerHTML = `<span class="ph"><img alt="${esc(p.autor ? 'Foto de ' + p.autor : 'Foto do evento')}" loading="${i < 12 ? 'eager' : 'lazy'}" decoding="async"></span>${p.desafio ? `<span class="t-ds" title="${esc('Desafio: ' + p.desafio)}">${ic('star', 14)}</span>` : ''}<span class="cap">${esc(p.autor || '')}</span>`;
         const img = $('img', el); img.onload = () => img.classList.add('ld'); img.src = itemURL(p);
         this.tiles.set(p.key, el);
       }
@@ -1639,18 +1971,19 @@ async function processQueue(sync, onProgress) {
       const g = await sync.gh.create(`${TAG_PART(sync.id)} ${sync.meta ? sync.meta.nome : ''}`.trim(), files);
       sync.gists.push({ id: g.id, created: g.created_at || new Date().toISOString(), main: false, count: b.length });
     }
-    for (const it of b) await DB.del('queue', it.qid);
+    for (const it of b) { sync.names.add(it.name); await DB.del('queue', it.qid); }
     done += b.length; onProgress && onProgress(done, items.length);
   }
   return done;
 }
 async function enqueue(sync, ready, { prefix = 'f', autor = '', msg = '', recado = false }) {
-  const now = Date.now();
+  const now = Date.now(); let gid = await DB.get('kv', 'gid');
+  if (!gid) { gid = rand() + rand(); await DB.put('kv', gid, 'gid'); }
   for (let k = 0; k < ready.length; k++) {
     const it = ready[k], ts = now + k;
-    await DB.put('queue', { eventId: sync.id, name: `${prefix}_${ts}_${rand()}.json`, content: JSON.stringify({ v: 2, autor, msg, ts, w: it.w, h: it.h, img: it.data }), created: ts });
+    await DB.put('queue', { eventId: sync.id, name: `${prefix}_${ts}_${it.desafio ? `d${it.desafio.id}-` : ''}${rand()}.json`, content: JSON.stringify({ v: 2, autor, msg, ts, gid, w: it.w, h: it.h, desafio: it.desafio || undefined, img: it.data }), created: ts });
   }
-  if (recado && msg) await DB.put('queue', { eventId: sync.id, name: `m_${now + ready.length}_${rand()}.json`, content: JSON.stringify({ v: 2, autor, msg, ts: now }), created: now + ready.length });
+  if (recado && msg) await DB.put('queue', { eventId: sync.id, name: `m_${now + ready.length}_${rand()}.json`, content: JSON.stringify({ v: 2, autor, msg, gid, ts: now }), created: now + ready.length });
 }
 const pendingCount = async id => (await DB.byIndex('queue', 'eventId', id)).length;
 async function runSend(sync, title = 'Enviando…') {
@@ -1662,11 +1995,11 @@ async function runSend(sync, title = 'Enviando…') {
 }
 /** Seletor de fotos reutilizável (convidados e prévias) */
 function makePicker({ list, max = 1600, quality = 0.82, limit = 850000, onChange }) {
-  return async files => {
+  return async (files, extra = {}) => {
     files = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));
     if (!files.length) return;
     if (list.length + files.length > 60) { toast('Envie no máximo 60 fotos por vez.', 'err'); files = files.slice(0, Math.max(0, 60 - list.length)); }
-    const added = files.map(f => ({ id: rand() + rand(), file: f, status: 'processing' }));
+    const added = files.map(f => ({ id: rand() + rand(), file: f, status: 'processing', ...extra }));
     list.push(...added); onChange();
     await pool(added, 2, async it => {
       try { Object.assign(it, await compressImage(it.file, max, quality, limit), { status: 'ready' }); }
@@ -1675,7 +2008,7 @@ function makePicker({ list, max = 1600, quality = 0.82, limit = 850000, onChange
     });
   };
 }
-const previewsHTML = list => list.map(it => `<div class="pv ${it.status === 'error' ? 'err' : ''}">${it.data ? `<img src="${it.data}" alt="">` : ''}${it.status === 'processing' ? '<div class="st"><div class="spinner"></div></div>' : ''}<button class="rm" data-rm="${it.id}" aria-label="Remover">${ic('x', 15)}</button></div>`).join('');
+const previewsHTML = list => list.map(it => `<div class="pv ${it.status === 'error' ? 'err' : ''}">${it.data ? `<img src="${it.data}" alt="">` : ''}${it.desafio ? `<span class="pv-ds" title="${esc(it.desafio.texto)}">${ic('star', 14)}</span>` : ''}${it.status === 'processing' ? '<div class="st"><div class="spinner"></div></div>' : ''}<button class="rm" data-rm="${it.id}" aria-label="Remover">${ic('x', 15)}</button></div>`).join('');
 function bindDrop(zone, onFiles) {
   zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
@@ -1744,12 +2077,13 @@ async function Gallery(id, tok) {
       { icon: 'play', label: 'Modo telão', sub: 'Apresentação em tela cheia', fn: () => openSlideshow(sync, L.up) },
     ];
     if (!isStandalone()) items.unshift({ icon: 'inst', label: 'Instalar como app', sub: 'Acesso rápido pela tela inicial', fn: installApp });
+    if (desafiosAtivos(sync.meta)) items.push({ icon: 'star', label: 'Desafios da festa', sub: 'Veja o que já foi cumprido', fn: () => { view = 'desafios'; drawView(true); $('.gnav')?.scrollIntoView({ behavior: 'smooth' }); } });
     if (sync.meta.recados) items.push({ icon: 'msg', label: 'Deixar um recado', fn: () => { location.hash = upHref + '/recado'; } });
     actionSheet('Mais opções', items);
   }
   function drawTabs() {
     const m = sync.meta, nF = sync.visible('foto').length, nP = sync.visible('previa').length, nR = sync.visible('recado').length;
-    const tabs = [['album', 'Álbum', nF + nP], ...(nP ? [['previa', m.albumPrevia, nP]] : []), ...(m.recados ? [['recados', 'Recados', nR]] : []), ...(nF + nP ? [['baixar', '⬇ Baixar', '']] : [])];
+    const tabs = [['album', 'Álbum', nF + nP], ...(nP ? [['previa', m.albumPrevia, nP]] : []), ...(m.recados ? [['recados', 'Recados', nR]] : []), ...(desafiosAtivos(m) ? [['desafios', 'Desafios', progressoDesafios(sync).feitos]] : []), ...(nF + nP ? [['baixar', '⬇ Baixar', '']] : [])];
     $('#gTabs').innerHTML = tabs.map(([k, l, n]) => `<button class="chip ${view === k ? 'on' : ''}" data-v="${k}">${esc(l)} <small>${n}</small></button>`).join('');
     $$('.gtab [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view || (view === 'previa' && b.dataset.v === 'album')));
   }
@@ -1760,6 +2094,7 @@ async function Gallery(id, tok) {
     const fotos = sync.visible('foto'), prev = sync.visible('previa');
     if (view !== 'baixar') dv = null;
     if (view === 'baixar') { grid = null; if (rebuild || !dv) dv = downloadView(box, sync, 'guest'); else dv.draw(); return; }
+    if (view === 'desafios') { box.innerHTML = desafiosHTML(sync, upHref + '/desafio'); $$('[data-dk]', box).forEach(b => b.onclick = () => { const l = sync.visible('foto').filter(p => p.desafio); openLightbox(l, l.findIndex(p => p.key === b.dataset.dk)); }); grid = null; return; }
     if (view === 'recados') {
       const notes = sync.visible('recado');
       box.innerHTML = `<section class="sec"><div class="sec-t"><h2 class="ttl">Mural de recados</h2></div>
@@ -1819,7 +2154,7 @@ async function Upload(id, tok, mode) {
   await sync.loadCache();
   const enc = encTok(tok), items = [];
   let sending = false, drawn = false;
-  const guestName = (await DB.get('kv', 'guestName')) || '';
+  let guestName = (await DB.get('kv', 'guestName')) || '', msgRascunho = '', abriu = false;
   const pick = makePicker({ list: items, onChange: () => drawPreviews() });
 
   function draw() { if (!alive()) return;
@@ -1835,22 +2170,35 @@ async function Upload(id, tok, mode) {
     drawForm();
   }
   function drawForm() {
-    const m = sync.meta;
+    const m = sync.meta, ds = desafiosAtivos(m);
     $('#upCard').innerHTML = `${m.mensagem ? `<p class="up-msg">${esc(m.mensagem)}</p>` : ''}<div id="pending"></div>
-      <div class="field"><label class="f" for="gName">Seu nome <span class="opt">(opcional)</span></label><input id="gName" maxlength="60" autocomplete="name" placeholder="Como você quer aparecer no álbum" value="${esc(guestName)}"></div>
-      <div class="field"><label class="f" for="gMsg">${m.recados ? 'Recado para o mural' : 'Mensagem'} <span class="opt">(opcional)</span></label><textarea id="gMsg" rows="${mode === 'recado' ? 4 : 2}" maxlength="400" placeholder="${m.recados ? 'Escreva uma mensagem carinhosa — ela aparece no mural e no telão' : 'Deixe uma mensagem junto com as fotos'}"></textarea></div>
+      <div class="field"><label class="f" for="gName">Seu nome <span class="opt">(para as suas fotos ficarem juntas no álbum)</span></label><input id="gName" maxlength="60" autocomplete="name" placeholder="Como você quer aparecer no álbum" value="${esc(guestName)}"></div>
+      <div class="field"><label class="f" for="gMsg">${m.recados ? 'Recado para o mural' : 'Mensagem'} <span class="opt">(opcional)</span></label><textarea id="gMsg" rows="${mode === 'recado' ? 4 : 2}" maxlength="400" placeholder="${m.recados ? 'Escreva uma mensagem carinhosa — ela aparece no mural e no telão' : 'Deixe uma mensagem junto com as fotos'}">${esc(msgRascunho)}</textarea></div>
+      ${ds ? `<div class="ds-up" id="dsUp"></div>` : ''}
       <div class="pick-row">
-        <label class="drop">${ic('camera', 30)}<span>Tirar foto</span><input class="sr" type="file" accept="image/*" capture="environment" id="inCam"></label>
+        ${ds ? `<button type="button" class="drop" id="camBtn">${ic('camera', 30)}<span>Abrir câmera</span><small>com um desafio novo</small></button>` : `<label class="drop">${ic('camera', 30)}<span>Tirar foto</span><input class="sr" type="file" accept="image/*" capture="environment" id="inCam"></label>`}
         <label class="drop" id="dz">${ic('images', 30)}<span>Escolher da galeria</span><input class="sr" type="file" accept="image/*" multiple id="inGal"></label>
       </div><div class="previews" id="previews"></div>`;
-    $('#inCam').onchange = e => { pick(e.target.files); e.target.value = ''; };
+    if ($('#camBtn')) $('#camBtn').onclick = camera;
+    if ($('#inCam')) $('#inCam').onchange = e => { pick(e.target.files); e.target.value = ''; };
     $('#inGal').onchange = e => { pick(e.target.files); e.target.value = ''; };
-    $('#gName').oninput = e => DB.put('kv', e.target.value.trim(), 'guestName');
-    $('#gMsg').oninput = () => drawPreviews();
+    $('#gName').oninput = e => { guestName = e.target.value.trim(); DB.put('kv', guestName, 'guestName'); };
+    $('#gMsg').oninput = e => { msgRascunho = e.target.value; drawPreviews(); };
     bindDrop($('#dz'), pick);
     $('#previews').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b || sending) return; const k = items.findIndex(x => x.id === b.dataset.rm); if (k >= 0) items.splice(k, 1); drawPreviews(); });
     if (mode === 'recado') setTimeout(() => $('#gMsg')?.focus(), 200);
-    drawPreviews(); drawPending();
+    drawPreviews(); drawPending(); drawDesafios();
+    if (mode === 'desafio' && ds && !abriu) { abriu = true; camera(); }
+  }
+  function drawDesafios() {
+    const b = $('#dsUp'); if (!b) return; const p = progressoDesafios(sync);
+    b.innerHTML = `${ic('star', 18)} ${p.feitos >= p.total ? 'Todos os desafios da festa foram cumpridos' : `${p.feitos} de ${p.total} desafios cumpridos na festa`}`;
+  }
+  let naFila = [];
+  async function camera() {
+    naFila = (await DB.byIndex('queue', 'eventId', id)).map(q => (q.name.match(ITEM_RE) || [])[3]).filter(Boolean);
+    if (!alive()) return;
+    abrirCamera(sync, { reservados: () => [...naFila, ...items.filter(i => i.desafio).map(i => i.desafio.id)], onFoto: (f, desafio) => pick([f], desafio ? { desafio } : {}) });
   }
   async function drawPending() {
     const n = await pendingCount(id), box = $('#pending'); if (!box) return;
@@ -1875,13 +2223,18 @@ async function Upload(id, tok, mode) {
     sending = true; drawPreviews();
     try {
       const n = await runSend(sync, ready.length ? 'Enviando fotos…' : 'Enviando recado…');
+      msgRascunho = ''; drawDesafios();
+      // foi este convidado quem cumpriu primeiro? (a foto entra no álbum de qualquer jeito)
+      const f = desafiosFeitos(sync), com = ready.filter(i => i.desafio), meus = com.filter(i => (f.get(i.desafio.id)?.n || 0) < 2).length;
+      const dsMsg = !com.length ? '' : meus ? `<p class="ds-up" style="justify-content:center">${ic('star', 18)} ${plural(meus, 'desafio cumprido', 'desafios cumpridos')} por você!</p>` : `<p class="ds-up" style="justify-content:center">Outra pessoa cumpriu esse desafio antes, mas a sua foto também está no álbum.</p>`;
       items.length = 0;
       const nf = ready.length, sent = ((await DB.get('kv', 'sent_' + id)) || 0) + nf; await DB.put('kv', sent, 'sent_' + id);
       $('#sendbar').hidden = true;
       $('#upCard').innerHTML = `<div class="done"><div class="okc">${ic('check', 38)}</div><h2 class="ttl">${nf ? 'Fotos enviadas!' : 'Recado enviado!'}</h2>
         <p>${nf ? `${plural(nf, 'foto')} já ${nf > 1 ? 'estão' : 'está'} no álbum.` : 'Seu recado já está no mural.'} Obrigado por compartilhar! 💛${nf ? `<br><small>Você já enviou ${plural(sent, 'foto')} para este evento.</small>` : ''}</p>
-        <div class="row"><button class="btn" id="more">${ic('camera')} Enviar mais</button><a class="btn ghost" href="#/e/${id}/${enc}">${ic('images')} Ver álbum</a></div></div>`;
+        ${dsMsg}<div class="row">${desafiosAtivos(sync.meta) ? `<button class="btn" id="outro">${ic('camera')} Novo desafio</button><button class="btn ghost" id="more">Enviar mais</button>` : `<button class="btn" id="more">${ic('camera')} Enviar mais</button>`}<a class="btn ghost" href="#/e/${id}/${enc}">${ic('images')} Ver álbum</a></div></div>`;
       $('#more').onclick = () => { mode = ''; drawForm(); };
+      if ($('#outro')) $('#outro').onclick = () => { mode = ''; drawForm(); camera(); };
     } catch (e) {
       toast(e.code === 'net' ? 'Sem conexão. Tudo ficou salvo no aparelho e será enviado quando a internet voltar.' : e.message, 'err');
       items.splice(0, items.length, ...items.filter(i => i.status !== 'ready'));
@@ -1890,6 +2243,7 @@ async function Upload(id, tok, mode) {
   }
   sync.on('meta', () => { if (!drawn || (!items.length && !sending)) draw(); });
   sync.on('assets', () => { if (drawn) { applyEventLook(sync.meta, sync.assets); paintAssets(app, sync.assets); } });
+  sync.on('names', drawDesafios);
   if (sync.meta) draw(); else { applySysLook(); app.innerHTML = loadingScreen('Abrindo evento…'); }
   try { await sync.refresh({ force: true }); if (!drawn) draw(); }
   catch (e) { if (!drawn) { app.innerHTML = msgScreen('alert', e.code === '404' ? 'Evento não encontrado' : 'Não foi possível abrir', e.message, `<button class="btn" onclick="location.reload()">${ic('refresh')} Tentar novamente</button>`); return; } }
@@ -1911,9 +2265,12 @@ function shellHTML({ nav, active, title, sub = '', back = '', actions = '', side
         <div class="ab-title"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div><div class="row" style="gap:4px">${actions}</div></div><div class="subtabs" id="subtabs"></div></header>
       <div class="content" id="content"></div>
     </div>
-    <nav class="tabbar">${nav.map(n => `${navLink(n, 'tab-item')}<span class="tb-ic">${ic(n.icon, 22)}</span><span>${esc(n.short || n.label)}</span></a>`).join('')}</nav>
+    <nav class="tabbar ${nav.length > 6 ? 'many' : ''}">${nav.map(n => `${navLink(n, 'tab-item')}<span class="tb-ic">${ic(n.icon, 22)}</span><span>${esc(n.short || n.label)}</span></a>`).join('')}</nav>
   </div>`;
 }
+/** Traz a aba atual para a parte visível da barra (quando há muitas abas no celular). */
+function revelarAba() { const t = $('.tabbar.many .on'); if (t) t.parentNode.scrollLeft = t.offsetLeft - t.parentNode.clientWidth / 2 + t.offsetWidth / 2; }
+const painelNome = m => /s$/i.test(m.hostLabel) ? `Painel dos ${m.hostLabel.toLowerCase()}` : `Painel de ${m.anfitrioes || m.hostLabel.toLowerCase()}`;
 function bindShell(handlers) { $$('[data-nav]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); handlers[a.dataset.nav]?.(); })); }
 function subtabsHTML(tabs, active, hrefFn) { return tabs.map(([k, l, n]) => `<a class="chip ${k === active ? 'on' : ''}" href="${hrefFn(k)}">${esc(l)}${n ? ` <small>${n}</small>` : ''}</a>`).join(''); }
 
@@ -1921,7 +2278,7 @@ function linkCard(kind, url, m, { hl = false } = {}) {
   const info = {
     up: ['Link para enviar fotos', 'Coloque o QR code nas mesas, convites ou no telão. Os convidados abrem e enviam as fotos.', `📸 ${m.nome}\nEnvie as fotos que você tirar no evento por aqui: ${url}`],
     e: ['Site do evento', 'O álbum com todas as fotos e recados. Compartilhe antes, durante e depois do evento.', `✨ Veja o álbum de fotos de ${m.nome}: ${url}`],
-    h: [`Painel dos ${m.hostLabel.toLowerCase()}`, `Envie para ${m.anfitrioes || 'os anfitriões'}: lá eles enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham tudo.`, `Olá${m.anfitrioes ? ', ' + m.anfitrioes : ''}! 💛 Este é o painel de ${m.nome}. Por ele vocês enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham as fotos dos convidados. Dica: instale como app no celular. ${url}`],
+    h: [painelNome(m), `Envie para ${m.anfitrioes || 'os anfitriões'}: lá eles enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham tudo.`, `Olá${m.anfitrioes ? ', ' + m.anfitrioes : ''}! 💛 Este é o painel de ${m.nome}. Por ele vocês enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham as fotos dos convidados. Dica: instale como app no celular. ${url}`],
   }[kind];
   return `<div class="card link-card ${hl ? 'hl' : ''}"><div class="qr-box">${qrSVG(url)}</div><div class="link-body">
     <h3>${esc(info[0])}</h3><p class="muted">${esc(info[1])}</p><div class="url-box">${url.includes('#/') ? `<input readonly value="${esc(url)}" onclick="this.select()">` : `<div class="short-url">${ic('check', 15)}<span>${esc(url.replace(/^https?:\/\//, ''))}</span></div>`}</div>
@@ -2253,6 +2610,279 @@ function sheetModal(meta, url) {
   totals(); preview();
 }
 
+/* ---------------- Álbum personalizado em PDF ---------------- */
+/* A4 em pé, medidas em milímetros. Textos e molduras viram uma imagem por página; as fotos entram no PDF
+   com o arquivo original, sem recomprimir e sem cortar. */
+const LV_W = 210, LV_H = 297, LV_PX = 1988;
+const LV_FONTES = {
+  caligrafia: { nome: 'Caligrafia', font: "'Great Vibes'", w: 400, k: 1.35 },
+  classica: { nome: 'Clássica', font: "'Cormorant Garamond'", w: 600, k: 1 },
+  site: { nome: 'Do modelo do site' },
+};
+function livroPadrao(m) {
+  return { titulo: '', legenda: '', dedicatoria: '', fonte: ['casamento', 'noivado', 'debutante', 'cha'].includes(m.tipo) ? 'caligrafia' : 'classica', papel: 'claro', ordem: 'chegada', porPag: 9, previa: false, original: true, foco: 35, fora: [] };
+}
+function livroPaleta(cor, papel) {
+  if (papel !== 'escuro') return { ...sheetPalette(cor), tint: mixRGB([252, 250, 245], hexRGB(cor), .16) };
+  let acc = hexRGB(cor); for (let i = 0; lumRGB(acc) < .22 && i < 20; i++) acc = mixRGB(acc, [255, 255, 255], .1);
+  return { acc, deep: acc, paper: mixRGB([20, 19, 22], acc, .05), ink: [246, 241, 232], muted: [190, 183, 173], line: acc, tint: mixRGB([20, 19, 22], acc, .25), escuro: true };
+}
+const nomeChave = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+/** Junta fotos e recados de cada convidado. Quem não escreveu o nome é separado pelo aparelho que enviou. */
+function convidadosDoAlbum(sync) {
+  const itens = sync.visible(['foto', 'recado']).slice().sort((a, b) => a.ts - b.ts), porGid = new Map(), out = new Map();
+  for (const p of itens) { const k = nomeChave(p.autor); if (k && p.gid) { if (!porGid.has(p.gid)) porGid.set(p.gid, new Map()); porGid.get(p.gid).set(k, 1); } }
+  for (const p of itens) {
+    let k = nomeChave(p.autor); const donos = !k && p.gid && porGid.get(p.gid);
+    if (donos && donos.size === 1) k = [...donos.keys()][0];
+    const key = k ? 'n:' + k : 'a:' + (p.gid || '');
+    if (!out.has(key)) out.set(key, { key, nome: '', fotos: [], msgs: [], ts: p.ts });
+    const g = out.get(key); if (!g.nome && p.autor) g.nome = p.autor.replace(/\s+/g, ' ').trim();
+    if (p.kind === 'foto') g.fotos.push(p);
+    const t = (p.msg || '').trim(); if (t && !g.msgs.includes(t)) g.msgs.push(t);
+  }
+  return [...out.values()];
+}
+/** Distribui as fotos em linhas do mesmo comprimento, sem cortar, escolhendo a divisão que mais aproveita a área. */
+function linhasJustas(ars, W, H, gap, leg) {
+  const n = ars.length; let best = null;
+  for (let mask = 0; mask < 1 << (n - 1); mask++) {
+    const rows = [[0]]; for (let i = 1; i < n; i++) (mask >> (i - 1)) & 1 ? rows.push([i]) : rows[rows.length - 1].push(i);
+    const extra = rows.reduce((t, r, i) => t + (r.some(j => leg[j]) ? 5.5 : 0) + (i ? gap : 0), 0); if (extra > H * .6) continue;
+    const hs = rows.map(r => (W - gap * (r.length - 1)) / r.reduce((s, j) => s + ars[j], 0)), s = Math.min(1, (H - extra) / hs.reduce((a, b) => a + b, 0));
+    let area = 0, min = Infinity; rows.forEach((r, i) => r.forEach(j => { const a = (hs[i] * s) ** 2 * ars[j]; area += a; min = Math.min(min, a); }));
+    const score = area * Math.pow(min * n / area, .3);
+    if (!best || score > best.score) best = { score, rows, hs: hs.map(h => h * s), extra };
+  }
+  const out = [], tot = best.hs.reduce((a, b) => a + b, 0) + best.extra; let y = Math.max(0, (H - tot) / 2);
+  best.rows.forEach((r, i) => {
+    const h = best.hs[i], w = r.reduce((s, j) => s + ars[j] * h, 0) + gap * (r.length - 1); let x = (W - w) / 2;
+    r.forEach(j => { out[j] = { x, y, w: ars[j] * h, h }; x += ars[j] * h + gap; });
+    y += h + (r.some(j => leg[j]) ? 5.5 : 0) + gap;
+  });
+  return out;
+}
+let lvMed = null;
+const lvCtx = () => (lvMed = lvMed || document.createElement('canvas').getContext('2d'));
+const LV_MSG = s => `italic 500 ${s}px 'Cormorant Garamond',Georgia,serif`, LV_TXT = "'DM Sans',system-ui,sans-serif";
+/* quebra também palavras gigantes ("kkkkkkkk…") */
+function lvLinhas(ctx, texto, maxW) {
+  const t = String(texto).split('\n').map(l => l.split(/\s+/).filter(Boolean).map(w => {
+    if (ctx.measureText(w).width <= maxW) return w;
+    let cur = '', out = []; for (const ch of w) { if (ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ''; } cur += ch; } out.push(cur); return out.join(' ');
+  }).join(' ')).join('\n');
+  return wrapLines(ctx, t, maxW);
+}
+/** Monta a lista de páginas: capa, prévia (opcional) e convidados. */
+function planejarAlbum(sync, o) {
+  const m = sync.meta, pages = [{ tipo: 'capa' }], ctx = lvCtx(), topo = 62, base = 274, util = base - topo;
+  let gs = convidadosDoAlbum(sync).filter(g => !o.fora.includes(g.key));
+  if (o.ordem === 'nome') gs.sort((a, b) => (a.nome ? 0 : 1) - (b.nome ? 0 : 1) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  if (o.previa) { const pv = sync.visible('previa').slice().reverse(); if (pv.length) gs = [{ key: 'previa', nome: m.albumPrevia, fotos: pv, msgs: [], previa: true }, ...gs]; }
+  for (const g of gs) {
+    const len = g.msgs.join('').length, soTexto = !g.fotos.length, pt = soTexto ? (len < 160 ? 10 : len < 500 ? 7.6 : 6) : len < 110 ? 7.4 : len < 300 ? 6.2 : 5.4, lh = pt * 1.24;
+    ctx.font = LV_MSG(pt * 10); const linhas = [];
+    g.msgs.forEach((t, i) => { if (i) linhas.push(null); lvLinhas(ctx, t, 1500).forEach(l => linhas.push(l)); });
+    const fotos = g.fotos.slice(), minhas = [];
+    // distribui as fotos por igual quando não cabem em uma página só
+    const nP = Math.max(1, Math.ceil(fotos.length / o.porPag)), q = Math.floor(fotos.length / nP); let sobra = fotos.length % nP;
+    do {
+      const f = fotos.splice(0, q + (sobra > 0 ? 1 : 0)); sobra--;
+      const altura = f.length ? util * .4 : util, cabe = Math.floor(altura / lh); let l = linhas.splice(0, cabe);
+      while (l.length && l[l.length - 1] === null) l.pop(); while (linhas[0] === null) linhas.shift();
+      minhas.push({ tipo: 'convidado', g, fotos: f, linhas: l, pt, lh });
+    } while (fotos.length || linhas.length);
+    minhas.forEach((p, i) => { p.parte = i + 1; p.partes = minhas.length; const hMsg = p.linhas.length * p.lh + (p.linhas.length ? 5 : 0); if (p.fotos.length) p.rects = linhasJustas(p.fotos.map(f => f.w && f.h ? f.w / f.h : .75), 176, util - hMsg, 4, p.fotos.map(f => !!f.desafio)).map(r => ({ ...r, x: r.x + 17, y: r.y + topo + hMsg })); });
+    pages.push(...minhas);
+  }
+  pages.forEach((p, i) => { p.num = i + 1; });
+  return { pages, convidados: gs.filter(g => !g.previa) };
+}
+async function lvFontes(m, o) {
+  const T = TEMPLATES[m.template] || TEMPLATES.moderno, F = LV_FONTES[o.fonte] || LV_FONTES.classica;
+  const nome = o.fonte === 'site' ? { font: T.font, w: SHEET_ONE_WEIGHT.includes(T.font) ? 400 : 700, k: T.script ? 1.25 : .82, upper: T.upper } : F;
+  try { await Promise.race([Promise.all([`${nome.w} 40px ${nome.font}`, LV_MSG(40), `400 40px ${LV_TXT}`, `600 40px ${LV_TXT}`].map(f => document.fonts.load(f, 'Aãé&'))), sleep(5000)]); } catch {}
+  return nome;
+}
+const lvImagem = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+/** Desenha uma página. Com fotos=false deixa só a moldura (no PDF a foto original entra por cima). */
+async function desenharPagina(cv, pagina, livro, comFotos) {
+  const { m, o, F, pal, foto } = livro, u = cv.width / LV_W, ctx = cv.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(u, u); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+  ctx.fillStyle = rgbCss(pal.paper); ctx.fillRect(0, 0, LV_W, LV_H);
+  const fNome = s => `${F.w} ${s}px ${F.font},serif`, up = t => (F.upper ? t.toUpperCase() : t), cx = LV_W / 2;
+  const divisor = (y, r = 24) => { ctx.strokeStyle = rgbCss(pal.line); ctx.lineWidth = .3; ctx.beginPath(); ctx.moveTo(cx - r, y); ctx.lineTo(cx - 3, y); ctx.moveTo(cx + 3, y); ctx.lineTo(cx + r, y); ctx.stroke(); ctx.fillStyle = rgbCss(pal.acc); diamond(ctx, cx, y, 1.2); };
+  if (pagina.tipo === 'capa') {
+    ctx.strokeStyle = rgbCss(pal.line); ctx.lineWidth = .5; ctx.strokeRect(9, 9, 192, 279); ctx.lineWidth = .2; ctx.strokeRect(11, 11, 188, 275);
+    ctx.fillStyle = rgbCss(pal.acc); [[9, 9], [201, 9], [9, 288], [201, 288]].forEach(([a, b]) => diamond(ctx, a, b, 1.7));
+    const arco = (x, y, w, h) => { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + w / 2); ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); };
+    const tit = o.titulo || m.anfitrioes || m.nome, leg = o.legenda || (m.nome !== tit ? m.nome : (TIPOS[m.tipo] || TIPOS.outro).nome);
+    const X = 43, Y = 27, W = 124, H = 160;
+    ctx.strokeStyle = rgbCss(pal.line); ctx.lineWidth = .4; arco(X - 3.2, Y - 3.2, W + 6.4, H + 6.4); ctx.stroke();
+    ctx.save(); arco(X, Y, W, H); ctx.clip(); ctx.fillStyle = rgbCss(pal.tint); ctx.fillRect(X, Y, W, H);
+    if (foto) {
+      const r = Math.max(W / foto.naturalWidth, H / foto.naturalHeight), w = foto.naturalWidth * r, h = foto.naturalHeight * r, k = o.foco / 100, kx = w > W + .5 ? (h > H + .5 ? .5 : k) : .5;
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(foto, X - (w - W) * kx, Y - (h - H) * k, w, h);
+    } else {
+      const ini = tit.split(/\s*(?:&|\+|\be\b)\s*/i).map(s => s.trim()[0]).filter(Boolean).slice(0, 2).join(' & ').toUpperCase();
+      ctx.font = `500 44px 'Cormorant Garamond',serif`; ctx.fillStyle = rgbCss(pal.deep); ctx.fillText(ini, cx, Y + H / 2 + 14);
+    }
+    ctx.restore();
+    const nm = fitFont(ctx, up(tit), fNome, 19 * F.k, 160, 2, 8, 1.06); ctx.fillStyle = rgbCss(pal.ink); ctx.font = fNome(nm.size);
+    const bloco = nm.lines.length * nm.lh; let y = 194 + Math.max(0, (46 - bloco) / 2);
+    nm.lines.forEach(l => { y += nm.lh; ctx.fillText(l, cx, y - nm.lh * .24, 172); });
+    y = Math.max(y + 5, 240); divisor(y); y += 9.5;
+    ctx.fillStyle = rgbCss(pal.muted); const l1 = fitFont(ctx, leg, s => `400 ${s}px ${LV_TXT}`, 4.9, 160, 1, 3.4); ctx.font = `400 ${l1.size}px ${LV_TXT}`; ctx.fillText(l1.lines[0], cx, y, 165); y += 7.4;
+    const dl = [fmtDate(m.data), m.local].filter(Boolean).join(' · '); if (dl) { const l2 = fitFont(ctx, dl, s => `400 ${s}px ${LV_TXT}`, 4.1, 160, 1, 3); ctx.font = `400 ${l2.size}px ${LV_TXT}`; ctx.fillText(l2.lines[0], cx, y, 165); y += 8.4; }
+    if (o.dedicatoria) { const d = fitFont(ctx, o.dedicatoria, LV_MSG, 5.4, 150, Math.max(1, Math.floor((283 - y) / 6)), 4.2, 1.18); ctx.font = LV_MSG(d.size); ctx.fillStyle = rgbCss(pal.ink); d.lines.forEach((l, i) => ctx.fillText(l, cx, y + 1 + i * d.lh)); }
+    return;
+  }
+  const { g, linhas, pt, lh } = pagina;
+  ctx.strokeStyle = rgbCss(pal.line, .75); ctx.lineWidth = .3; ctx.strokeRect(8, 8, 194, 281);
+  const nome = g.nome || 'Um convidado especial', n1 = fitFont(ctx, up(nome), fNome, 12.5 * F.k, 168, 1, 6, 1.1);
+  ctx.font = fNome(n1.size); ctx.fillStyle = rgbCss(pal.ink); ctx.fillText(n1.lines[0], cx, 36, 172);
+  const nd = new Set(g.fotos.filter(f => f.desafio).map(f => f.desafio)).size;
+  const info = pagina.parte > 1 ? `continuação, página ${pagina.parte} de ${pagina.partes}` : [g.fotos.length && plural(g.fotos.length, 'foto'), g.msgs.length && plural(g.msgs.length, 'mensagem', 'mensagens'), nd && plural(nd, 'desafio cumprido', 'desafios cumpridos')].filter(Boolean).join(' · ');
+  ctx.font = `400 3.6px ${LV_TXT}`; ctx.fillStyle = rgbCss(pal.muted); ctx.fillText(info, cx, 47.8); divisor(54.5);
+  if (linhas.length) {
+    ctx.font = LV_MSG(pt); ctx.fillStyle = rgbCss(pal.ink); let y = 62 + lh * .75;
+    if (!pagina.fotos.length && g.fotos.length === 0) {
+      y += Math.max(0, (212 - linhas.length * lh) / 2 - 18);
+      ctx.save(); ctx.fillStyle = rgbCss(pal.acc, .55); ctx.font = `600 34px 'Cormorant Garamond',Georgia,serif`; if (y > 90) ctx.fillText('“', cx, y - lh * .2); ctx.restore(); if (y > 90) y += 4;
+    }
+    linhas.forEach(l => { if (l === null) { ctx.fillStyle = rgbCss(pal.acc); diamond(ctx, cx, y - lh * .28, .8); ctx.fillStyle = rgbCss(pal.ink); } else ctx.fillText(l, cx, y); y += lh; });
+  }
+  for (let i = 0; i < pagina.fotos.length; i++) {
+    const p = pagina.fotos[i], r = pagina.rects[i], b = 1.1;
+    ctx.save(); ctx.shadowColor = pal.escuro ? 'rgba(0,0,0,.6)' : 'rgba(40,30,15,.26)'; ctx.shadowBlur = 2.4 * u; ctx.shadowOffsetY = .7 * u; ctx.fillStyle = '#fff'; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.restore();
+    if (comFotos) { try { const im = await lvImagem(itemURL(p)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, r.x + b, r.y + b, r.w - 2 * b, r.h - 2 * b); } catch {} }
+    if (p.desafio) { const s = 3.1; ctx.font = `400 ${s}px ${LV_TXT}`; let t = p.desafio; while (t.length > 1 && ctx.measureText(t).width > r.w - 1) t = t.slice(0, -2).trimEnd() + '…'; ctx.fillStyle = rgbCss(pal.muted); if (t.length > 3) ctx.fillText(t, r.x + r.w / 2, r.y + r.h + 4.1); }
+  }
+  ctx.font = `400 3.1px ${LV_TXT}`; ctx.fillStyle = rgbCss(pal.muted); ctx.textAlign = 'left'; const rod = fitFont(ctx, m.anfitrioes && m.anfitrioes !== m.nome ? `${m.anfitrioes} · ${m.nome}` : m.nome, s => `400 ${s}px ${LV_TXT}`, 3.1, 140, 1, 2.8); ctx.fillText(rod.lines[0], 17, 283.5); ctx.textAlign = 'right'; ctx.fillText(String(pagina.num), 193, 283.5); ctx.textAlign = 'center';
+}
+/** Lê tamanho e nº de cores de um JPEG para embutir o arquivo original no PDF. */
+async function lerJPEG(blob) {
+  const b = new Uint8Array(await blob.slice(0, 262144).arrayBuffer()); if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
+  for (let i = 2; i + 9 < b.length;) {
+    if (b[i] !== 0xFF) return null; const k = b[i + 1]; if (k === 0xFF) { i++; continue; }
+    if (k >= 0xC0 && k <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(k)) return { h: b[i + 5] << 8 | b[i + 6], w: b[i + 7] << 8 | b[i + 8], cores: b[i + 9], ok: k <= 0xC2 };
+    i += 2 + (b[i + 2] << 8 | b[i + 3]);
+  }
+  return null;
+}
+async function fotoParaPDF(blob, original) {
+  if (original) { const j = await lerJPEG(blob); if (j && j.ok && j.cores === 3) return { blob, w: j.w, h: j.h }; }
+  const url = URL.createObjectURL(blob);
+  try {
+    const im = await lvImagem(url), s = Math.min(1, (original ? 2400 : 1100) / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+    return { blob: await new Promise(r => c.toBlob(r, 'image/jpeg', original ? .9 : .78)), w: c.width, h: c.height };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function montarLivro(sync, o) {
+  const m = sync.meta, F = await lvFontes(m, o); let foto = null; const src = sync.assets.donos || sync.assets.capa;
+  if (src) { try { foto = await lvImagem(src); } catch {} }
+  return { m, o, F, foto, pal: livroPaleta(m.cor, o.papel), ...planejarAlbum(sync, o) };
+}
+async function gerarAlbumPDF(sync, o, onProg) {
+  const livro = await montarLivro(sync, o), enc = new TextEncoder(), parts = [], offs = [], k = 595.276 / LV_W, PW = 595.276, PH = LV_H * k, f = v => (+v.toFixed(3)).toString();
+  let len = 0, prox = 4; const kids = [];
+  const push = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); len += b.size ?? b.length; };
+  const obj = (n, ...body) => { offs[n] = len; push(`${n} 0 obj\n`); body.forEach(push); push('\nendobj\n'); };
+  const img = i => { const n = prox++; obj(n, `<< /Type /XObject /Subtype /Image /Width ${i.w} /Height ${i.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${i.blob.size} >>\nstream\n`, i.blob, '\nendstream'); return n; };
+  push('%PDF-1.4\n'); push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const cv = document.createElement('canvas'); cv.width = LV_PX; cv.height = Math.round(LV_PX * LV_H / LV_W);
+  let falhas = 0;
+  for (let i = 0; i < livro.pages.length; i++) {
+    const pg = livro.pages[i]; onProg && onProg(i + 1, livro.pages.length);
+    await desenharPagina(cv, pg, livro, false);
+    const fundo = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); if (!fundo) throw new AppError('Este aparelho ficou sem memória. Tente pelo computador.');
+    const xo = [`/Im0 ${img({ blob: fundo, w: cv.width, h: cv.height })} 0 R`]; let cs = `q ${f(PW)} 0 0 ${f(PH)} 0 0 cm /Im0 Do Q\n`;
+    for (let j = 0; j < (pg.fotos || []).length; j++) {
+      try { const r = pg.rects[j], b = 1.1, n = img(await fotoParaPDF(pg.fotos[j].blob, o.original)); xo.push(`/F${j} ${n} 0 R`); cs += `q ${f((r.w - 2 * b) * k)} 0 0 ${f((r.h - 2 * b) * k)} ${f((r.x + b) * k)} ${f(PH - (r.y + r.h - b) * k)} cm /F${j} Do Q\n`; }
+      catch (e) { falhas++; console.warn('Foto fora do PDF', e); }
+    }
+    const c = prox++, csb = enc.encode(cs); obj(c, `<< /Length ${csb.length} >>\nstream\n`, csb, '\nendstream');
+    const p = prox++; kids.push(p); obj(p, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Resources << /XObject << ${xo.join(' ')} >> >> /Contents ${c} 0 R >>`);
+    await sleep(0);
+  }
+  cv.width = cv.height = 0;
+  const hex = 'FEFF' + [...Array(sync.meta.nome.length)].map((_, i) => sync.meta.nome.charCodeAt(i).toString(16).padStart(4, '0')).join('');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> /Lang (pt-BR) >>');
+  obj(2, `<< /Type /Pages /Kids [${kids.map(n => n + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
+  obj(3, `<< /Title <${hex}> /Producer (FotoEvento) >>`);
+  const xref = len; push(`xref\n0 ${prox}\n0000000000 65535 f \n` + Array.from({ length: prox - 1 }, (_, i) => String(offs[i + 1]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${prox} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return { blob: new Blob(parts, { type: 'application/pdf' }), paginas: kids.length, falhas };
+}
+
+/** Tela "Álbum em PDF" (administrador e anfitriões) */
+function livroView(box, sync) {
+  const m = sync.meta; let o = livroPadrao(m), livro = null, pg = 0, seq = 0, tm = null, gerando = false;
+  const salvar = () => DB.put('kv', o, 'livro_' + sync.id);
+  const seg = (k, ops) => `<div class="seg" data-seg="${k}">${ops.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(o[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  function form() {
+    const pv = sync.visible('previa').length;
+    box.innerHTML = `<div class="lv"><div class="lv-prev"><canvas width="760" height="1075" aria-label="Prévia da página"></canvas><div class="lv-nav"><button class="icon-btn" data-pg="-1" aria-label="Página anterior">${ic('chevL')}</button><span id="lvPg"></span><button class="icon-btn" data-pg="1" aria-label="Próxima página">${ic('chevR')}</button></div></div>
+      <div class="pz"><section class="card pz-sec"><h3>Álbum em PDF</h3><p class="muted">Uma capa com a foto dos donos da festa e uma página para cada convidado, com as fotos e as mensagens que ele deixou.</p><div id="lvInfo" style="margin-bottom:14px"></div><button class="btn lg block" id="lvGo">${ic('download')} Baixar álbum em PDF</button></section>
+      <section class="card pz-sec"><h3>Capa</h3><p class="muted">Sem uma foto aqui, usamos a capa do site.</p>
+        <div class="lv-foto"><div id="lvFoto"></div><div class="row wrap-row"><label class="btn sm">${ic('upload', 16)} Escolher foto<input class="sr" type="file" accept="image/*" id="lvIn"></label>${sync.list(['previa', 'foto']).length ? `<button class="btn sm ghost" id="lvPick">${ic('images', 16)} Do álbum</button>` : ''}<button class="btn sm ghost" id="lvRm">${ic('trash', 16)} Remover</button></div></div>
+        <div class="field"><label class="f" for="lvFoco">Enquadramento da foto</label><input type="range" id="lvFoco" min="0" max="100" value="${o.foco}"></div>
+        <div class="field"><label class="f" for="lvT">Nome na capa</label><input id="lvT" data-o="titulo" maxlength="80" value="${esc(o.titulo)}" placeholder="${esc(nomeDonos(m))}"></div>
+        <div class="field"><label class="f" for="lvL">Linha abaixo do nome</label><input id="lvL" data-o="legenda" maxlength="80" value="${esc(o.legenda)}" placeholder="${esc(m.anfitrioes && m.nome !== m.anfitrioes ? m.nome : TIPOS[m.tipo].nome)}"></div>
+        <div class="field"><label class="f" for="lvD">Dedicatória <span class="opt">(opcional)</span></label><input id="lvD" data-o="dedicatoria" maxlength="110" value="${esc(o.dedicatoria)}" placeholder="Ex.: Para lembrar de cada abraço desta noite"></div></section>
+      <section class="card pz-sec"><h3>Estilo</h3><label class="f">Letra dos nomes</label>${seg('fonte', Object.entries(LV_FONTES).map(([k, f]) => [k, f.nome]))}<label class="f">Papel</label>${seg('papel', [['claro', 'Claro'], ['escuro', 'Escuro']])}
+        <label class="f">Máximo de fotos por página</label>${seg('porPag', [[4, 'Até 4'], [9, 'Até 9'], [12, 'Até 12']])}<p class="hint" style="margin:-6px 0 14px">Quem enviou mais fotos do que isso ganha uma página de continuação.</p>
+        <label class="f">Qualidade das fotos</label>${seg('original', [['true', 'Impressão'], ['false', 'Arquivo leve']])}
+        ${pv ? `<label class="switch"><input type="checkbox" id="lvPv" ${o.previa ? 'checked' : ''}><span class="knob"></span><span><b>Abrir com as fotos: ${esc(m.albumPrevia)}</b><span class="d">Entram logo depois da capa.</span></span></label>` : ''}</section>
+      <section class="card pz-sec"><h3>Convidados</h3><p class="muted">Desmarque quem não deve ter página. Envios com o mesmo nome ficam juntos.</p><label class="f">Ordem das páginas</label>${seg('ordem', [['chegada', 'Ordem de envio'], ['nome', 'Alfabética']])}<div class="lv-guests" id="lvG"></div></section></div></div>`;
+    lista(); capa();
+  }
+  const capa = () => { const e = $('#lvFoto', box), d = sync.assets.donos || sync.assets.capa; if (e) e.style.backgroundImage = d ? `url("${d}")` : ''; $('#lvRm', box).hidden = !sync.assets.donos; };
+  const lista = () => { const g = convidadosDoAlbum(sync), e = $('#lvG', box), top = e.scrollTop; e.innerHTML = g.map(x => `<label><input type="checkbox" data-g="${esc(x.key)}" ${o.fora.includes(x.key) ? '' : 'checked'}><span>${esc(x.nome || 'Sem nome')}</span><small>${[x.fotos.length && plural(x.fotos.length, 'foto'), x.msgs.length && plural(x.msgs.length, 'mensagem', 'mensagens')].filter(Boolean).join(' · ')}</small></label>`).join('') || '<div class="empty">As páginas aparecem conforme os convidados enviam fotos e mensagens.</div>'; e.scrollTop = top; };
+  const mostrar = async () => {
+    const my = ++seq, l = await montarLivro(sync, o); if (my !== seq || !box.isConnected || !$('.lv-prev canvas', box)) return; livro = l; pg = Math.max(0, Math.min(pg, l.pages.length - 1));
+    const p = l.pages[pg], tmp = document.createElement('canvas'); tmp.width = 760; tmp.height = 1075; await desenharPagina(tmp, p, l, true); if (my !== seq || !box.isConnected) return;
+    $('.lv-prev canvas', box)?.getContext('2d').drawImage(tmp, 0, 0);
+    $('#lvPg', box).textContent = `${pg + 1} de ${l.pages.length} · ${p.tipo === 'capa' ? 'Capa' : p.g.nome || 'Sem nome'}`;
+    $('[data-pg="-1"]', box).disabled = !pg; $('[data-pg="1"]', box).disabled = pg >= l.pages.length - 1;
+    const fotos = l.pages.flatMap(x => x.fotos || []), mb = l.pages.length * 230e3 + fotos.reduce((t, x) => t + (o.original ? x.blob.size : Math.min(x.blob.size, 170e3)), 0);
+    const pend = sync.list(['foto', 'recado']).filter(x => itemStatus(sync.meta, x) === 'pendente').length, falta = [...sync.names].filter(n => !sync.items.has(n)).length;
+    $('#lvInfo', box).innerHTML = `<b>${plural(l.pages.length, 'página')}</b> <span class="muted">com ${plural(l.convidados.length, 'convidado')} e ${plural(fotos.length, 'foto')}, cerca de ${fmtMB(mb)}</span>${pend ? `<p class="muted small" style="margin-top:6px">${plural(pend, 'item aguardando', 'itens aguardando')} aprovação ${pend === 1 ? 'fica' : 'ficam'} de fora.</p>` : ''}${falta || !sync.loaded ? '<p class="small" style="margin-top:6px"><b>Ainda carregando fotos neste aparelho.</b> Espere terminar para o álbum sair completo.</p>' : ''}`;
+    if (!gerando) $('#lvGo', box).disabled = !l.convidados.length;
+  };
+  const previa = (ms = 200) => { clearTimeout(tm); tm = setTimeout(() => mostrar().catch(e => console.warn('Prévia', e)), ms); };
+  async function trocarFoto(src) { const r = await compressImage(src, 2000, .86, 850000); await setAsset(sync, 'donos', r.data); capa(); pg = 0; previa(0); toast('Foto da capa atualizada!', 'ok'); }
+  async function baixar() {
+    if (gerando) return; const b = $('#lvGo', box); gerando = true; b.disabled = true;
+    try {
+      const { blob, paginas, falhas } = await gerarAlbumPDF(sync, o, (i, t) => { if (b.isConnected) b.textContent = `Montando página ${i} de ${t}…`; }), nome = `album-${slug(sync.meta.anfitrioes || sync.meta.nome)}.pdf`, file = new File([blob], nome, { type: 'application/pdf' }), pode = navigator.canShare && navigator.canShare({ files: [file] });
+      if (falhas) toast(`${plural(falhas, 'foto não pôde', 'fotos não puderam')} entrar no álbum.`, 'err');
+      const md = modal(`<div class="mhead"><h3 style="margin:0">Seu álbum está pronto</h3><button class="icon-btn" data-close aria-label="Fechar">${ic('x')}</button></div><p class="muted" style="margin-bottom:20px">${plural(paginas, 'página')} em tamanho A4, ${fmtMB(blob.size)}.</p><div class="row wrap-row end">${pode ? `<button class="btn ghost" id="lvSh">${ic('share', 18)} Compartilhar</button>` : ''}<button class="btn" id="lvDl">${ic('download', 18)} Salvar PDF</button></div>`);
+      $('#lvDl', md.el).onclick = () => saveBlob(blob, nome); const s = $('#lvSh', md.el); if (s) s.onclick = () => navigator.share({ files: [file] }).catch(() => {});
+    } catch (e) { console.error(e); toast(e.message || 'Não foi possível gerar o PDF', 'err'); }
+    gerando = false; if (b.isConnected) { b.disabled = false; b.innerHTML = `${ic('download')} Baixar álbum em PDF`; }
+  }
+  box.addEventListener('click', e => {
+    const s = e.target.closest('[data-seg] [data-v]'); if (s) { const k = s.closest('[data-seg]').dataset.seg, v = s.dataset.v; o[k] = k === 'porPag' ? +v : k === 'original' ? v === 'true' : v; $$('button', s.parentNode).forEach(x => x.classList.toggle('on', x === s)); salvar(); return previa(0); }
+    const n = e.target.closest('[data-pg]'); if (n) { pg += +n.dataset.pg; return previa(0); }
+    if (e.target.closest('#lvGo')) return baixar();
+    if (e.target.closest('#lvRm')) return setAsset(sync, 'donos', '').then(() => { capa(); previa(0); }).catch(err => toast(err.message, 'err'));
+    if (e.target.closest('#lvPick')) {
+      const l = [...sync.visible('previa'), ...sync.visible('foto')], md = modal(`<div class="mhead"><h3 style="margin:0">Foto da capa do álbum</h3><button class="icon-btn" data-close aria-label="Fechar">${ic('x')}</button></div><div class="pick-grid">${l.map(p => `<button data-k="${esc(p.key)}"><img src="${itemURL(p)}" alt="" loading="lazy"></button>`).join('')}</div>`);
+      md.el.addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; md.close(true); trocarFoto(l.find(p => p.key === b.dataset.k).blob).catch(err => toast(err.message, 'err')); });
+    }
+  });
+  box.addEventListener('input', e => { const k = e.target.dataset?.o; if (k) { o[k] = e.target.value.trim(); pg = 0; salvar(); previa(); } if (e.target.id === 'lvFoco') { o.foco = +e.target.value; pg = 0; salvar(); previa(60); } });
+  box.addEventListener('change', e => {
+    if (e.target.id === 'lvIn') { const f = e.target.files[0]; if (f) trocarFoto(f).catch(err => toast(err.message, 'err')); }
+    if (e.target.id === 'lvPv') { o.previa = e.target.checked; salvar(); previa(0); }
+    if (e.target.dataset?.g != null) { const k = e.target.dataset.g; o.fora = e.target.checked ? o.fora.filter(x => x !== k) : [...o.fora, k]; salvar(); previa(0); }
+  });
+  box.innerHTML = '<div class="empty">Preparando a prévia…</div>';
+  DB.get('kv', 'livro_' + sync.id).then(s => { o = { ...o, ...(s || {}) }; if (!box.isConnected) return; form(); previa(0); });
+  return { draw: () => { if (!$('#lvG', box)) return; lista(); capa(); previa(); } };
+}
+
 async function moderate(sync, act, file) {
   const rm = (a, v) => { const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); };
   const it = sync.items.get(file); if (!it) return;
@@ -2465,6 +3095,8 @@ async function Host(id, tok, tab = 'inicio') {
       { id: 'previa', label: m.albumPrevia, short: 'Prévia', icon: 'images', href: base + '/previa' },
       ...(m.host.moderar ? [{ id: 'fotos', label: 'Fotos e recados', short: 'Fotos', icon: 'grid', href: base + '/fotos', badge: pendN() || '' }] : []),
       ...(m.host.personalizar ? [{ id: 'personalizar', label: 'Personalizar site', short: 'Site', icon: 'palette', href: base + '/personalizar' }] : []),
+      { id: 'album', label: 'Álbum em PDF', short: 'Álbum', icon: 'image', href: base + '/album' },
+      ...(m.host.personalizar ? [{ id: 'desafios', label: 'Desafios', icon: 'star', href: base + '/desafios' }] : []),
       { id: 'convidar', label: 'Convidar', icon: 'share', href: base + '/convidar' },
       { id: 'baixar', label: 'Baixar fotos', short: 'Baixar', icon: 'download', href: base + '/baixar' },
     ];
@@ -2472,18 +3104,19 @@ async function Host(id, tok, tab = 'inicio') {
   const pendN = () => sync.list(['foto', 'recado']).filter(p => itemStatus(sync.meta, p) === 'pendente').length;
   function draw() { if (!alive()) return;
     const m = sync.meta; if (!m) return;
-    if ((tab === 'fotos' && !m.host.moderar) || (tab === 'personalizar' && !m.host.personalizar)) tab = 'inicio';
+    if ((tab === 'fotos' && !m.host.moderar) || (['personalizar', 'desafios'].includes(tab) && !m.host.personalizar)) tab = 'inicio';
     applySysLook(m.cor); setPageBg({ tipo: 'template' }); document.title = `${m.hostLabel} · ${m.nome}`;
-    const titles = { inicio: `Olá, ${m.anfitrioes || m.hostLabel.toLowerCase()}!`, previa: m.albumPrevia, fotos: 'Fotos e recados', personalizar: 'Personalizar site', convidar: 'Convidar', baixar: 'Baixar fotos' };
+    const titles = { inicio: `Olá, ${m.anfitrioes || m.hostLabel.toLowerCase()}!`, previa: m.albumPrevia, fotos: 'Fotos e recados', personalizar: 'Personalizar site', convidar: 'Convidar', baixar: 'Baixar fotos', album: 'Álbum em PDF', desafios: 'Desafios de fotos' };
+    if (!titles[tab]) tab = 'inicio';
     app.innerHTML = shellHTML({
       nav: nav(m), active: tab, title: titles[tab], sub: m.nome,
       actions: `<a class="icon-btn" href="${esc(L.e)}" target="_blank" rel="noopener" title="Ver site">${ic('ext')}</a>`,
-      sideTop: `<div class="side-event"><div class="sc" data-asset="capa"></div><p class="eyebrow" style="margin:0 0 4px">Painel dos ${esc(m.hostLabel.toLowerCase())}</p><b>${esc(m.nome)}</b></div>`,
+      sideTop: `<div class="side-event"><div class="sc" data-asset="capa"></div><p class="eyebrow" style="margin:0 0 4px">${esc(painelNome(m))}</p><b>${esc(m.nome)}</b></div>`,
       sideFoot: !isStandalone() ? `<button class="btn ghost sm" data-inst>${ic('inst', 16)} Instalar como app</button>` : '',
     });
     paintAssets(app, sync.assets);
     $$('[data-inst]').forEach(b => b.onclick = installApp);
-    drawn = true; drawTab();
+    revelarAba(); drawn = true; drawTab();
   }
   function drawTab() { if (!alive()) return;
     const box = $('#content'), m = sync.meta;
@@ -2498,6 +3131,8 @@ async function Host(id, tok, tab = 'inicio') {
           <a class="card qa" href="${base}/previa"><span class="qi">${ic('upload')}</span><span><b>Enviar ${esc(m.albumPrevia.toLowerCase())}</b><small>Fotos em destaque no site</small></span></a>
           <a class="card qa" href="${esc(waLink(`📸 ${m.nome}\nVeja o álbum e envie suas fotos: ${L.e}`))}" target="_blank" rel="noopener"><span class="qi">${ic('wa')}</span><span><b>Convidar no WhatsApp</b><small>Mande o link do álbum</small></span></a>
           <a class="card qa" href="${esc(L.e)}" target="_blank" rel="noopener"><span class="qi">${ic('ext')}</span><span><b>Ver o site</b><small>Como os convidados veem</small></span></a>
+          <a class="card qa" href="${base}/album"><span class="qi">${ic('image')}</span><span><b>Álbum em PDF</b><small>Capa e uma página por convidado</small></span></a>
+          ${m.host.personalizar && desafiosAtivos(m) ? `<a class="card qa" href="${base}/desafios"><span class="qi">${ic('star')}</span><span><b>Desafios</b><small>${progressoDesafios(sync).feitos} de ${progressoDesafios(sync).total} cumpridos</small></span></a>` : ''}
           <button class="card qa" data-tv><span class="qi">${ic('play')}</span><span><b>Modo telão</b><small>Para TV ou projetor</small></span></button>
           ${m.host.personalizar ? `<a class="card qa" href="${base}/personalizar"><span class="qi">${ic('palette')}</span><span><b>Personalizar</b><small>Modelo, cores, capa e fundo</small></span></a>` : ''}
           ${!isStandalone() ? `<button class="card qa" data-inst><span class="qi">${ic('phone')}</span><span><b>Instalar como app</b><small>Acesso rápido no celular</small></span></button>` : ''}
@@ -2509,6 +3144,8 @@ async function Host(id, tok, tab = 'inicio') {
       view = null;
     } else if (tab === 'previa') { view = previaView(box, sync, 'host'); }
     else if (tab === 'baixar') { view = downloadView(box, sync, 'host'); }
+    else if (tab === 'album') { view = livroView(box, sync); }
+    else if (tab === 'desafios') { view = desafiosView(box, sync); }
     else if (tab === 'fotos') {
       box.innerHTML = `<div class="seg" id="hk"><button class="on" data-k="foto">Fotos dos convidados</button><button data-k="recado">Recados</button></div><div id="hm"></div>`;
       let mv = moderationView($('#hm', box), sync, 'host', 'foto');
@@ -2521,9 +3158,9 @@ async function Host(id, tok, tab = 'inicio') {
     }
   }
   const redraw = throttle(() => { if (!drawn) return; if (view) view.draw(); else if (tab === 'inicio') drawTab(); }, 400);
-  sync.on('meta', () => { if (drawn && tab !== 'personalizar') draw(); });
+  sync.on('meta', () => { if (!drawn || tab === 'personalizar') return; if (tab === 'album' || tab === 'desafios') redraw(); else draw(); });
   sync.on('assets', () => { if (drawn) paintAssets(app, sync.assets); });
-  sync.on('items', redraw);
+  sync.on('items', redraw); sync.on('names', redraw);
   if (sync.meta) draw(); else { applySysLook(); app.innerHTML = loadingScreen('Abrindo painel…'); }
   try { await sync.refresh({ force: true }); if (!drawn) draw(); else redraw(); autoArchive(sync, () => alive() && draw()); }
   catch (e) { if (!drawn) { app.innerHTML = msgScreen('alert', 'Não foi possível abrir o painel', e.message, `<button class="btn" onclick="location.reload()">${ic('refresh')} Tentar novamente</button>`); return; } toast(e.message, 'err'); }
@@ -2680,14 +3317,14 @@ function slugModal(sync, onDone) {
   if (cfg.provider === 'off') { location.hash = '#/admin/conta'; return toast('Ative os links curtos primeiro.', 'err'); }
   const cur = (sync.meta.curtos && sync.meta.curtos.slug) || defaultEventSlug(sync.meta);
   const md = modal(`<div class="mhead"><h3 style="margin:0">Personalizar endereço</h3><button class="icon-btn" data-close>${ic('x')}</button></div>
-    <p class="muted small" style="margin-bottom:16px">Escolha um nome curto e fácil, como o nome dos noivos. Ele vira o endereço dos três links do evento.</p>
+    <p class="muted small" style="margin-bottom:16px">Escolha um nome curto e fácil, como o nome dos anfitriões. Ele vira o endereço dos três links do evento.</p>
     <div class="field"><label class="f" for="slIn">Endereço</label><div class="slug-in"><span>${esc(host)}/</span><input id="slIn" maxlength="22" value="${esc(cur)}" autocomplete="off" spellcheck="false"></div><p class="hint">Use letras e números (de 5 a 22 caracteres). Acentos e espaços são ajustados sozinhos.</p></div>
     <div class="slug-prev" id="slPrev"></div>
     <p class="hint" style="margin:10px 0 18px">${sync.meta.curtos ? 'Os links curtos anteriores continuam funcionando — não é preciso reimprimir nada que já foi distribuído.' : ''} O link do painel recebe um final aleatório para não ser adivinhado.</p>
     <div class="row end"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="slGo">${ic('link')} Criar links</button></div>`);
   const prev = () => {
     const s = cleanSlug($('#slIn', md.el).value) || '…', a = k => aliasFor(cfg, k);
-    $('#slPrev', md.el).innerHTML = [['Site do evento', a(s)], ['Enviar fotos', a(s + '-fotos')], ['Painel dos ' + sync.meta.hostLabel.toLowerCase(), a(s + '-painel-xxxx')]].map(([l, v]) => `<div><span>${esc(l)}</span><b>${esc(host)}/${esc(v)}</b></div>`).join('');
+    $('#slPrev', md.el).innerHTML = [['Site do evento', a(s)], ['Enviar fotos', a(s + '-fotos')], [painelNome(sync.meta), a(s + '-painel-xxxx')]].map(([l, v]) => `<div><span>${esc(l)}</span><b>${esc(host)}/${esc(v)}</b></div>`).join('');
   };
   $('#slIn', md.el).oninput = prev; prev();
   $('#slGo', md.el).onclick = async () => {
@@ -2713,7 +3350,7 @@ async function AdminEvent(id, tab = 'resumo') {
   }
   function drawTabs() { if (!alive()) return;
     const pend = sync.list(['foto', 'recado']).filter(p => itemStatus(sync.meta, p) === 'pendente').length;
-    $('#subtabs').innerHTML = subtabsHTML([['resumo', 'Resumo'], ['fotos', 'Fotos', sync.list('foto').length + (pend ? ` · ${pend} pendentes` : '')], ['previa', sync.meta.albumPrevia, sync.list('previa').length], ['recados', 'Recados', sync.list('recado').length], ['personalizar', 'Personalizar'], ['baixar', 'Baixar fotos']], tab, k => `${base}/${k}`);
+    $('#subtabs').innerHTML = subtabsHTML([['resumo', 'Resumo'], ['fotos', 'Fotos', sync.list('foto').length + (pend ? ` · ${pend} pendentes` : '')], ['previa', sync.meta.albumPrevia, sync.list('previa').length], ['recados', 'Recados', sync.list('recado').length], ['desafios', 'Desafios', progressoDesafios(sync).feitos], ['album', 'Álbum em PDF'], ['personalizar', 'Personalizar'], ['baixar', 'Baixar fotos']], tab, k => `${base}/${k}`);
   }
   function drawTab() { if (!alive()) return;
     const box = $('#content'), m = sync.meta;
@@ -2723,7 +3360,7 @@ async function AdminEvent(id, tab = 'resumo') {
       box.innerHTML = `<div class="card ev-head"><div class="ev-cover" style="--c:${esc(m.cor)}" data-asset="capa"></div>
         <div class="ev-head-body"><div class="row wrap-row" style="gap:6px"><span class="pill ${m.aberto ? '' : 'off'}" style="background:var(--soft)"><span class="dot"></span>${m.aberto ? 'Recebendo fotos' : 'Envio encerrado'}</span><span class="pill" style="background:var(--soft)">${ic('palette', 13)} ${esc(TEMPLATES[m.template].nome)}</span>${m.moderacao ? `<span class="pill" style="background:var(--soft)">${ic('check', 13)} Aprovação ativada</span>` : ''}</div>
           <h2>${esc(m.nome)}</h2><div class="ev-meta">${m.anfitrioes ? `<span>${ic('heart', 15)}${esc(m.anfitrioes)}</span>` : ''}${m.data ? `<span>${ic('cal', 15)}${esc(fmtDate(m.data))}${m.hora ? ' · ' + esc(m.hora) : ''}</span>` : ''}${m.local ? `<span>${ic('pin', 15)}${esc(m.local)}</span>` : ''}</div>
-          <div class="row wrap-row" style="margin-top:4px;gap:8px"><a class="btn sm" href="${base}/personalizar">${ic('palette', 16)} Personalizar</a>${m.arquivado ? '' : `<button class="btn sm ghost" id="eToggle">${ic(m.aberto ? 'lock' : 'upload', 16)} ${m.aberto ? 'Encerrar envios' : 'Reabrir envios'}</button>`}<button class="btn sm ghost" id="eTv">${ic('play', 16)} Telão</button></div></div></div>
+          <div class="row wrap-row" style="margin-top:4px;gap:8px"><a class="btn sm" href="${base}/personalizar">${ic('palette', 16)} Personalizar</a>${m.arquivado ? '' : `<button class="btn sm ghost" id="eToggle">${ic(m.aberto ? 'lock' : 'upload', 16)} ${m.aberto ? 'Encerrar envios' : 'Reabrir envios'}</button>`}<a class="btn sm ghost" href="${base}/album">${ic('image', 16)} Álbum em PDF</a><button class="btn sm ghost" id="eTv">${ic('play', 16)} Telão</button></div></div></div>
         ${retentionNoticeHTML(sync, base + '/baixar')}
         ${pend ? `<a class="alert info" href="${base}/fotos" style="margin-bottom:16px;text-decoration:none">${ic('info')}<div><b>${plural(pend, 'item aguardando', 'itens aguardando')} aprovação.</b> Toque para revisar.</div></a>` : ''}
         <div class="stats"><div class="card stat"><b>${sync.list('foto').length}</b><span>Fotos dos convidados</span></div><div class="card stat"><b>${sync.list('previa').length}</b><span>${esc(m.albumPrevia)}</span></div><div class="card stat"><b>${sync.list('recado').length}</b><span>Recados</span></div><div class="card stat"><b>${guests}</b><span>Convidados</span></div></div>
@@ -2743,6 +3380,8 @@ async function AdminEvent(id, tab = 'resumo') {
     else if (tab === 'recados') view = moderationView(box, sync, 'admin', 'recado');
     else if (tab === 'personalizar') { personalizeView(box, sync, 'admin'); view = null; }
     else if (tab === 'baixar') view = downloadView(box, sync, 'admin');
+    else if (tab === 'album') view = livroView(box, sync);
+    else if (tab === 'desafios') view = desafiosView(box, sync);
   }
   async function deleteEvent() {
     if (!await confirmDlg('Excluir este evento?', `"${sync.meta.nome}" e todos os ${sync.items.size} itens serão apagados do GitHub. Essa ação não pode ser desfeita.`, 'Excluir tudo', true)) return;
@@ -2751,7 +3390,7 @@ async function AdminEvent(id, tab = 'resumo') {
       for (const g of sync.gists.filter(g => !g.main)) await sync.gh.remove(g.id);
       await sync.gh.remove(id);
       for (const p of sync.items.values()) await DB.del('items', p.key);
-      await DB.del('events', id); await DB.del('assets', id + '|capa'); await DB.del('assets', id + '|fundo');
+      await DB.del('events', id); await DB.del('assets', id + '|capa'); await DB.del('assets', id + '|fundo'); await DB.del('assets', id + '|donos');
       state.syncs.forEach((v, k) => { if (k.startsWith(id + '|')) state.syncs.delete(k); });
       toast('Evento excluído', 'ok'); location.hash = '#/admin';
     } catch (e) { toast(e.message, 'err'); }
@@ -2759,7 +3398,7 @@ async function AdminEvent(id, tab = 'resumo') {
   const redraw = throttle(() => { if (!drawn) return; drawTabs(); if (view) view.draw(); else if (tab === 'resumo') drawTab(); }, 400);
   sync.on('meta', () => { if (drawn && tab !== 'personalizar') { drawTabs(); if (tab === 'resumo') drawTab(); else view?.draw(); } });
   sync.on('assets', () => { if (drawn) paintAssets(app, sync.assets); });
-  sync.on('items', redraw);
+  sync.on('items', redraw); sync.on('names', redraw);
   if (sync.meta) draw(); else { applySysLook(); app.innerHTML = loadingScreen('Carregando evento…'); }
   const runAuto = () => { if (!needsShort(sync) || !state.short.auto || state.short.provider === 'off') return; const st = $('#shortStatus'); if (st) st.textContent = 'Criando links curtos…'; autoShorten(sync, err => { if (err) toast('Não foi possível criar os links curtos: ' + err.message, 'err'); else toast('Links curtos criados ✨', 'ok'); if (tab === 'resumo') drawTab(); }); };
   try { await sync.refresh({ force: true }); if (!drawn) draw(); else redraw(); runAuto(); autoArchive(sync, () => alive() && draw()); }
@@ -2828,8 +3467,9 @@ function AdminAccount() {
       <h4>1. Crie o evento</h4><p>Escolha o tipo (casamento, 15 anos…). O sistema já sugere modelo, cores e textos.</p>
       <h4>2. Envie o painel aos anfitriões</h4><p>No resumo do evento, o card <b>Painel dos noivos/debutante</b> tem o link (com botão de WhatsApp). Por ele os anfitriões enviam as fotos da prévia, escolhem a capa, personalizam o site e moderam fotos — você define o que eles podem fazer.</p>
       <h4>3. Divulgue para os convidados</h4><p>Imprima a <b>placa com QR code de envio</b> para as mesas (ou use <b>Vários por folha (PDF)</b> para imprimir cartões A4 e entregar aos convidados) e compartilhe o <b>link do site</b>. Os convidados enviam fotos e recados pelo celular, sem instalar nada.</p>
-      <h4>4. Durante a festa</h4><p>Abra o <b>Modo telão</b> numa TV ou projetor: as fotos e recados aparecem na hora, com o QR code no canto.</p>
-      <h4>5. Depois</h4><p>Baixe tudo em ZIP (fotos separadas por álbum + arquivo com os recados). Feche os envios quando quiser.</p>
+      <h4>4. Durante a festa</h4><p>Abra o <b>Modo telão</b> numa TV ou projetor: as fotos e recados aparecem na hora, com transição suave, o nome dos anfitriões e o QR code no canto.</p>
+      <h4>Desafios de fotos</h4><p>Ao abrir a câmera pelo site, o convidado recebe um desafio que ninguém cumpriu ainda. Edite a lista em <b>Desafios</b>, dentro do evento.</p>
+      <h4>5. Depois</h4><p>Baixe o <b>Álbum em PDF</b>, com capa e uma página para cada convidado, ou tudo em ZIP (fotos separadas por álbum + arquivo com os recados). Feche os envios quando quiser.</p>
       <h4>Limites</h4><p>Cada foto de convidado é reduzida para até ~600 KB (prévias até ~900 KB). Cada Gist guarda até ${MAX_FILES_PER_GIST} itens; quando enche, o sistema cria outro automaticamente.</p></section></div>`;
   $$('[data-inst]', box).forEach(b => b.onclick = installApp);
   const provOpts = () => {
