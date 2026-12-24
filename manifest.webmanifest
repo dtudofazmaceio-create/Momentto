@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
-  "background_color": "#f5f3ef",
-  "theme_color": "#17161a",
+  "background_color": "#f3f6f5",
+  "theme_color": "#0f3d3e",
   "categories": ["photo", "lifestyle", "social"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
