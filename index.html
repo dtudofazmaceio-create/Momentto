@@ -939,6 +939,103 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:0}
 .cam-tempo b{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);border-radius:99px;padding:6px 14px;font-size:15px;font-variant-numeric:tabular-nums}
 @media(max-height:480px){.cam-modo{padding-top:4px}.cam-modo button{padding:5px 14px}}
 
+/* ============ ADAPTAÇÃO A CADA APARELHO ============
+   até 699px: barra embaixo (polegar) · 700–959px ou celular deitado: trilho lateral compacto · 960px+: menu completo · 1500px+: conteúdo mais largo */
+.tab-item{font-size:12px}.seg button small{font-size:12px}.tab-item .pt{font-size:11.5px}.prov .tag{font-size:12px}
+.nav-ab{display:none}
+.ab-title{min-width:0}
+.shell,.gmain,.up{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* dedo: alvos de pelo menos 44px e campos com 16px (evita o zoom automático do iPhone) */
+@media(pointer:coarse){
+  .btn,.syspage .btn{min-height:46px}.btn.sm,.syspage .btn.sm{min-height:44px;padding-left:14px;padding-right:14px}
+  .icon-btn,.syspage .mob-brand,.dtile .zoom{min-width:44px;min-height:44px}
+  .seg button,.syspage .seg button{min-height:42px}.chip,.gnav .chips button{min-height:44px}
+  input:not([type=checkbox]):not([type=range]),textarea,select,.syspage input:not([type=checkbox]):not([type=range]),.syspage textarea,.syspage select{font-size:16px!important}
+  .syspage select,.filtros select{min-height:44px}
+  input[type=range]{height:44px}.vid-faixa input[type=range]{height:100%}
+  .bloco-h a,.lk,.up-foot a,.volta{display:inline-flex;align-items:center;min-height:44px}
+  .pv button{min-width:36px;min-height:36px}
+  .side .nav-item{min-height:44px}.setup .steps a{display:inline-block;padding:12px 0}
+  .dlr{min-height:44px}.dlr input{width:20px;height:20px}
+}
+@media(max-width:699px){
+  .appbar [data-new]{display:none}
+  .appbar-in{padding:0 8px 0 12px}
+}
+@media(max-width:400px){
+  .content{padding-left:12px;padding-right:12px}.ab-title h1{font-size:18.5px}.ab-title p{font-size:13px}
+  .syspage .dlbar .row{flex-direction:column}.syspage .dlbar .row .btn{width:100%}
+  .rz-top .btn{padding-left:8px;padding-right:8px}.nums a{gap:9px}.nums b{font-size:22px}
+  .modal .row.end{flex-direction:column-reverse}.modal .row.end .btn{width:100%}
+  .ds-add{flex-direction:column}
+}
+@media(max-width:339px){.nums{grid-template-columns:1fr}.nums a{border-left:0}.nums a+a{border-top:1px solid var(--line)}.pick-row{grid-template-columns:1fr}.tab-item{font-size:11.5px}}
+/* tablet e celular deitado */
+@media(min-width:700px) and (max-width:959px){
+  .shell{display:grid;grid-template-columns:92px minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;position:sticky;top:0;height:100dvh;padding:calc(12px + var(--sat)) 6px 12px!important}
+  .shell>.tabbar,.shell .mob-brand:not([data-busca]){display:none}
+  .side .brand{justify-content:center;padding:0 0 10px;font-size:0;gap:0}
+  .side .volta{justify-content:center;padding:4px 0 10px;font-size:0;gap:0}.side .volta .ic{width:24px;height:24px}
+  .side .side-event{display:block;padding:0 0 8px}.side .side-event>div:last-child{display:none}.side .side-event .sc{margin:0 auto}
+  .side .busca{flex-direction:column;font-size:0;padding:10px 0;gap:0;border:0}.busca kbd{display:none}.side .busca .ic{width:23px;height:23px}
+  .nav-h{font-size:0;padding:0;height:1px;background:rgba(255,255,255,.14);margin:6px 14px}
+  .side .nav-item{flex-direction:column;gap:3px;padding:8px 2px;font-size:12px;line-height:1.15;text-align:center;position:relative;white-space:nowrap}
+  .side .nav-item .nav-l{display:none}.side .nav-item .nav-ab{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .side .nav-item .n{display:none}.side .nav-item .n.pend{display:block;position:absolute;top:3px;right:14px;font-size:11.5px;padding:0 6px}
+  .side .nav-item .nn{margin:0!important}
+  .side-foot .nav-item{font-size:12px;white-space:normal}.side-foot .user-chip{justify-content:center;padding:6px 0}.side-foot .user-chip>span:last-child:not(.av){display:none}
+  .content{padding:18px 20px 40px}.appbar-in{padding:0 20px}
+  .syspage .savebar,.syspage .dlbar{bottom:12px}
+}
+/* pouca altura: celular deitado */
+@media(max-height:500px){
+  .appbar-in{height:54px}.appbar{position:static}
+  .syspage .savebar,.syspage .dlbar{position:static}
+  .side{padding-top:8px!important}.side .side-event{display:none!important}
+  .gtab{padding-top:2px;padding-bottom:calc(2px + var(--sab))}.gtab .tab-item{flex-direction:row;justify-content:center;gap:4px}.gtab .tab-item.primary .tb-ic{margin-top:0;width:44px;height:38px;border-radius:11px}.gtab .tab-item .tb-ic{width:34px}
+  .up-hero{height:150px}.up-hero h1{font-size:30px}
+  .modal{max-height:96dvh}.modal-bg{padding:6px}
+  .ss-qr{width:104px;padding:8px;right:14px;bottom:14px;border-radius:12px}.ss-qr b{font-size:11.5px}.ss-title{padding-bottom:24px}.ss-sign{padding:12px 170px 30px 16px}.ss-cap{left:16px;bottom:12px}.ss-ctrl{top:10px;right:12px}
+  /* câmera deitada: imagem à esquerda, controles à direita */
+  .cam{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,34%);grid-template-rows:auto minmax(0,1fr) auto auto;padding:6px env(safe-area-inset-right) 6px env(safe-area-inset-left)}
+  .cam-stage{grid-column:1;grid-row:1/5}.cam-top{grid-column:2;grid-row:1}.cam-ch{grid-column:2;grid-row:2;align-self:center;overflow:auto;max-height:100%}.cam-ch h2{font-size:18px}.cam-modo{grid-column:2;grid-row:3}.cam-bar{grid-column:2;grid-row:4;gap:14px;padding:6px 8px 0}
+  .cam-bar[data-review]{flex-direction:column}.cam-bar[data-review] .btn{width:100%;max-width:none;flex:none}
+}
+/* monitores grandes e TV */
+@media(min-width:960px){.syspage .content{margin:0 auto;width:100%}.appbar-in{max-width:1220px;margin:0 auto;width:100%}}
+@media(min-width:1500px){
+  .syspage .content,.syspage .appbar-in{max-width:1560px}.wrap,.gwrap{max-width:1500px}
+  .syspage{font-size:16px}.shell{grid-template-columns:280px minmax(0,1fr)!important}.side .nav-item{font-size:15.5px;padding:11px 14px}
+  .pz2{grid-template-columns:minmax(0,1fr) 360px}.syspage .agrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.film-in>*,.film-in img{height:150px}
+  .up-main,.up-hero-in{max-width:760px}.lv{max-width:1300px}
+}
+@media(min-width:2200px){.syspage .content,.syspage .appbar-in{max-width:1900px}.wrap,.gwrap{max-width:1900px}.rz-top h2{font-size:58px}.film-in>*,.film-in img{height:190px}}
+/* janela estreita de computador com mouse: nada some ao passar o cursor */
+@media print{.tabbar,.side,.appbar{display:none!important}}
+
+/* configurações */
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;align-items:start}
+.cfg .bloco{margin:0;padding:20px 22px}.cfg .larga{grid-column:1/-1}
+.cfg-h{display:flex;gap:13px;align-items:flex-start;margin-bottom:16px}.cfg-h>.ic{color:var(--accent-tx)}.cfg-h h3{font-size:19px}.cfg-h p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.cfg-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,220px);gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.cfg-l b{font-weight:600;display:block}.cfg-l small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35}
+@media(max-width:480px){.cfg-l{grid-template-columns:minmax(0,1fr)}.cfg .bloco{padding:18px 16px}}
+.prazos{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-bottom:12px}
+.prazos button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 6px;font-weight:600;font-size:15px;min-height:46px}.prazos button:hover{background:var(--soft)}.prazos button.on{border-color:var(--accent-tx);box-shadow:inset 0 0 0 1px var(--accent-tx);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.prazo-r{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:11px;padding:13px 15px;font-size:15px;margin:4px 0 12px}.prazo-r .ic{color:var(--accent-tx);margin-top:1px}.prazo-r.mal{background:#fdecec;color:#8f1d16}.prazo-r.mal .ic{color:#d92d20}
+.outro-p{display:flex;align-items:center;gap:10px;margin-bottom:12px}.syspage .outro-p input{width:110px}
+.acoes{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line);flex-wrap:wrap}.acoes>div{flex:1;min-width:200px}.acoes b{font-weight:600}.acoes p{font-size:14px;color:var(--muted)}
+.pev{width:100%;border-collapse:collapse;font-size:15px}.pev td,.pev th{padding:11px 10px;text-align:left;border-top:1px solid var(--line)}.pev th{font-weight:600;font-size:13.5px;color:var(--muted);border:0}.pev td:first-child,.pev th:first-child{padding-left:0}.pev a{font-weight:600;color:var(--accent-tx);text-decoration:none}
+@media(max-width:560px){.pev thead{display:none}.pev tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.pev td{display:block;border:0;padding:2px 0}.pev td:first-child{font-size:16px}}
+.sb-aviso{align-self:center;font-size:14px;color:var(--muted);padding:0 8px}
+
+@media(max-width:400px){.ab-title h1{white-space:normal;line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+@media(max-width:339px){.syspage .savebar .btn{font-size:14px;padding:12px 8px;gap:5px}}
+@media(pointer:coarse){.pev a{display:inline-flex;align-items:center;min-height:44px}}
+
+@media(max-width:400px){.dlbar [data-dl]:disabled{display:none}}
+.ev-card .pe{flex-wrap:wrap}.ev-card .pe b{white-space:nowrap}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
   /* o telão continua com o esmaecer suave (sem zoom nem deslocamento) */
   .ss .ss-layer,.ss .ss-sign,.ss .ss-cap,.ss .ss-title-in>*{transition:opacity var(--ss-fade,2s) ease!important;transform:none!important}}
@@ -958,7 +1055,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:0}
    Rotas
      #/admin                         painel (eventos)
      #/admin/evento/<id>/<aba>       gerenciar evento
-     #/admin/aparencia | /links | /conta | /ajuda
+     #/admin/config | /aparencia | /links | /conta | /ajuda
      #/e/<id>/<chave>                site/álbum do evento (convidados)
      #/up/<id>/<chave>[/recado|/desafio]  enviar fotos/recado (QR code) | abrir a câmera com um desafio
      #/h/<id>/<chave>/<aba>          painel dos anfitriões (noivos, debutante…)
@@ -1121,6 +1218,7 @@ const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onlo
 /* ---------------- ícones ---------------- */
 /* Ícones vetoriais: Phosphor Icons (licença MIT, phosphoricons.com), embutidos para funcionar sem internet. */
 const ICONS = {
+  gear: '<path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/>',
   video: '<path d="M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z"/>',
   som: '<path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/>',
   mudo: '<path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L73.55,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V175.09l42.08,46.29a8,8,0,1,0,11.84-10.76ZM32,96H72v64H32ZM144,207.64,88,164.09V95.89l56,61.6Zm42-63.77a24,24,0,0,0,0-31.72,8,8,0,1,1,12-10.57,40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.59Zm-80.16-76a8,8,0,0,1,1.4-11.23l39.85-31A8,8,0,0,1,160,32v74.83a8,8,0,0,1-16,0V48.36l-26.94,21A8,8,0,0,1,105.84,67.91ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/>',
@@ -1196,7 +1294,7 @@ const ICONS = {
   tCorp: '<path d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z"/>',
   tOutro: '<path d="M111.49,52.63a15.8,15.8,0,0,0-26,5.77L33,202.78A15.83,15.83,0,0,0,47.76,224a16,16,0,0,0,5.46-1l144.37-52.5a15.8,15.8,0,0,0,5.78-26Zm-8.33,135.21-35-35,13.16-36.21,58.05,58.05Zm-55,20,14-38.41,24.45,24.45ZM156,168.64,87.36,100l13-35.87,91.43,91.43ZM160,72a37.8,37.8,0,0,1,3.84-15.58C169.14,45.83,179.14,40,192,40c6.7,0,11-2.29,13.65-7.21A22,22,0,0,0,208,23.94,8,8,0,0,1,224,24c0,12.86-8.52,32-32,32-6.7,0-11,2.29-13.65,7.21A22,22,0,0,0,176,72.06,8,8,0,0,1,160,72ZM136,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm101.66,82.34a8,8,0,1,1-11.32,11.31l-16-16a8,8,0,0,1,11.32-11.32Zm4.87-42.75-24,8a8,8,0,0,1-5.06-15.18l24-8a8,8,0,0,1,5.06,15.18Z"/>',
 };
-const ICONS2 = { // versão em dois tons, para destaques
+const ICONS2 = { gear: '<path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/>', // versão em dois tons, para destaques
   camera: '<path d="M208,64H176L160,40H96L80,64H48A16,16,0,0,0,32,80V192a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V80A16,16,0,0,0,208,64ZM128,168a36,36,0,1,1,36-36A36,36,0,0,1,128,168Z" opacity="0.2"/><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/>',
   image: '<path d="M224,56V178.06l-39.72-39.72a8,8,0,0,0-11.31,0L147.31,164,97.66,114.34a8,8,0,0,0-11.32,0L32,168.69V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',
   images: '<path d="M224,56v82.06l-23.72-23.72a8,8,0,0,0-11.31,0L163.31,140,113.66,90.34a8,8,0,0,0-11.32,0L64,128.69V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z" opacity="0.2"/><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z"/>',
@@ -1354,14 +1452,14 @@ function normalizeMeta(m = {}) {
     descricao: m.descricao || '', mensagem: m.mensagem || '', cor: /^#[0-9a-f]{6}$/i.test(m.cor || '') ? m.cor : T.cor,
     template: TEMPLATES[m.template] ? m.template : (m.v === 2 ? T.tpl : 'moderno'),
     fundo: { tipo: ['template', 'cor', 'gradiente', 'imagem'].includes(f.tipo) ? f.tipo : 'template', valor: f.valor || '', veu: typeof f.veu === 'number' ? f.veu : 0.55 },
-    aberto: m.aberto !== false, moderacao: !!m.moderacao, recados: m.recados !== false, videos: m.videos !== false, contagem: m.contagem !== false,
+    ...lerRegras(m), aberto: m.aberto !== false, moderacao: !!m.moderacao, recados: m.recados !== false, videos: m.videos !== false, contagem: m.contagem !== false,
     albumPrevia: m.albumPrevia || T.previa, hostLabel: m.hostLabel || T.host,
     host: { personalizar: m.host?.personalizar !== false, moderar: m.host?.moderar !== false },
     ocultas: Array.isArray(m.ocultas) ? m.ocultas : [], aprovadas: Array.isArray(m.aprovadas) ? m.aprovadas : [],
     criado: m.criado || new Date().toISOString(), capa: m.capa || '',
     curtos: m.curtos && typeof m.curtos === 'object' ? m.curtos : null,
     desafios: { ativo: m.desafios?.ativo !== false, repetir: !!m.desafios?.repetir, lista: Array.isArray(m.desafios?.lista) ? m.desafios.lista.filter(d => d && /^[a-z0-9]+$/i.test(d.id || '') && d.texto).map(d => ({ id: d.id.toLowerCase(), texto: String(d.texto).slice(0, 120) })) : null },
-    retencao: Math.max(1, Math.min(3650, parseInt(m.retencao) || 60)), arquivado: m.arquivado || null,
+    arquivado: m.arquivado || null,
   };
 }
 function itemStatus(meta, it) {
@@ -1388,7 +1486,8 @@ function livePub(sync, baseFn) { return { get up() { return pubLinks(sync, baseF
    Um vídeo é tratado como uma foto com movimento: a imagem de capa vai no arquivo v_<data>_….json e passa pelas mesmas
    regras (desafio, aprovação, ocultar, prazo, álbum). O filme fica dividido em partes w_<data>_<código>_<n>.txt e só é
    baixado quando alguém assiste, no telão ou no download. */
-const VID_MAX = 30, VID_LADO = 960, VID_BPS = 1050000, AUD_BPS = 64000, VID_LIMITE = 7 * 1048576, VID_PARTE = 2160000, VID_PESO = 4;
+let VID_MAX = 30; // segundos; muda conforme a configuração do evento
+const VID_LADO = 960, VID_BPS = 1050000, AUD_BPS = 64000, VID_LIMITE = 7 * 1048576, VID_PARTE = 2160000, VID_PESO = 4;
 const CHUNK_RE = /^w_\d+_[a-z0-9]+_\d+\.txt$/i, isChunk = n => CHUNK_RE.test(n);
 const ehVideo = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name || '');
 const fmtDur = s => { s = Math.max(1, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -1424,7 +1523,7 @@ function quadro(v, max, q = .82) {
 function escolherTrecho(blob, dur) {
   return new Promise(res => {
     const url = URL.createObjectURL(blob), fim = r => { URL.revokeObjectURL(url); res(r); };
-    const md = modal(`<div class="mhead"><h3 style="margin:0">Escolha 30 segundos</h3><button class="icon-btn" data-close aria-label="Fechar">${ic('x')}</button></div><p class="muted small" style="margin-bottom:12px">Este vídeo tem ${fmtDur(dur)}. Arraste para escolher o trecho que vai para o álbum.</p>
+    const md = modal(`<div class="mhead"><h3 style="margin:0">Escolha ${VID_MAX} segundos</h3><button class="icon-btn" data-close aria-label="Fechar">${ic('x')}</button></div><p class="muted small" style="margin-bottom:12px">Este vídeo tem ${fmtDur(dur)}. Arraste para escolher o trecho que vai para o álbum.</p>
       <video class="vid-trecho" playsinline muted src="${url}"></video><div class="vid-faixa"><i></i><input type="range" min="0" max="${(dur - VID_MAX).toFixed(1)}" step="0.1" value="0" aria-label="Início do trecho"></div><p class="center" id="vtT" style="font-weight:600;margin:4px 0 16px"></p>
       <div class="row end"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="vtOk">${ic('check', 18)} Usar este trecho</button></div>`, { onClose: () => fim(null) });
     const v = $('video', md.el), r = $('input', md.el), b = $('.vid-faixa i', md.el), draw = () => { const i = +r.value; $('#vtT', md.el).textContent = `De ${fmtDur(i)} a ${fmtDur(i + VID_MAX)}`.replace('De 0:01 a', i < 1 ? 'De 0:00 a' : 'De 0:01 a'); b.style.left = i / dur * 100 + '%'; b.style.width = VID_MAX / dur * 100 + '%'; };
@@ -1476,7 +1575,7 @@ async function prepararVideo(file, { gravado = 0, onProg, parou } = {}) {
   try {
     const total = gravado || v.duration || 0; if (total < .8) throw new AppError('O vídeo é curto demais.');
     let ini = 0, dur = total;
-    if (total > VID_MAX + 1) { if (!tipoGravacao()) throw new AppError('O vídeo passa de 30 segundos. Corte antes de enviar.'); ini = await escolherTrecho(file, total); if (ini === null) throw new AppError('cancelado', 'cancelado'); dur = VID_MAX; }
+    if (total > VID_MAX + 1) { if (!tipoGravacao()) throw new AppError('O vídeo passa de ' + VID_MAX + ' segundos. Corte antes de enviar.'); ini = await escolherTrecho(file, total); if (ini === null) throw new AppError('cancelado', 'cancelado'); dur = VID_MAX; }
     await irPara(v, ini + Math.min(.6, dur / 3)); const capa = quadro(v, 1280);
     let blob = file;
     const direto = !ini && total <= VID_MAX + 1 && file.size <= VID_LIMITE && (gravado || await mp4Universal(file));
@@ -1558,16 +1657,17 @@ async function sortearDesafio(sync, reservados, evitar) {
 }
 
 /** Câmera em tela cheia com um desafio. onFoto(arquivo, desafio|null) recebe a foto aceita. */
-function abrirCamera(sync, { reservados, onFoto }) {
-  const m = sync.meta, comDs = desafiosAtivos(m), comVideo = m.videos, el = document.createElement('div'); el.className = 'cam';
+function abrirCamera(sync, { reservados, onFoto, podeFoto = true, podeVideo = true }) {
+  const m = sync.meta, comDs = desafiosAtivos(m), comVideo = m.videos && podeVideo, el = document.createElement('div'); el.className = 'cam';
   el.innerHTML = `<div class="cam-stage"><video playsinline muted autoplay></video><img class="cam-shot" alt="Foto tirada" hidden><video class="cam-shot cam-rev" playsinline loop controls hidden></video><div class="cam-tempo" hidden><b></b><i></i></div><div class="cam-msg" hidden></div></div>
     <div class="cam-top"><button class="icon-btn light" data-c="close" aria-label="Fechar câmera">${ic('x')}</button><span class="cam-count"></span><button class="icon-btn light" data-c="torch" aria-label="Ligar luz" hidden>${ic('luz')}</button></div>
     <div class="cam-ch" aria-live="polite"></div>
-    ${comVideo ? `<div class="cam-modo" role="tablist"><button data-m="foto" class="on">Foto</button><button data-m="video">Vídeo</button></div>` : ''}<div class="cam-bar" data-live><label class="icon-btn light cam-side" title="Usar a câmera do aparelho">${ic('phone')}<input class="sr" type="file" accept="image/*" capture="environment" data-native></label><button class="cam-shoot" data-c="shoot" aria-label="Tirar foto" disabled></button><button class="icon-btn light cam-side" data-c="flip" aria-label="Virar câmera">${ic('virar')}</button></div>
+    ${comVideo && podeFoto ? `<div class="cam-modo" role="tablist"><button data-m="foto" class="on">Foto</button><button data-m="video">Vídeo</button></div>` : ''}<div class="cam-bar" data-live><label class="icon-btn light cam-side" title="Usar a câmera do aparelho">${ic('phone')}<input class="sr" type="file" accept="image/*" capture="environment" data-native></label><button class="cam-shoot" data-c="shoot" aria-label="Tirar foto" disabled></button><button class="icon-btn light cam-side" data-c="flip" aria-label="Virar câmera">${ic('virar')}</button></div>
     <div class="cam-bar" data-review hidden><button class="btn lg glass" data-c="retake">Refazer</button><button class="btn lg" data-c="use">${ic('check')} Usar foto</button></div>`;
   document.body.appendChild(el); document.body.classList.add('noscroll');
   const video = $('video', el), shot = $('img.cam-shot', el), rev = $('.cam-rev', el), tempo = $('.cam-tempo', el), modoB = $('.cam-modo', el), box = $('.cam-ch', el), msg = $('.cam-msg', el), live = $('[data-live]', el), review = $('[data-review]', el), shoot = $('.cam-shoot', el), torchB = $('[data-c=torch]', el);
-  let stream = null, facing = 'environment', closed = false, atual = null, livre = false, foto = null, fotoURL = '', torch = false, pedido = 0, modo = 'foto', rec = null, gravado = 0, tGrav = null, descartar = false;
+  let stream = null, facing = 'environment', closed = false, atual = null, livre = false, foto = null, fotoURL = '', torch = false, pedido = 0, modo = podeFoto ? 'foto' : 'video', rec = null, gravado = 0, tGrav = null, descartar = false;
+  el.classList.toggle('video', modo === 'video'); if (modo === 'video') $('[data-live] [data-native]', el).accept = 'video/*';
   const usados = () => new Set(reservados());
   const parar = () => { stream && stream.getTracks().forEach(t => t.stop()); stream = null; };
   function close() {
@@ -1618,7 +1718,7 @@ function abrirCamera(sync, { reservados, onFoto }) {
     rec.ondataavailable = e => { if (e.data.size) pedacos.push(e.data); };
     rec.onstop = () => { clearInterval(tGrav); el.classList.remove('gravando'); tempo.hidden = true; shoot.setAttribute('aria-label', 'Gravar vídeo'); if (descartar || closed) return; gravado = Math.min(VID_MAX, (Date.now() - gravar.t0) / 1000); revisar(new Blob(pedacos, { type: rec.mimeType.split(';')[0] })); };
     rec.start(1000); gravar.t0 = Date.now(); el.classList.add('gravando'); tempo.hidden = false; shoot.setAttribute('aria-label', 'Parar gravação');
-    const tique = () => { const t = (Date.now() - gravar.t0) / 1000; $('i', tempo).style.width = Math.min(100, t / VID_MAX * 100) + '%'; $('b', tempo).textContent = `0:${String(Math.min(VID_MAX, Math.floor(t))).padStart(2, '0')} de 0:30`; if (t >= VID_MAX && rec.state === 'recording') rec.stop(); };
+    const tique = () => { const t = (Date.now() - gravar.t0) / 1000; $('i', tempo).style.width = Math.min(100, t / VID_MAX * 100) + '%'; $('b', tempo).textContent = `0:${String(Math.min(VID_MAX, Math.floor(t))).padStart(2, '0')} de ${fmtDur(VID_MAX)}`; if (t >= VID_MAX && rec.state === 'recording') rec.stop(); };
     tique(); tGrav = setInterval(tique, 100);
   }
   const tirar = () => {
@@ -1664,7 +1764,7 @@ function desafiosHTML(sync, camHref) {
   const feitos = l.filter(d => f.has(d.id)).map(d => ({ ...d, ...f.get(d.id), it: sync.items.get(f.get(d.id).file) })).sort((a, b) => b.ts - a.ts);
   const falta = p.total - p.feitos;
   return `<section class="sec"><div class="sec-t"><h2 class="ttl">Desafios</h2></div>
-    <div class="card ds-prog"><div><b>${p.feitos} de ${p.total} desafios cumpridos</b><p class="muted small">${falta ? 'Abra a câmera para descobrir o seu. Cada vez aparece um que ninguém fez ainda.' : 'Os convidados cumpriram todos. Que festa!'}</p><div class="progress"><i style="width:${p.total ? p.feitos / p.total * 100 : 0}%"></i></div></div>${m.aberto ? `<a class="btn" href="${camHref}">${ic('camera', 18)} Receber um desafio</a>` : ''}</div>
+    <div class="card ds-prog"><div><b>${p.feitos} de ${p.total} desafios cumpridos</b><p class="muted small">${falta ? 'Abra a câmera para descobrir o seu. Cada vez aparece um que ninguém fez ainda.' : 'Os convidados cumpriram todos. Que festa!'}</p><div class="progress"><i style="width:${p.total ? p.feitos / p.total * 100 : 0}%"></i></div></div>${recebendo(m) ? `<a class="btn" href="${camHref}">${ic('camera', 18)} Receber um desafio</a>` : ''}</div>
     ${feitos.length ? `<div class="ds-grid">${feitos.map(d => `<button class="card ds-card" ${d.it && itemStatus(m, d.it) === 'visivel' ? `data-dk="${esc(d.it.key)}"` : 'disabled'}>${d.it && d.it.blob && itemStatus(m, d.it) === 'visivel' ? `<img src="${itemURL(d.it)}" alt="" loading="lazy">${seloVideo(d.it)}` : `<span class="ds-ph">${ic('image', 26)}</span>`}<span class="ds-tx"><b>${esc(desafioTexto(m, d.texto))}</b><small>${ic('check', 14)} ${esc(d.it?.autor || 'Um convidado')}</small></span></button>`).join('')}</div>` : '<div class="gempty"><p>Nenhum desafio cumprido ainda. Quem será a primeira pessoa?</p></div>'}</section>`;
 }
 
@@ -2100,7 +2200,8 @@ function openLightbox(list, index, sync = [...state.syncs.values()].find(s => !s
   let i = Math.max(0, index);
   const el = document.createElement('div'); el.className = 'lb';
   el.innerHTML = `<div class="lb-top"><span class="lb-count"></span><div class="row" style="gap:4px"><button class="icon-btn light" data-a="share" title="Compartilhar">${ic('share')}</button><button class="icon-btn light" data-a="dl" title="Baixar">${ic('download')}</button><button class="icon-btn light" data-a="close" title="Fechar">${ic('x')}</button></div></div>
-    <div class="lb-stage"><button class="lb-nav prev" data-a="prev" aria-label="Anterior">${ic('chevL', 26)}</button><img class="lb-img" alt=""><video class="lb-vid" controls playsinline hidden></video><div class="lb-carga" hidden><span></span></div><button class="lb-nav next" data-a="next" aria-label="Próxima">${ic('chevR', 26)}</button></div><div class="lb-cap"></div>`;
+    <div class="lb-stage"><button class="lb-nav prev" data-a="prev" aria-label="Anterior">${ic('chevL', 26)}</button><img class="lb-img" alt=""><video class="lb-vid" controls playsinline hidden ${/^#\/e\//.test(location.hash) && sync?.meta && !sync.meta.baixar ? 'controlslist="nodownload"' : ''}></video><div class="lb-carga" hidden><span></span></div><button class="lb-nav next" data-a="next" aria-label="Próxima">${ic('chevR', 26)}</button></div><div class="lb-cap"></div>`;
+  if (/^#\/e\//.test(location.hash) && sync?.meta && !sync.meta.baixar) $$('[data-a=dl],[data-a=share]', el).forEach(b => b.remove());
   document.body.appendChild(el); document.body.classList.add('noscroll');
   const img = $('.lb-img', el), cap = $('.lb-cap', el), cnt = $('.lb-count', el);
   const vid = $('.lb-vid', el), carga = $('.lb-carga', el), fname = p => `${p.video ? 'video' : 'foto'}_${stamp(p.ts)}${p.autor ? '_' + slug(p.autor) : ''}.${p.video ? videoExt(p) : 'jpg'}`;
@@ -2142,7 +2243,7 @@ function openLightbox(list, index, sync = [...state.syncs.values()].find(s => !s
 }
 
 /* ---------------- Telão (apresentação ao vivo) ---------------- */
-const SS_FADE = 2000, SS_TEMPO = 7000, SS_ABERTURA = 5500;
+const SS_FADE = 2000, SS_ABERTURA = 5500;
 function openSlideshow(sync, uploadUrl) {
   const m0 = sync.meta || normalizeMeta(), T = TEMPLATES[m0.template] || TEMPLATES.moderno;
   const el = document.createElement('div'); el.className = 'ss ui';
@@ -2153,13 +2254,13 @@ function openSlideshow(sync, uploadUrl) {
   el.innerHTML = `<div class="ss-stage">${foto}${foto}<div class="ss-layer ss-quote"><div><blockquote></blockquote><p></p></div></div>
       <div class="ss-layer ss-title"><div class="ss-title-bg"></div><div class="ss-title-in"><p class="ss-tipo"></p><h1></h1><i></i><p class="ss-data"></p></div></div></div>
     <div class="ss-sign"><span><i></i>Ao vivo</span><h2></h2></div>
-    <div class="ss-ctrl"><button class="icon-btn light" data-a="som" aria-label="Ligar som dos vídeos" title="Som dos vídeos">${ic('mudo')}</button><button class="icon-btn light" data-a="pause" aria-label="Pausar">${ic('pause')}</button><button class="icon-btn light" data-a="fs" aria-label="Tela cheia">${ic('max')}</button><button class="icon-btn light" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
+    <div class="ss-ctrl"><button class="icon-btn light" data-a="som" aria-label="Ligar som dos vídeos" title="Som dos vídeos">${ic(m0.telao.som ? 'som' : 'mudo')}</button><button class="icon-btn light" data-a="pause" aria-label="Pausar">${ic('pause')}</button><button class="icon-btn light" data-a="fs" aria-label="Tela cheia">${ic('max')}</button><button class="icon-btn light" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
     <div class="ss-cap"></div>
-    ${m0.aberto ? `<div class="ss-qr">${qrSVG(uploadUrl)}<b>Aponte a câmera e envie suas fotos</b></div>` : ''}`;
+    ${recebendo(m0) && m0.telao.qr ? `<div class="ss-qr">${qrSVG(uploadUrl)}<b>Aponte a câmera e envie suas fotos</b></div>` : ''}`;
   document.body.appendChild(el); document.body.classList.add('noscroll');
   const photos = $$('.ss-photo', el), cap = $('.ss-cap', el), quote = $('.ss-quote', el), title = $('.ss-title', el), sign = $('.ss-sign', el);
-  let z = 1, cur = 0, order = [], notes = [], idx = -1, nIdx = -1, count = 0, priority = [], paused = false, timer = null, uiTimer = null, capTimer = null, closed = false, busy = false, again = false, lock = null, vazio = true, mudo = true, tocando = null;
-  const rebuild = () => { order = sync.visible(['foto', 'previa']); notes = sync.meta?.recados ? sync.visible('recado') : []; };
+  let z = 1, cur = 0, order = [], notes = [], idx = -1, nIdx = -1, count = 0, priority = [], paused = false, timer = null, uiTimer = null, capTimer = null, closed = false, busy = false, again = false, lock = null, vazio = true, mudo = !m0.telao.som, tocando = null;
+  const rebuild = () => { const tl = (sync.meta || m0).telao; order = sync.visible(tl.previa ? ['foto', 'previa'] : ['foto']); notes = sync.meta?.recados && tl.recados ? sync.visible('recado') : []; };
   const nomes = () => {
     const m = sync.meta || m0, d = [fmtDate(m.data), m.local].filter(Boolean).join(' · ');
     $('h2', sign).textContent = nomeDonos(m); $('h1', title).textContent = nomeDonos(m);
@@ -2184,7 +2285,7 @@ function openSlideshow(sync, uploadUrl) {
     const v = $('video', layer); let dur = 0; v.pause(); v.hidden = true; if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); }
     if (p.video) try {
       const b = await Promise.race([sync.video(p), sleep(15000)]); if (closed) return false;
-      if (b) { const pr = esperar(v, 'canplay', 6000); v.src = URL.createObjectURL(b); v.load(); await pr; v.muted = mudo; await v.play().catch(() => { v.muted = true; return v.play(); }); v.hidden = false; dur = Math.min(VID_MAX, p.video.dur); tocando = v; }
+      if (b) { const pr = esperar(v, 'canplay', 6000); v.src = URL.createObjectURL(b); v.load(); await pr; v.muted = mudo; await v.play().catch(() => { v.muted = true; return v.play(); }); v.hidden = false; dur = Math.min(30, p.video.dur); tocando = v; }
     } catch (e) { console.warn('Vídeo no telão', e); }
     void img.offsetWidth; if (!dur) img.classList.add('zoom');
     legenda(`${p.desafio ? `<span class="ss-ds">${ic('desafio', 18)} ${esc(p.desafio)}</span>` : ''}${p.autor ? `<b>${esc(p.autor)}</b>` : ''}${p.msg ? `<p>${esc(p.msg)}</p>` : ''}`);
@@ -2199,7 +2300,7 @@ function openSlideshow(sync, uploadUrl) {
   const slideTitulo = async () => { legenda(''); sign.classList.remove('on'); await mostrar(title); };
   const next = async () => {
     clearTimeout(timer); if (closed) return; if (busy) { again = true; return; }
-    busy = true; let espera = SS_TEMPO - SS_FADE; count++;
+    busy = true; let espera = (sync.meta || m0).telao.tempo * 1000 - SS_FADE; count++;
     try {
       vazio = !order.length && !notes.length;
       if (vazio || (count % 12 === 1 && !priority.length)) { $('.ss-title-in', el).dataset.vazio = vazio ? 'As fotos aparecerão aqui' : ''; if (!title.classList.contains('on') || count === 1) await slideTitulo(); espera = vazio ? 4000 : SS_ABERTURA - SS_FADE; }
@@ -2218,7 +2319,7 @@ function openSlideshow(sync, uploadUrl) {
   };
   const off = sync.on('items', added => {
     rebuild();
-    const vis = added.filter(p => p.kind !== 'recado' && itemStatus(sync.meta, p) === 'visivel');
+    const vis = added.filter(p => p.kind !== 'recado' && (p.kind !== 'previa' || sync.meta.telao.previa) && itemStatus(sync.meta, p) === 'visivel');
     if (vis.length) {
       priority.push(...vis);
       const b = document.createElement('div'); b.className = 'ss-new'; b.textContent = vis.every(p => p.video) ? plural(vis.length, 'novo vídeo', 'novos vídeos') : vis.some(p => p.video) ? 'Novas fotos e vídeos' : plural(vis.length, 'nova foto', 'novas fotos');
@@ -2331,26 +2432,30 @@ async function downloadZip(sync, onlyVisible, btn) {
 /* ---------------- Prazo de 60 dias e arquivamento ---------------- */
 const DAY = 864e5;
 function expiryInfo(m) {
+  if (m.semPrazo) return { days: Infinity, exp: new Date(8.64e15), left: Infinity, expired: false, fmt: '', before: false, sem: true };
   const days = m.retencao || 60, base = m.data ? new Date(m.data + 'T23:59:59') : new Date(m.criado);
   const exp = new Date(base.getTime() + days * DAY), left = Math.ceil((exp - Date.now()) / DAY);
   return { days, exp, left, expired: left <= 0, fmt: exp.toLocaleDateString('pt-BR'), before: Date.now() < base.getTime() };
 }
-function retentionNoticeHTML(sync, dlHref) {
+function retentionNoticeHTML(sync, dlHref, gestor = false) {
   const m = sync.meta, x = expiryInfo(m), n = sync.list(['foto', 'previa']).length;
   const dl = dlHref ? `<a class="btn sm" href="${dlHref}">${ic('download', 16)} Baixar fotos agora</a>` : '';
   if (m.arquivado) return `<div class="notice arch">${ic('phone', 22)}<div><b>As fotos não estão mais na nuvem — ficaram salvas somente neste aparelho.</b>
     <p>O prazo de ${x.days} dias após o evento terminou e, em ${new Date(m.arquivado).toLocaleDateString('pt-BR')}, as fotos foram excluídas do servidor automaticamente. ${n ? `Este aparelho guarda <b>${plural(n, 'foto')}</b>.` : 'Este aparelho não tem cópia das fotos.'} Baixe a pasta ZIP para guardar em definitivo: se os dados do navegador forem apagados ou você trocar de aparelho, elas se perdem.</p>${n ? dl : ''}</div></div>`;
-  if (!x.expired && x.left > 15) return `<p class="ret">${ic('clock', 18)} Fotos online até ${x.fmt}.${dlHref && n ? ` <a class="lk" href="${dlHref}">Baixar uma cópia</a>` : ''}</p>`;
-  const head = x.expired ? 'O prazo terminou: as fotos serão excluídas da nuvem a qualquer momento.'
+  if (x.sem) return dlHref ? `<p class="ret">${ic('clock', 18)} Fotos online sem prazo para sair.${gestor ? ` <a class="lk" href="#/admin/evento/${sync.id}/config">Mudar</a>` : ''}</p>` : '';
+  const acts = gestor ? `<button class="btn sm ghost" data-prorrogar>${ic('cal', 16)} Manter por mais 30 dias</button>${x.expired ? `<button class="btn sm danger" data-arquivar>${ic('trash', 16)} Apagar da nuvem</button>` : ''}` : '';
+  if (!x.expired && x.left > 15) return `<p class="ret">${ic('clock', 18)} Fotos online até ${x.fmt}.${dlHref && n ? ` <a class="lk" href="${dlHref}">Baixar uma cópia</a>` : ''}${gestor ? ` <a class="lk" href="#/admin/evento/${sync.id}/config">Mudar prazo</a>` : ''}</p>`;
+  const head = x.expired ? (m.aoVencer === 'avisar' ? `O prazo terminou em ${x.fmt}. As fotos continuam na nuvem até o gestor decidir.` : 'O prazo terminou: as fotos serão excluídas da nuvem a qualquer momento.')
     : x.before ? `As fotos ficam online até ${x.fmt} (${x.days} dias após o evento).`
     : `Faltam ${plural(x.left, 'dia')}: em ${x.fmt} as fotos serão excluídas da nuvem.`;
   return `<div class="notice ${x.expired || x.left <= 15 ? 'urgent' : ''}">${ic('clock', 22)}<div><b>${head}</b>
-    <p>As fotos do site ficam online durante ${x.days} dias após a realização do evento. Passado esse período, elas serão excluídas automaticamente da nuvem e continuarão salvas apenas nos aparelhos que já abriram o álbum. Para não perder, baixe imediatamente.${sync.list('foto').some(p => p.video) ? ' Os vídeos ficam só nos aparelhos que já os assistiram ou baixaram.' : ''}</p>${dl}</div></div>`;
+    <p>As fotos do site ficam online durante ${x.days} dias após a realização do evento. Passado esse período, elas ${m.aoVencer === 'avisar' ? 'podem ser excluídas' : 'serão excluídas automaticamente'} da nuvem e continuarão salvas apenas nos aparelhos que já abriram o álbum. Para não perder, baixe imediatamente.${sync.list('foto').some(p => p.video) ? ' Os vídeos ficam só nos aparelhos que já os assistiram ou baixaram.' : ''}</p>${acts ? `<div class="row wrap-row">${dl}${acts}</div>` : dl}</div></div>`;
 }
 /** Exclui da nuvem (Gist) as fotos e recados de um evento vencido. Só roda se este aparelho já tiver TODAS as fotos salvas. */
-async function archiveEvent(sync) {
+async function archiveEvent(sync, manual = false) {
   if (sync.meta.arquivado) return false;
   await sync.refresh({ force: true });
+  if (!manual && !expiryInfo(sync.meta).expired) return false; // o prazo pode ter sido estendido em outro aparelho
   const remoteCount = sync.gists.reduce((n, g) => n + (g.itens ?? g.count), 0);
   if ([...sync.items.values()].length < remoteCount) throw new AppError('Este aparelho ainda não baixou todas as fotos; o arquivamento fica para depois.', 'partial');
   try { await navigator.storage?.persist?.(); } catch {}
@@ -2367,7 +2472,7 @@ async function archiveEvent(sync) {
 const archiving = new Set();
 async function autoArchive(sync, onDone) {
   const m = sync.meta;
-  if (!m || m.arquivado || !expiryInfo(m).expired || archiving.has(sync.id)) return;
+  if (!m || m.arquivado || !expiryInfo(m).expired || m.aoVencer === 'avisar' || archiving.has(sync.id)) return;
   archiving.add(sync.id);
   try { if (await archiveEvent(sync)) { toast('Prazo encerrado: as fotos saíram da nuvem e ficaram salvas neste aparelho.', 'ok'); onDone && onDone(); } }
   catch (e) { console.warn('Arquivamento', e); archiving.delete(sync.id); }
@@ -2468,12 +2573,18 @@ async function runSend(sync, title = 'Enviando…') {
   } catch (e) { pm.close(true); throw e; }
 }
 /** Seletor de fotos reutilizável (convidados e prévias) */
-function makePicker({ list, max = 1600, quality = 0.82, limit = 850000, videos, onChange }) {
+function makePicker({ list, max = 1600, quality = 0.82, limit = 850000, videos, resta, tam, onChange }) {
   return async (files, extra = {}) => {
     files = [...files]; const vs = files.filter(ehVideo), podeV = videos && videos();
     if (vs.length && !podeV) toast(videos ? 'Este evento recebe só fotos.' : 'Aqui entram só fotos.', 'err');
     files = files.filter(f => ehVideo(f) ? podeV : f.type.startsWith('image/') || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));
     if (!files.length) return;
+    if (tam) ({ max, quality, limit } = tam());
+    if (resta) {
+      const q = resta(); let cf = 0, cv = 0; const n = files.length; files = files.filter(f => ehVideo(f) ? ++cv <= q.v : ++cf <= q.f);
+      if (files.length < n) toast(cf > q.f && cv > q.v ? 'Você chegou ao limite de envios deste evento.' : cf > q.f ? (q.f ? `Você ainda pode enviar ${plural(q.f, 'foto')}.` : 'Você já enviou todas as fotos permitidas.') : (q.v ? `Você ainda pode enviar ${plural(q.v, 'vídeo')}.` : 'Você já enviou todos os vídeos permitidos.'), 'err');
+      if (!files.length) return;
+    }
     if (list.length + files.length > 60) { toast('Envie no máximo 60 fotos por vez.', 'err'); files = files.slice(0, Math.max(0, 60 - list.length)); }
     const added = files.map(f => ({ id: rand() + rand(), file: f, status: 'processing', ehVideo: ehVideo(f), ...extra }));
     list.push(...added); onChange();
@@ -2505,7 +2616,7 @@ function heroHTML(m, upHref) {
   const eyebrow = esc(m.anfitrioes && m.anfitrioes !== m.nome ? m.anfitrioes : T.nome);
   const metaL = `<div class="hero-meta">${m.data ? `<span>${ic('cal', 18)} ${esc(fmtDate(m.data))}${m.hora ? ' · ' + esc(m.hora) : ''}</span>` : ''}${m.local ? `<span>${ic('pin', 18)} ${esc(m.local)}</span>` : ''}</div>`;
   const desc = m.descricao ? `<p class="hero-desc">${esc(m.descricao)}</p>` : '';
-  const acts = glass => `<div class="row hero-actions">${m.aberto ? `<a class="btn lg" href="${upHref}">${ic('camera')} Enviar ${fotosEVideos(m)}</a>` : ''}<button class="btn lg ${glass ? 'glass' : 'ghost'}" data-a="tv">${ic('play')} Telão</button></div>`;
+  const acts = glass => `<div class="row hero-actions">${recebendo(m) ? `<a class="btn lg" href="${upHref}">${ic('camera')} Enviar ${fotosEVideos(m)}</a>` : ''}<button class="btn lg ${glass ? 'glass' : 'ghost'}" data-a="tv">${ic('play')} Telão</button></div>`;
   const cd = `<div data-cd></div>`;
   const title = `<h1 class="ttl hero-title">${esc(m.nome)}</h1>`;
   switch (t.hero) {
@@ -2532,14 +2643,14 @@ async function Gallery(id, tok) {
     const tpl = TEMPLATES[m.template] || TEMPLATES.moderno;
     app.innerHTML = `${heroHTML(m, upHref)}
       <nav class="gnav"><div class="wrap gnav-in"><div class="chips" id="gTabs"></div>
-        <div class="gnav-act">${m.aberto ? `<a class="btn sm" href="${upHref}">${ic('camera', 16)} Enviar fotos</a>` : ''}<button class="btn sm ghost" data-a="more">${ic('more', 16)} Mais</button></div>
+        <div class="gnav-act">${recebendo(m) ? `<a class="btn sm" href="${upHref}">${ic('camera', 16)} Enviar fotos</a>` : ''}<button class="btn sm ghost" data-a="more">${ic('more', 16)} Mais</button></div>
         <span class="live" id="live"><i></i><span>Ao vivo</span></span></div></nav>
       <main class="wrap gwrap gmain" id="gView"></main>
-      <p class="gfoot">${m.arquivado ? 'Álbum arquivado · fotos salvas somente neste aparelho' : `Fotos online até ${expiryInfo(m).fmt}`} · ${esc(m.nome)}</p>
+      <p class="gfoot">${m.arquivado ? 'Álbum arquivado · fotos salvas somente neste aparelho' : expiryInfo(m).sem ? 'Álbum online' : `Fotos online até ${expiryInfo(m).fmt}`} · ${esc(m.nome)}</p>
       <nav class="tabbar gtab">
         <button class="tab-item" data-v="album"><span class="tb-ic">${ic('images', 22)}</span><span>Álbum</span></button>
         ${m.recados ? `<button class="tab-item" data-v="recados"><span class="tb-ic">${ic('msg', 22)}</span><span>Recados</span></button>` : ''}
-        ${m.aberto ? `<a class="tab-item primary" href="${upHref}"><span class="tb-ic">${ic('camera', 24)}</span><span>Enviar</span></a>` : ''}
+        ${recebendo(m) ? `<a class="tab-item primary" href="${upHref}"><span class="tb-ic">${ic('camera', 24)}</span><span>Enviar</span></a>` : ''}
         <button class="tab-item" data-a="tv"><span class="tb-ic">${ic('play', 22)}</span><span>Telão</span></button>
         <button class="tab-item" data-a="more"><span class="tb-ic">${ic('more', 22)}</span><span>Mais</span></button>
       </nav>`;
@@ -2555,7 +2666,7 @@ async function Gallery(id, tok) {
   function moreSheet() {
     const items = [
       { icon: 'share', label: 'Compartilhar álbum', sub: 'Envie o link para outros convidados', fn: () => shareLink(sync.meta.nome, `Veja as fotos de ${sync.meta.nome}`, L.e) },
-      { icon: 'download', label: 'Baixar fotos', sub: 'Escolha as fotos e baixe em uma pasta .zip', fn: () => { view = 'baixar'; drawView(true); $('.gnav')?.scrollIntoView({ behavior: 'smooth' }); } },
+      ...(!sync.meta.baixar ? [] : [{ icon: 'download', label: 'Baixar fotos', sub: 'Escolha as fotos e baixe em uma pasta .zip', fn: () => { view = 'baixar'; drawView(true); $('.gnav')?.scrollIntoView({ behavior: 'smooth' }); } }]),
       { icon: 'play', label: 'Modo telão', sub: 'Apresentação em tela cheia', fn: () => openSlideshow(sync, L.up) },
     ];
     if (!isStandalone()) items.unshift({ icon: 'inst', label: 'Instalar como app', sub: 'Acesso rápido pela tela inicial', fn: installApp });
@@ -2565,7 +2676,7 @@ async function Gallery(id, tok) {
   }
   function drawTabs() {
     const m = sync.meta, nF = sync.visible('foto').length, nP = sync.visible('previa').length, nR = sync.visible('recado').length;
-    const tabs = [['album', 'Álbum', nF + nP], ...(nP ? [['previa', m.albumPrevia, nP]] : []), ...(m.recados ? [['recados', 'Recados', nR]] : []), ...(desafiosAtivos(m) ? [['desafios', 'Desafios', progressoDesafios(sync).feitos]] : []), ...(nF + nP ? [['baixar', 'Baixar', '']] : [])];
+    const tabs = [['album', 'Álbum', nF + nP], ...(nP ? [['previa', m.albumPrevia, nP]] : []), ...(m.recados ? [['recados', 'Recados', nR]] : []), ...(desafiosAtivos(m) ? [['desafios', 'Desafios', progressoDesafios(sync).feitos]] : []), ...(m.baixar && nF + nP ? [['baixar', 'Baixar', '']] : [])];
     $('#gTabs').innerHTML = tabs.map(([k, l, n]) => `<button class="chip ${view === k ? 'on' : ''}" data-v="${k}">${esc(l)} <small>${n}</small></button>`).join('');
     $$('.gtab [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view || (view === 'previa' && b.dataset.v === 'album')));
   }
@@ -2574,13 +2685,14 @@ async function Gallery(id, tok) {
     const m = sync.meta, tpl = TEMPLATES[m.template] || TEMPLATES.moderno;
     drawTabs();
     const fotos = sync.visible('foto'), prev = sync.visible('previa');
+    if (view === 'baixar' && !m.baixar) view = 'album';
     if (view !== 'baixar') dv = null;
     if (view === 'baixar') { grid = null; if (rebuild || !dv) dv = downloadView(box, sync, 'guest'); else dv.draw(); return; }
     if (view === 'desafios') { box.innerHTML = desafiosHTML(sync, upHref + '/desafio'); $$('[data-dk]', box).forEach(b => b.onclick = () => { const l = sync.visible('foto').filter(p => p.desafio); openLightbox(l, l.findIndex(p => p.key === b.dataset.dk)); }); grid = null; return; }
     if (view === 'recados') {
       const notes = sync.visible('recado');
       box.innerHTML = `<section class="sec"><div class="sec-t"><h2 class="ttl">Mural de recados</h2></div>
-        ${m.aberto ? `<div class="card wall-cta"><div><b>Deixe seu recado</b><p class="muted small">Uma mensagem carinhosa aparece aqui e no telão.</p></div><a class="btn" href="${upHref}/recado">${ic('msg', 18)} Escrever recado</a></div>` : ''}
+        ${recebendo(m) ? `<div class="card wall-cta"><div><b>Deixe seu recado</b><p class="muted small">Uma mensagem carinhosa aparece aqui e no telão.</p></div><a class="btn" href="${upHref}/recado">${ic('msg', 18)} Escrever recado</a></div>` : ''}
         ${notes.length ? wallHTML(notes) : `<div class="gempty"><p>Nenhum recado ainda.</p></div>`}</section>`;
       grid = null; return;
     }
@@ -2644,12 +2756,16 @@ async function Upload(id, tok, mode) {
   const enc = encTok(tok), items = [];
   let sending = false, drawn = false;
   let guestName = (await DB.get('kv', 'guestName')) || '', msgRascunho = '', abriu = false;
-  const pick = makePicker({ list: items, videos: () => sync.meta.videos, onChange: () => drawPreviews() });
+  let enviados = (await DB.get('kv', 'env_' + id)) || { f: 0, v: 0 };
+  /* quanto este aparelho ainda pode enviar */
+  const resta = () => { const m = sync.meta, v = items.filter(i => i.video || i.ehVideo).length, f = items.length - v; return { f: m.maxFotos ? Math.max(0, m.maxFotos - enviados.f - f) : Infinity, v: !m.videos ? 0 : m.maxVideos ? Math.max(0, m.maxVideos - enviados.v - v) : Infinity }; };
+  const pick = makePicker({ list: items, resta, tam: () => QUALIDADES[sync.meta.qualidade], videos: () => sync.meta.videos, onChange: () => drawPreviews() });
 
   function draw() { if (!alive()) return;
     const m = sync.meta; if (!m) return;
     applyEventLook(m, sync.assets); document.title = 'Enviar fotos · ' + m.nome; drawn = true;
-    if (!m.aberto || m.arquivado) { app.innerHTML = msgScreen('lock', 'Envio encerrado', `O envio de fotos para "${m.nome}" foi encerrado. Você ainda pode ver o álbum.`, `<a class="btn" href="#/e/${id}/${enc}">${ic('images')} Ver álbum</a>`); return; }
+    if (estadoEnvio(m) === 'cedo') { app.innerHTML = msgScreen('cal', 'Ainda não começou', `O envio abre em ${fmtDate(m.data)}, no dia da festa. Volte por este mesmo link.`, `<a class="btn" href="#/e/${id}/${enc}">${ic('images')} Conhecer o álbum</a>`); return; }
+    if (!recebendo(m)) { app.innerHTML = msgScreen('lock', 'Envio encerrado', `O envio de fotos para "${m.nome}" foi encerrado. Você ainda pode ver o álbum.`, `<a class="btn" href="#/e/${id}/${enc}">${ic('images')} Ver álbum</a>`); return; }
     app.innerHTML = `<div class="up">
       <header class="up-hero"><div class="hbg" data-asset="capa"></div><div class="up-hero-in"><p class="eyebrow light">${mode === 'recado' ? 'Deixe seu recado' : `Envie suas ${fotosEVideos(m)}`}</p><h1 class="ttl">${esc(m.nome)}</h1>${dateLine(m) ? `<p class="sub">${esc(dateLine(m))}</p>` : ''}</div></header>
       <main class="up-main"><div class="card up-card" id="upCard"></div><p class="up-foot"><a href="#/e/${id}/${enc}">${ic('images', 16)} Ver o álbum do evento</a></p></main>
@@ -2659,13 +2775,13 @@ async function Upload(id, tok, mode) {
     drawForm();
   }
   function drawForm() {
-    const m = sync.meta, ds = desafiosAtivos(m);
+    const m = sync.meta, ds = desafiosAtivos(m); VID_MAX = m.videoSeg;
     const fotos = `${ds ? `<div class="ds-up" id="dsUp"></div>` : ''}
       <div class="pick-row">
         <button type="button" class="drop" id="camBtn">${ic('camera', 30)}<span>Abrir câmera</span><small>${ds ? (desafiosAbertos(sync).length ? 'com um desafio novo' : m.videos ? 'foto ou vídeo' : 'tirar foto') : m.videos ? 'foto ou vídeo' : 'tirar foto'}</small></button>
-        <label class="drop" id="dz">${ic('images', 30)}<span>Escolher da galeria</span>${m.videos ? `<small>vídeos de até 30&nbsp;s</small>` : ''}<input class="sr" type="file" accept="${m.videos ? 'image/*,video/*' : 'image/*'}" multiple id="inGal"></label>
-      </div><div class="previews" id="previews"></div>`, dados = `<div class="up-dados">
-<div class="field"><label class="f" for="gName">Seu nome <span class="opt">(para as suas fotos ficarem juntas no álbum)</span></label><input id="gName" maxlength="60" autocomplete="name" placeholder="Como você quer aparecer no álbum" value="${esc(guestName)}"></div>
+        <label class="drop" id="dz">${ic('images', 30)}<span>Escolher da galeria</span>${m.videos ? `<small>vídeos de até ${m.videoSeg}&nbsp;s</small>` : ''}<input class="sr" type="file" accept="${m.videos ? 'image/*,video/*' : 'image/*'}" multiple id="inGal"></label>
+      </div><p class="hint center" id="resta" hidden></p><div class="previews" id="previews"></div>`, dados = `<div class="up-dados">
+<div class="field"><label class="f" for="gName">Seu nome <span class="opt">${m.nomeObrig ? '(obrigatório)' : '(para as suas fotos ficarem juntas no álbum)'}</span></label><input id="gName" ${m.nomeObrig ? 'required' : ''} maxlength="60" autocomplete="name" placeholder="Como você quer aparecer no álbum" value="${esc(guestName)}"></div>
       <div class="field"><label class="f" for="gMsg">${m.recados ? 'Recado para o mural' : 'Mensagem'} <span class="opt">(opcional)</span></label><textarea id="gMsg" rows="${mode === 'recado' ? 4 : 2}" maxlength="400" placeholder="${m.recados ? 'Escreva uma mensagem carinhosa — ela aparece no mural e no telão' : 'Deixe uma mensagem junto com as fotos'}">${esc(msgRascunho)}</textarea></div></div>`;
     $('#upCard').innerHTML = `${m.mensagem ? `<p class="up-msg">${esc(m.mensagem)}</p>` : ''}<div id="pending"></div>
       ${mode === 'recado' ? dados + fotos : fotos + dados}`;
@@ -2686,8 +2802,9 @@ async function Upload(id, tok, mode) {
   let naFila = [];
   async function camera() {
     naFila = (await DB.byIndex('queue', 'eventId', id)).map(q => (q.name.match(ITEM_RE) || [])[3]).filter(Boolean);
-    if (!alive()) return;
-    abrirCamera(sync, { reservados: () => [...naFila, ...items.filter(i => i.desafio).map(i => i.desafio.id)], onFoto: (f, desafio, info = {}) => pick([f], { ...(desafio ? { desafio } : {}), ...info }) });
+    if (!alive()) return; const q = resta();
+    if (!q.f && !q.v) return toast('Você chegou ao limite de envios deste evento. Obrigado!', 'ok');
+    abrirCamera(sync, { podeFoto: q.f > 0, podeVideo: q.v > 0, reservados: () => [...naFila, ...items.filter(i => i.desafio).map(i => i.desafio.id)], onFoto: (f, desafio, info = {}) => pick([f], { ...(desafio ? { desafio } : {}), ...info }) });
   }
   async function drawPending() {
     const n = await pendingCount(id), box = $('#pending'); if (!box) return;
@@ -2697,6 +2814,7 @@ async function Upload(id, tok, mode) {
   function drawPreviews() { if (!alive()) return;
     const box = $('#previews'); if (!box) return;
     box.innerHTML = previewsHTML(items);
+    const q = resta(), rs = $('#resta'), tx = [q.f < Infinity && plural(q.f, 'foto'), sync.meta.videos && q.v < Infinity && plural(q.v, 'vídeo')].filter(Boolean).join(' e '); if (rs) { rs.hidden = !tx; rs.textContent = `Você ainda pode enviar ${tx}.`; }
     const ready = items.filter(i => i.status === 'ready').length, proc = items.some(i => i.status === 'processing');
     const msg = ($('#gMsg')?.value || '').trim(), bar = $('#sendbar'), btn = $('#sendBtn');
     bar.hidden = !items.length && !(msg && sync.meta.recados);
@@ -2707,6 +2825,9 @@ async function Upload(id, tok, mode) {
     if (sending) return;
     const autor = ($('#gName')?.value || '').trim().slice(0, 60), msg = ($('#gMsg')?.value || '').trim().slice(0, 400);
     const ready = items.filter(i => i.status === 'ready');
+    if (sync.meta.nomeObrig && !autor && (ready.length || msg)) { $('#gName')?.focus(); $('#gName')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return toast('Escreva o seu nome para enviar.', 'err'); }
+    if (!recebendo(sync.meta)) { draw(); return; }
+    if (ready.length) { const v = ready.filter(i => i.video).length; enviados = { f: enviados.f + ready.length - v, v: enviados.v + v }; await DB.put('kv', enviados, 'env_' + id); }
     await enqueue(sync, ready, { prefix: 'f', autor, msg, recado: sync.meta.recados });
     if (!(await pendingCount(id))) return;
     sending = true; drawPreviews();
@@ -2749,7 +2870,7 @@ function shellHTML({ nav, mob, active, title, sub = '', back = '', actions = '',
   const todos = navItens(nav), barra = (mob || todos.map(i => i.id)).map(id => todos.find(i => i.id === id)).filter(Boolean), mais = todos.length > barra.length;
   const link = (i, cls, dentro) => `<a class="${cls} ${i.id === active ? 'on' : ''}" data-nid="${i.id}" href="${i.href || '#'}" ${i.id === active ? 'aria-current="page"' : ''} ${i.click ? `data-nav="${i.id}"` : ''}>${dentro}</a>`;
   return `<div class="shell">
-    <aside class="side">${sideTop}<nav class="side-nav" aria-label="Menu">${nav.map(g => `${g.t ? `<p class="nav-h">${esc(g.t)}</p>` : ''}${g.itens.map(i => link(i, 'nav-item' + (i.click ? ' primary' : ''), `${(i.id === active ? ic2 : ic)(i.icon, 21)}<span>${esc(i.label)}</span><span class="nn" style="margin-left:auto">${navNum(i)}</span>`)).join('')}`).join('')}</nav><div class="side-foot">${sideFoot}</div></aside>
+    <aside class="side">${sideTop}<nav class="side-nav" aria-label="Menu">${nav.map(g => `${g.t ? `<p class="nav-h">${esc(g.t)}</p>` : ''}${g.itens.map(i => link(i, 'nav-item' + (i.click ? ' primary' : ''), `${(i.id === active ? ic2 : ic)(i.icon, 21)}<span class="nav-l">${esc(i.label)}</span><span class="nav-ab">${esc(i.short || i.label)}</span><span class="nn" style="margin-left:auto">${navNum(i)}</span>`)).join('')}`).join('')}</nav><div class="side-foot">${sideFoot}</div></aside>
     <div class="main">
       <header class="appbar"><div class="appbar-in">${back ? `<a class="icon-btn mob-brand" href="${back}" aria-label="Voltar">${ic('back')}</a>` : `<span class="mob-brand">${MARCA}</span>`}
         <div class="ab-title"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div><div class="row" style="gap:6px">${actions}</div></div></header>
@@ -2779,14 +2900,14 @@ function navEvento(sync, base, role) {
     ] },
     { t: 'Convidar', itens: [item(adm ? 'links' : 'convidar', 'Links e QR codes', 'qr', { short: 'Convidar', primary: true })] },
     { t: 'Entregar', itens: [item('album', 'Álbum em PDF', 'livro', { short: 'Álbum' }), item('baixar', 'Baixar fotos', 'download', { short: 'Baixar' })] },
-    ...(pode('personalizar') ? [{ t: 'Site', itens: [item('personalizar', 'Personalizar site', 'palette', { short: 'Site' })] }] : []),
+    ...(pode('personalizar') ? [{ t: 'Ajustes', itens: [item('personalizar', 'Personalizar site', 'palette', { short: 'Site' }), ...(adm ? [item('config', 'Configurações', 'gear', { short: 'Ajustes' })] : [])] }] : []),
   ];
 }
 const navItens = g => g.flatMap(x => x.itens);
 const navNum = i => i.pend ? `<span class="n pend" title="Aguardando aprovação">${i.pend}</span>` : i.n ? `<span class="n">${i.n}</span>` : '';
 /** Atualiza só os números do menu, sem redesenhar a tela. */
 function atualizarNav(grupos) { navItens(grupos).forEach(i => { const e = $(`.side [data-nid="${i.id}"] .nn`); if (e) e.innerHTML = navNum(i); }); }
-const TITULOS = m => ({ resumo: 'Visão geral', inicio: 'Visão geral', fotos: m.videos ? 'Fotos e vídeos' : 'Fotos dos convidados', recados: 'Recados', previa: m.albumPrevia, desafios: 'Desafios de fotos', links: 'Links e QR codes', convidar: 'Links e QR codes', album: 'Álbum em PDF', baixar: `Baixar ${fotosEVideos(m)}`, personalizar: 'Personalizar site' });
+const TITULOS = m => ({ resumo: 'Visão geral', inicio: 'Visão geral', fotos: m.videos ? 'Fotos e vídeos' : 'Fotos dos convidados', recados: 'Recados', previa: m.albumPrevia, desafios: 'Desafios de fotos', links: 'Links e QR codes', convidar: 'Links e QR codes', album: 'Álbum em PDF', baixar: `Baixar ${fotosEVideos(m)}`, personalizar: 'Personalizar site', config: 'Configurações' });
 const acoesEvento = L => `<button class="icon-btn rot-ic" data-tv title="Abrir telão">${ic('tv')}<span class="rot">Abrir telão</span></button><a class="icon-btn rot-ic" href="${esc(L.e)}" target="_blank" rel="noopener" title="Ver site">${ic('ext')}<span class="rot">Ver site</span></a>`;
 const eventoLateral = (sync, sub) => `<div class="side-event"><div class="sc" data-asset="capa"></div><div><b>${esc(sync.meta.nome)}</b><small>${esc(sub)}</small></div></div>`;
 const tipoIcone = (m, s = 22) => ic2((TIPOS[m.tipo] || TIPOS.outro).icone, s);
@@ -2808,17 +2929,20 @@ function resumoView(box, sync, role, base, L) {
     const top = gente.filter(g => g.nome && g.fotos.length).sort((a, b) => b.fotos.length - a.fotos.length).slice(0, 5);
     const numero = (k, icon, n, t) => `<a href="${base}/${k}">${ic2(icon, 28)}<span><b>${n}</b><span>${t}</span></span></a>`;
     box.innerHTML = `${pend && mod ? `<a class="alert info" href="${base}/fotos" style="margin-bottom:16px;text-decoration:none">${ic('info')}<div><b>${plural(pend, 'item aguardando', 'itens aguardando')} aprovação.</b> Revisar agora</div></a>` : ''}
-      <section class="rz"><div class="rz-top"><div><span class="st ${m.aberto ? '' : 'off'}"><i></i>${m.arquivado ? 'Arquivado' : m.aberto ? 'Recebendo fotos' : 'Envio encerrado'}</span><h2>${esc(m.nome)}</h2>
+      <section class="rz"><div class="rz-top"><div><span class="st ${recebendo(m) ? '' : 'off'}"><i></i>${textoEnvio(m)}</span><h2>${esc(m.nome)}</h2>
           <div class="rz-meta"><span>${tipoIcone(m, 18)} ${esc(TIPOS[m.tipo].nome)}</span>${m.data ? `<span>${ic('cal', 18)} ${esc(fmtDate(m.data))}${m.hora ? ', ' + esc(m.hora) : ''}</span>` : ''}${m.local ? `<span>${ic('pin', 18)} ${esc(m.local)}</span>` : ''}</div><div data-cd></div>
           <div class="row wrap-row"><button class="btn" data-tv>${ic('tv', 18)} Abrir telão</button><a class="btn glass" href="${base}/${kl}">${ic('qr', 18)} Convidar</a>${adm && !m.arquivado ? `<button class="btn glass" id="eToggle">${ic(m.aberto ? 'lock' : 'upload', 18)} ${m.aberto ? 'Encerrar envios' : 'Reabrir envios'}</button>` : ''}</div></div>
         <${adm || m.host.personalizar ? `a href="${base}/personalizar"` : 'div'} class="rz-capa" data-asset="capa"><span>${ic2('image', 30)}<br>Escolher capa</span></${adm || m.host.personalizar ? 'a' : 'div'}></div>
         <div class="film" aria-label="Últimas fotos"><div class="film-in">${film.map((f, i) => `<button data-film="${i}" aria-label="Abrir foto${f.autor ? ' de ' + esc(f.autor) : ''}"><img src="${itemURL(f)}" alt="">${seloVideo(f)}</button>`).join('')}${Array.from({ length: Math.max(0, 7 - film.length) }, () => `<span>${ic2('camera', 26)}</span>`).join('')}</div></div></section>
-      ${retentionNoticeHTML(sync, base + '/baixar')}
+      ${retentionNoticeHTML(sync, base + '/baixar', adm)}
       <div class="nums">${numero(mod ? 'fotos' : 'baixar', 'images', sync.list('foto').length, sync.list('foto').some(p => p.video) ? 'fotos e vídeos' : 'fotos')}${numero(mod ? 'recados' : 'album', 'msg', sync.list('recado').length, 'recados')}${numero('album', 'users', gente.filter(g => g.nome).length, 'convidados')}${adm || m.host.personalizar ? numero('desafios', 'desafio', `${p.feitos}/${p.total}`, 'desafios') : numero('previa', 'heart', sync.list('previa').length, esc(m.albumPrevia))}</div>
       ${passosEvento(sync, base, role, linkOk)}
       <div class="duo"><section class="bloco"><div class="bloco-h"><h3>Últimos recados</h3>${notas.length && mod ? `<a href="${base}/recados">Ver todos</a>` : ''}</div>${notas.map(r => `<figure class="rec"><blockquote>${esc(r.msg)}</blockquote><figcaption>${esc(r.autor || 'Sem nome')}, ${esc(ago(r.ts))}</figcaption></figure>`).join('') || '<p class="muted">As mensagens dos convidados aparecem aqui assim que chegam.</p>'}</section>
         <section class="bloco"><div class="bloco-h"><h3>Quem mais registrou</h3></div>${top.length ? `<ol class="gente">${top.map(g => `<li><i>${esc(g.nome[0].toUpperCase())}</i><b>${esc(g.nome)}</b><span>${contar(g.fotos)}</span></li>`).join('')}</ol>` : '<p class="muted">Os convidados que enviarem fotos com nome aparecem aqui.</p>'}</section></div>`;
     paintAssets(box, sync.assets); $$('[data-cd]', box).forEach(e => { e.innerHTML = countdownHTML(m); });
+    const pr = $('[data-prorrogar]', box), aq = $('[data-arquivar]', box);
+    if (pr) pr.onclick = async () => { pr.disabled = true; try { await prorrogar(sync, 30); } catch (e) { toast(e.message, 'err'); } draw(); };
+    if (aq) aq.onclick = async () => { aq.disabled = true; try { await arquivarAgora(sync); } catch (e) { toast(e.message, 'err'); } draw(); };
     const eT = $('#eToggle', box); if (eT) eT.onclick = async () => { eT.disabled = true; try { await mutateMeta(sync, x => { x.aberto = !x.aberto; }); toast(sync.meta.aberto ? 'Envios reabertos' : 'Envios encerrados', 'ok'); } catch (e) { toast(e.message, 'err'); } draw(); };
     $$('[data-film]', box).forEach(b => b.onclick = () => openLightbox(film, +b.dataset.film));
     $$('[data-tv]', box).forEach(b => b.onclick = () => openSlideshow(sync, L.up));
@@ -2831,6 +2955,203 @@ function linksView(box, sync, role, L, antes = '') {
   box.innerHTML = `${antes}<div class="links">${linkCard('up', L.up, m, { hl: true })}${linkCard('e', L.e, m)}${role === 'admin' ? linkCard('h', L.h, m) : ''}</div>`;
   bindLinkCards(box, m);
   $('.links', box).addEventListener('click', e => { if (e.target.closest('.btn,[data-copy]')) DB.put('kv', true, 'compart_' + sync.id); });
+}
+
+/* ---------------- Regras do evento e padrões do gestor ---------------- */
+const TAG_CFG = '[FotoEvento-config]';
+const QUALIDADES = { leve: { nome: 'Econômica (até 1280 px)', max: 1280, quality: .78, limit: 450000 }, padrao: { nome: 'Padrão (até 1600 px)', max: 1600, quality: .82, limit: 850000 }, alta: { nome: 'Alta (até 2400 px)', max: 2400, quality: .86, limit: 1500000 } };
+const REGRAS = ['retencao', 'semPrazo', 'aoVencer', 'envioDe', 'envioAte', 'maxFotos', 'maxVideos', 'videos', 'videoSeg', 'nomeObrig', 'qualidade', 'baixar', 'telao', 'moderacao', 'host'];
+const PRAZOS = [7, 15, 30, 60, 90, 180, 365];
+const soRegras = m => Object.fromEntries(REGRAS.map(k => [k, structuredClone(m[k])]));
+const intEntre = (v, a, b, p) => { const n = parseInt(v); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : p; };
+/** Completa e valida as regras. "Sempre" é gravado como semPrazo + 3650 dias para que uma versão antiga do site aberta em algum aparelho não apague nada. */
+function lerRegras(m) {
+  const t = m.telao || {}, sem = !!m.semPrazo;
+  return {
+    semPrazo: sem, retencao: sem ? 3650 : intEntre(m.retencao, 1, 3650, 60), aoVencer: m.aoVencer === 'avisar' ? 'avisar' : 'apagar',
+    envioDe: m.envioDe === 'dia' ? 'dia' : 'sempre', envioAte: intEntre(m.envioAte, 0, 365, 0), maxFotos: intEntre(m.maxFotos, 0, 1000, 0), maxVideos: intEntre(m.maxVideos, 0, 100, 0),
+    videoSeg: intEntre(m.videoSeg, 5, 30, 30), nomeObrig: !!m.nomeObrig, qualidade: QUALIDADES[m.qualidade] ? m.qualidade : 'padrao', baixar: m.baixar !== false,
+    telao: { tempo: intEntre(t.tempo, 4, 30, 7), recados: t.recados !== false, qr: t.qr !== false, previa: t.previa !== false, som: !!t.som },
+  };
+}
+/** Situação do envio agora: aberto, cedo (ainda não abriu), fim (passou do período) ou fechado. */
+function estadoEnvio(m) {
+  if (m.arquivado || !m.aberto) return 'fechado';
+  if (m.data) {
+    const ini = new Date(m.data + 'T00:00:00').getTime(), fim = new Date(m.data + 'T23:59:59').getTime();
+    if (m.envioDe === 'dia' && Date.now() < ini) return 'cedo';
+    if (m.envioAte && Date.now() > fim + m.envioAte * DAY) return 'fim';
+  }
+  return 'aberto';
+}
+const recebendo = m => estadoEnvio(m) === 'aberto';
+const textoEnvio = m => m.arquivado ? 'Arquivado' : { aberto: 'Recebendo fotos', cedo: 'Abre no dia da festa', fim: 'Período de envio encerrado', fechado: 'Envio encerrado' }[estadoEnvio(m)];
+/* padrões do gestor: ficam num Gist próprio, então valem em todos os aparelhos em que ele entrar */
+async function lerPadroes(lista) {
+  const g = lista.find(x => x.description === TAG_CFG && x.files['config.json']); state.padroesId = g ? g.id : null;
+  if (g) { try { const j = await fetchRaw(g.files['config.json'].raw_url); state.padroes = j.regras || {}; await DB.put('kv', state.padroes, 'padroes'); } catch (e) { console.warn('Padrões', e); } }
+  return state.padroes;
+}
+async function gravarPadroes(regras) {
+  const gh = new GH(state.cfg.token), files = { 'config.json': { content: JSON.stringify({ v: 1, regras }) } };
+  await lerPadroes(await gh.listGists());
+  if (state.padroesId) await gh.update(state.padroesId, { files }); else state.padroesId = (await gh.create(TAG_CFG, files)).id;
+  state.padroes = regras; await DB.put('kv', regras, 'padroes');
+}
+const opcoesPrazo = m => `${[...new Set([...PRAZOS, ...(m.semPrazo ? [] : [m.retencao])])].sort((a, b) => a - b).map(d => `<option value="${d}" ${!m.semPrazo && m.retencao === d ? 'selected' : ''}>${prazoNome(d)}</option>`).join('')}<option value="sempre" ${m.semPrazo ? 'selected' : ''}>Sempre, até eu apagar</option>`;
+const prazoNome = d => d === 365 ? '1 ano' : d === 180 ? '6 meses' : plural(d, 'dia');
+
+/** Controles de regras, usados nos padrões (geral) e em cada evento. */
+function regrasHTML(w, geral) {
+  const val = k => k.split('.').reduce((o, p) => o[p], w);
+  const sw = (k, t, d) => `<label class="switch"><input type="checkbox" data-r="${k}" ${val(k) ? 'checked' : ''}><span class="knob"></span><span><b>${t}</b><span class="d">${d}</span></span></label>`;
+  const sel = (k, t, d, ops) => { const v = String(val(k)); if (!ops.some(o => String(o[0]) === v)) ops = [...ops, [v, v]]; return `<div class="cfg-l"><label for="cf_${k}"><b>${t}</b><small>${d}</small></label><select id="cf_${k}" data-r="${k}">${ops.map(([a, l]) => `<option value="${a}" ${String(a) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`; };
+  const cab = (i, t, d) => `<div class="cfg-h">${ic2(i, 30)}<div><h3>${t}</h3><p>${d}</p></div></div>`, custom = !w.semPrazo && !PRAZOS.includes(w.retencao);
+  return `<section class="bloco larga" data-sec="prazo">${cab('clock', 'Tempo das fotos na nuvem', 'Quantos dias depois da festa as fotos, os vídeos e os recados ficam guardados no Gist do GitHub.')}
+      <div class="prazos" role="group" aria-label="Prazo">${PRAZOS.map(d => `<button type="button" data-dias="${d}" class="${!w.semPrazo && w.retencao === d ? 'on' : ''}">${prazoNome(d)}</button>`).join('')}<button type="button" data-dias="outro" class="${custom ? 'on' : ''}">Outro</button><button type="button" data-dias="sempre" class="${w.semPrazo ? 'on' : ''}">Sempre</button></div>
+      <div class="outro-p" ${custom ? '' : 'hidden'}><input type="number" inputmode="numeric" min="1" max="3650" id="cfDias" value="${w.semPrazo ? 60 : w.retencao}" aria-label="Quantidade de dias"><span>dias depois da festa</span></div>
+      <div class="prazo-r" id="cfPrazo" aria-live="polite"></div>
+      ${sel('aoVencer', 'Quando o prazo terminar', 'Antes de apagar, o sistema sempre confere se este aparelho já tem uma cópia de tudo.', [['apagar', 'Apagar sozinho'], ['avisar', 'Esperar eu confirmar']])}</section>
+    <section class="bloco" data-sec="envio">${cab('upload', 'Envio dos convidados', 'O que pode ser enviado e até quando.')}
+      ${sel('envioDe', 'Abrir o envio', 'Precisa da data do evento.', [['sempre', 'Desde já'], ['dia', 'No dia da festa']])}
+      ${sel('envioAte', 'Encerrar o envio', 'Quem tentar depois vê só o álbum.', [[0, 'Quando eu encerrar'], [1, '1 dia depois'], [3, '3 dias depois'], [7, '7 dias depois'], [15, '15 dias depois'], [30, '30 dias depois']])}
+      ${sel('maxFotos', 'Fotos por convidado', 'Contadas em cada aparelho.', [[0, 'Sem limite'], [5, 'Até 5'], [10, 'Até 10'], [20, 'Até 20'], [30, 'Até 30'], [50, 'Até 50'], [100, 'Até 100']])}
+      <div class="cfg-l"><label for="cf_video"><b>Vídeos</b><small>Duração máxima de cada um.</small></label><select id="cf_video" data-video>${[[0, 'Não receber vídeos'], [10, 'Até 10 segundos'], [15, 'Até 15 segundos'], [20, 'Até 20 segundos'], [30, 'Até 30 segundos']].map(([a, l]) => `<option value="${a}" ${(w.videos ? w.videoSeg : 0) === a ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      ${sel('maxVideos', 'Vídeos por convidado', 'Contados em cada aparelho.', [[0, 'Sem limite'], [1, '1 vídeo'], [2, 'Até 2'], [3, 'Até 3'], [5, 'Até 5'], [10, 'Até 10']])}
+      ${sel('qualidade', 'Qualidade das fotos', 'A alta imprime melhor, mas demora mais para enviar.', Object.entries(QUALIDADES).map(([k, q]) => [k, q.nome]))}
+      ${sw('nomeObrig', 'Pedir o nome para enviar', 'Ajuda a montar a página de cada convidado no álbum.')}</section>
+    <section class="bloco" data-sec="priv">${cab('lock', 'Aprovação e acesso', 'Quem vê, baixa e decide.')}
+      ${sw('moderacao', 'Aprovar antes de publicar', 'Fotos, vídeos e recados só aparecem depois de aprovados.')}
+      ${sw('baixar', 'Convidados podem baixar as fotos', 'Desligado, os botões de baixar somem do site. Você e os anfitriões continuam baixando.')}
+      ${sw('host.moderar', 'Anfitriões podem moderar', 'Aprovar e ocultar o que os convidados enviam.')}
+      ${sw('host.personalizar', 'Anfitriões podem personalizar o site', 'Modelo, cores, capa, textos e desafios.')}</section>
+    <section class="bloco" data-sec="telao">${cab('tv', 'Telão', 'A apresentação ao vivo durante a festa.')}
+      ${sel('telao.tempo', 'Tempo de cada foto', 'Os vídeos tocam até o fim.', [[4, '4 segundos'], [5, '5 segundos'], [7, '7 segundos'], [10, '10 segundos'], [15, '15 segundos'], [20, '20 segundos']])}
+      ${sw('telao.qr', 'Mostrar o QR code de envio', 'No canto da tela, enquanto o envio estiver aberto.')}
+      ${sw('telao.recados', 'Mostrar os recados', 'Intercalados com as fotos.')}
+      ${sw('telao.previa', 'Mostrar as fotos da prévia', 'Pré-wedding, ensaio ou book, junto com as dos convidados.')}
+      ${sw('telao.som', 'Começar com o som dos vídeos ligado', 'Dá para ligar e desligar durante a apresentação.')}</section>`;
+}
+function ligarRegras(box, w, mudou) {
+  const prazo = () => {
+    const e = $('#cfPrazo', box), x = expiryInfo(w), temData = !!w.criado; let t, mal = false;
+    if (w.semPrazo) t = 'As fotos ficam na nuvem até você apagar. Acompanhe o espaço da sua conta do GitHub.';
+    else if (!temData) t = `Novos eventos ficam online por <b>${prazoNome(w.retencao)}</b> depois da festa.`;
+    else if (x.expired) { mal = true; t = `Com este prazo, as fotos já teriam vencido em <b>${x.fmt}</b>. ${w.aoVencer === 'avisar' ? 'Você vai receber um aviso para confirmar.' : 'Elas seriam apagadas ao salvar.'}`; }
+    else t = `As fotos saem da nuvem em <b>${x.fmt}</b>, daqui a ${plural(x.left, 'dia')}.${w.data ? '' : ' O evento está sem data, então contamos a partir da criação.'}`;
+    if (!w.semPrazo && !mal) t += w.aoVencer === 'avisar' ? ' Nada é apagado sem a sua confirmação.' : ' A exclusão acontece quando você ou os anfitriões abrem o painel depois dessa data.';
+    e.classList.toggle('mal', mal); e.innerHTML = `${ic(mal ? 'alert' : 'cal', 20)}<span>${t}</span>`;
+  };
+  const por = (k, v) => { const p = k.split('.'); let o = w; while (p.length > 1) o = o[p.shift()]; o[p[0]] = v; };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-dias]'); if (!b) return; const d = b.dataset.dias, i = $('#cfDias', box);
+    $$('[data-dias]', box).forEach(x => x.classList.toggle('on', x === b)); $('.outro-p', box).hidden = d !== 'outro';
+    w.semPrazo = d === 'sempre'; w.retencao = d === 'sempre' ? 3650 : d === 'outro' ? intEntre(i.value, 1, 3650, 60) : +d; if (d === 'outro') i.focus(); prazo(); mudou();
+  });
+  const troca = e => {
+    if (e.target.id === 'cfDias') { w.semPrazo = false; w.retencao = intEntre(e.target.value, 1, 3650, 60); }
+    else if (e.target.matches('[data-video]')) { const v = +e.target.value; w.videos = v > 0; if (v) w.videoSeg = v; }
+    else if (e.target.dataset?.r) { const k = e.target.dataset.r, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value; por(k, typeof v === 'string' && /^\d+$/.test(v) ? +v : v); }
+    else return;
+    prazo(); mudou();
+  };
+  box.addEventListener('change', troca); box.addEventListener('input', e => { if (e.target.id === 'cfDias') troca(e); }); prazo();
+  return prazo;
+}
+const barraSalvar = `<div class="savebar" style="margin-top:16px" hidden><button class="btn lg" id="cfSave" disabled>${ic('check')} Salvar configurações</button><span class="sb-aviso" id="cfAv"></span></div>`;
+const marcarSujo = box => sujo => { $('.savebar', box).hidden = !sujo; $('#cfSave', box).disabled = !sujo; $('#cfAv', box).textContent = sujo ? 'Alterações ainda não salvas' : ''; };
+
+/** Adia o fim do prazo contando a partir de hoje (ou do prazo atual, se for depois). */
+async function prorrogar(sync, dias) {
+  await mutateMeta(sync, m => { const x = expiryInfo(m), base = x.exp.getTime() - x.days * DAY; m.retencao = Math.min(3650, Math.ceil((Math.max(Date.now(), x.exp.getTime()) + dias * DAY - base) / DAY)); });
+  toast(`Fotos online até ${expiryInfo(sync.meta).fmt}`, 'ok');
+}
+async function arquivarAgora(sync) {
+  if (!await confirmDlg('Apagar as fotos da nuvem?', 'Primeiro guardamos uma cópia de tudo neste aparelho. Depois, fotos, vídeos e recados saem do GitHub, e os convidados deixam de ver o álbum em aparelhos novos. Não dá para desfazer. Se puder, baixe o ZIP antes.', 'Guardar aqui e apagar da nuvem', true)) return false;
+  await archiveEvent(sync, true); toast('Fotos retiradas da nuvem e salvas neste aparelho.', 'ok'); return true;
+}
+/** Configurações de um evento (gestor) */
+function configEventoView(box, sync, { excluir, redesenhar }) {
+  let w = structuredClone(sync.meta), sujo = false;
+  function full() {
+    const m = sync.meta; w = structuredClone(m); sujo = false;
+    box.innerHTML = `<div class="cfg">${m.arquivado ? `<div class="larga">${retentionNoticeHTML(sync)}</div>` : ''}${regrasHTML(w)}
+      <section class="bloco">${''}<div class="cfg-h">${ic2('users', 30)}<div><h3>Tipo de evento</h3><p>Define os textos, os desafios sugeridos e os modelos.</p></div></div>
+        <div class="cfg-l"><label for="cf_tipo"><b>Tipo</b></label><select id="cf_tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}" ${w.tipo === k ? 'selected' : ''}>${t.nome}</option>`).join('')}</select></div>
+        <div class="cfg-l"><label for="cf_host"><b>Como chamar os anfitriões</b><small>Aparece no painel deles.</small></label><input id="cf_host" maxlength="30" value="${esc(w.hostLabel)}"></div></section>
+      <section class="bloco"><div class="cfg-h">${ic2('download', 30)}<div><h3>Armazenamento</h3><p id="cfUso"></p></div></div>
+        <div class="acoes"><div><b>Baixar uma cópia</b><p>Todas as fotos, vídeos e recados em ZIP.</p></div><a class="btn ghost" href="#/admin/evento/${sync.id}/baixar">${ic('download', 18)} Baixar</a></div>
+        <div class="acoes"><div><b>Duplicar evento</b><p>Cria outro com o mesmo visual, regras e desafios, sem as fotos.</p></div><button class="btn ghost" id="cfDup">${ic('copy', 18)} Duplicar</button></div>
+        ${m.arquivado ? '' : `<div class="acoes"><div><b>Liberar espaço agora</b><p>Guarda tudo neste aparelho e apaga da nuvem, sem esperar o prazo.</p></div><button class="btn danger" id="cfArq">${ic('lock', 18)} Arquivar</button></div>`}
+        <div class="acoes"><div><b>Excluir evento</b><p>Apaga o site, as fotos e os recados. Não pode ser desfeito.</p></div><button class="btn danger" id="cfDel">${ic('trash', 18)} Excluir</button></div></section></div>${barraSalvar}`;
+    if (m.arquivado) $('[data-sec=prazo]', box).hidden = true;
+    const marca = marcarSujo(box); uso(); ligar(() => { sujo = true; marca(true); });
+  }
+  const uso = () => { const e = $('#cfUso', box); if (!e) return; const b = [...sync.items.values()].reduce((t, p) => t + (p.blob?.size || 0) + (p.video?.size || 0), 0) * 1.35; e.textContent = sync.meta.arquivado ? 'Nada na nuvem. As fotos estão só nos aparelhos.' : `${plural(sync.names.size, 'item', 'itens')} na nuvem, cerca de ${fmtMB(b)}, em ${plural(Math.max(1, sync.gists.length), 'Gist')}.`; };
+  let ligado = null;
+  function ligar(mudou) {
+    const c = $('.cfg', box), prazo = ligarRegras(c, w, mudou); ligado = prazo;
+    $('#cf_tipo', c).onchange = e => { w.tipo = e.target.value; w.hostLabel = TIPOS[w.tipo].host; $('#cf_host', c).value = w.hostLabel; mudou(); };
+    $('#cf_host', c).oninput = e => { w.hostLabel = e.target.value.trim(); mudou(); };
+    $('#cfDel', c).onclick = excluir;
+    if ($('#cfArq', c)) $('#cfArq', c).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { if (await arquivarAgora(sync)) redesenhar(); } catch (err) { toast(err.message, 'err'); } b.disabled = false; };
+    $('#cfDup', c).onclick = async e => {
+      const b = e.currentTarget; b.disabled = true;
+      try {
+        const m = normalizeMeta({ ...structuredClone(sync.meta), nome: (sync.meta.nome + ' (cópia)').slice(0, 80), data: '', aberto: true, arquivado: null, curtos: null, ocultas: [], aprovadas: [], criado: new Date().toISOString(), capa: '' }), files = { 'evento.json': { content: JSON.stringify({ ...m, capa: undefined }) } };
+        for (const k of ['capa', 'fundo']) if (sync.assets[k]) files[k + '.txt'] = { content: sync.assets[k] };
+        const g = await new GH(state.cfg.token).create(TAG_MAIN + m.nome, files); toast('Evento duplicado. Ajuste o nome e a data.', 'ok'); state.pzAba = 'textos'; location.hash = `#/admin/evento/${g.id}/personalizar`;
+      } catch (err) { toast(err.message, 'err'); b.disabled = false; }
+    };
+    $('#cfSave', box).onclick = async () => {
+      const x = expiryInfo(w), apaga = !sync.meta.arquivado && x.expired && w.aoVencer === 'apagar';
+      if (apaga && !await confirmDlg('Este prazo já venceu', `Com ${prazoNome(w.retencao)}, as fotos teriam saído em ${x.fmt}. Se continuar, guardamos uma cópia neste aparelho e apagamos tudo da nuvem agora.`, 'Salvar e apagar da nuvem', true)) return;
+      const b = $('#cfSave', box); b.disabled = true; b.textContent = 'Salvando…';
+      try {
+        const ligouMod = w.moderacao && !sync.meta.moderacao;
+        await mutateMeta(sync, m => {
+          if (ligouMod && !m.moderacao) sync.list(['foto', 'recado']).forEach(p => { if (!m.aprovadas.includes(p.file)) m.aprovadas.push(p.file); }); // o que já estava publicado continua publicado
+          Object.assign(m, soRegras(w), { tipo: w.tipo, hostLabel: w.hostLabel || TIPOS[w.tipo].host });
+        });
+        sujo = false; toast('Configurações salvas', 'ok'); if (apaga) { try { await archiveEvent(sync); toast('Fotos retiradas da nuvem e salvas neste aparelho.', 'ok'); } catch (e) { toast(e.message, 'err'); } }
+        redesenhar();
+      } catch (e) { toast(e.message, 'err'); b.disabled = false; b.innerHTML = `${ic('check')} Salvar configurações`; }
+    };
+  }
+  full();
+  return { draw: () => { if (!sujo && !box.contains(document.activeElement)) full(); else uso(); } };
+}
+/** Configurações gerais: valem para os próximos eventos */
+async function AdminConfig() {
+  const alive = routeGuard(); if (!state.cfg.token) return AdminSetup();
+  applySysLook(); document.title = 'Configurações · ' + APP_NAME; adminShell('config', { title: 'Configurações', sub: 'Padrões para os próximos eventos' });
+  const box = $('#content'); let w, sujo = false;
+  const desenhar = () => {
+    w = lerRegras(state.padroes || {}); const p = state.padroes || {}; Object.assign(w, { videos: p.videos !== false, moderacao: !!p.moderacao, host: { personalizar: p.host?.personalizar !== false, moderar: p.host?.moderar !== false } }); sujo = false;
+    box.innerHTML = `<div class="cfg">${regrasHTML(w, true)}<section class="bloco larga"><div class="cfg-h">${ic2('grid', 30)}<div><h3>Prazo de cada evento</h3><p>Os padrões acima valem para eventos novos. Aqui você vê e muda os que já existem.</p></div></div><div id="cfEv"><p class="muted">Carregando eventos…</p></div></section></div>${barraSalvar}`;
+    const marca = marcarSujo(box); ligarRegras($('.cfg', box), w, () => { sujo = true; marca(true); });
+    $('#cfSave', box).onclick = async () => { const b = $('#cfSave', box); b.disabled = true; b.textContent = 'Salvando…'; try { await gravarPadroes(soRegras(w)); sujo = false; toast('Configurações salvas para os próximos eventos', 'ok'); } catch (e) { toast(e.message, 'err'); } if (!b.isConnected) return; b.innerHTML = `${ic('check')} Salvar configurações`; marca(sujo); };
+    tabela();
+  };
+  const tabela = async () => {
+    const evs = (await DB.all('events')).filter(e => e.meta && e.owner === state.cfg.user?.login).map(e => ({ ...e, meta: normalizeMeta(e.meta) })).sort((a, b) => (expiryInfo(a.meta).exp || 0) - (expiryInfo(b.meta).exp || 0)), el = $('#cfEv', box); if (!el) return;
+    el.innerHTML = evs.length ? `<table class="pev"><thead><tr><th>Evento</th><th>Na nuvem</th><th>Situação</th><th>Prazo depois da festa</th></tr></thead><tbody>${evs.map(e => { const x = expiryInfo(e.meta), m = e.meta; return `<tr><td><a href="#/admin/evento/${e.id}/config">${esc(m.nome)}</a></td><td>${m.arquivado ? 'Nada' : plural(e.count || 0, 'foto ou vídeo', 'fotos e vídeos')}</td><td>${m.arquivado ? 'Arquivado' : x.sem ? 'Sem data para sair' : x.expired ? `Venceu em ${x.fmt}` : `Sai em ${x.fmt}`}</td><td>${m.arquivado ? '' : `<select data-ev="${e.id}" aria-label="Prazo de ${esc(m.nome)}">${opcoesPrazo(m)}</select>`}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Você ainda não criou eventos.</p>';
+  };
+  box.addEventListener('change', async e => {
+    const s = e.target.closest('[data-ev]'); if (!s) return;
+    const id = s.dataset.ev, sy = getSync(id, state.cfg.token, true), sem = s.value === 'sempre', dias = sem ? 3650 : +s.value; s.disabled = true;
+    try {
+      await sy.loadCache(); await sy.refresh({ force: true });
+      const fut = { ...sy.meta, semPrazo: sem, retencao: dias }, x = expiryInfo(fut);
+      if (x.expired) { toast('Com esse prazo as fotos já teriam vencido. Para apagar agora, abra o evento e use Arquivar.', 'err'); return tabela(); }
+      await mutateMeta(sy, m => { m.semPrazo = sem; m.retencao = dias; });
+      const ev = await DB.get('events', id); if (ev) await DB.put('events', { ...ev, meta: sy.meta });
+      toast(sem ? 'As fotos ficam até você apagar' : `Fotos online até ${x.fmt}`, 'ok');
+    } catch (err) { toast(err.message, 'err'); }
+    if (alive()) tabela();
+  });
+  desenhar();
+  try { const antes = JSON.stringify(state.padroes); await lerPadroes(await new GH(state.cfg.token).listGists()); if (alive() && !sujo && JSON.stringify(state.padroes) !== antes) desenhar(); } catch (e) { toast(e.message, 'err'); }
 }
 
 /* ---------------- Busca rápida (Ctrl K) ---------------- */
@@ -2868,7 +3189,7 @@ function subtabsHTML(tabs, active, hrefFn) { return tabs.map(([k, l, n]) => `<a 
 
 function linkCard(kind, url, m, { hl = false } = {}) {
   const info = {
-    up: [`Link para enviar ${fotosEVideos(m)}`, `Coloque o QR code nas mesas, convites ou no telão. Os convidados abrem e enviam ${m.videos ? 'fotos e vídeos de até 30 segundos' : 'as fotos'}.`, `📸 ${m.nome}\nEnvie ${m.videos ? 'as fotos e os vídeos que você fizer' : 'as fotos que você tirar'} no evento por aqui: ${url}`],
+    up: [`Link para enviar ${fotosEVideos(m)}`, `Coloque o QR code nas mesas, convites ou no telão. Os convidados abrem e enviam ${m.videos ? `fotos e vídeos de até ${m.videoSeg} segundos` : 'as fotos'}.`, `📸 ${m.nome}\nEnvie ${m.videos ? 'as fotos e os vídeos que você fizer' : 'as fotos que você tirar'} no evento por aqui: ${url}`],
     e: ['Site do evento', 'O álbum com todas as fotos e recados. Compartilhe antes, durante e depois do evento.', `✨ Veja o álbum de fotos de ${m.nome}: ${url}`],
     h: [painelNome(m), `Envie para ${m.anfitrioes || 'os anfitriões'}: lá eles enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham tudo.`, `Olá${m.anfitrioes ? ', ' + m.anfitrioes : ''}! 💛 Este é o painel de ${m.nome}. Por ele vocês enviam as fotos da ${m.albumPrevia.toLowerCase()}, personalizam o site e acompanham as fotos dos convidados. Dica: instale como app no celular. ${url}`],
   }[kind];
@@ -3579,7 +3900,7 @@ function personalizeView(box, sync, role) {
   const fields = (k, label, opts = {}) => `<div class="field"><label class="f" for="pz_${k}">${label}${opts.opt ? ' <span class="opt">(opcional)</span>' : ''}</label>${opts.area ? `<textarea id="pz_${k}" data-k="${k}" rows="2" maxlength="${opts.max || 400}" placeholder="${esc(opts.ph || '')}">${esc(w[k])}</textarea>` : `<input id="pz_${k}" data-k="${k}" type="${opts.type || 'text'}" maxlength="${opts.max || 100}" placeholder="${esc(opts.ph || '')}" value="${esc(w[k])}">`}${opts.hint ? `<p class="hint">${opts.hint}</p>` : ''}</div>`;
   const sw = (k, title, desc) => `<label class="switch"><input type="checkbox" data-k="${k}" ${k.split('.').reduce((o, p) => o[p], w) ? 'checked' : ''}><span class="knob"></span><span><b>${title}</b><span class="d">${desc}</span></span></label>`;
   const T = TIPOS[w.tipo];
-  box.innerHTML = `<div class="pz2"><div class="pz"><div class="pz-tabs" role="tablist">${[['visual', 'Visual', 'palette'], ['textos', 'Textos', 'texto'], ['recursos', 'Recursos', 'recursos'], ...(isAdmin ? [['evento', 'Evento', 'evento']] : [])].map(([k, l, i]) => `<button type="button" role="tab" data-pt="${k}">${ic(i, 19)} ${l}</button>`).join('')}</div>
+  box.innerHTML = `<div class="pz2"><div class="pz"><div class="pz-tabs" role="tablist">${[['visual', 'Visual', 'palette'], ['textos', 'Textos', 'texto'], ['recursos', 'Recursos', 'recursos']].map(([k, l, i]) => `<button type="button" role="tab" data-pt="${k}">${ic(i, 19)} ${l}</button>`).join('')}</div>
     <section class="card pz-sec"><h3>Modelo do site</h3><p class="muted">Escolha o visual do álbum. Dá para trocar a qualquer momento.</p>
       <div class="seg" id="tplF"></div><div class="tpl-grid" id="tplG"></div></section>
     <section class="card pz-sec"><h3>Cor de destaque</h3><p class="muted">Usada em botões, títulos e detalhes.</p>${swatchesHTML(w.cor, 'pzcor')}</section>
@@ -3597,20 +3918,14 @@ function personalizeView(box, sync, role) {
       ${fields('albumPrevia', 'Nome do álbum de prévia', { max: 40, hint: 'Ex.: Pré-wedding, Book 15 anos, Ensaio.' })}</section>
     <section class="card pz-sec"><h3>Recursos do site</h3><p class="muted">Ligue ou desligue o que aparece para os convidados.</p>
       ${sw('aberto', 'Receber envios dos convidados', 'Quando desligado, o link de envio mostra "envio encerrado".')}
-      ${sw('videos', 'Receber vídeos de até 30 segundos', 'Seguem as mesmas regras das fotos: desafios, aprovação, telão e prazo.')}
+      ${sw('videos', `Receber vídeos de até ${w.videoSeg} segundos`, 'Seguem as mesmas regras das fotos: desafios, aprovação, telão e prazo.')}
       ${sw('recados', 'Mural de recados', 'Convidados deixam mensagens que aparecem no site e no telão.')}
-      ${sw('contagem', 'Contagem regressiva', 'Mostra quanto falta para o grande dia no topo do site.')}
-      ${isAdmin ? sw('moderacao', 'Aprovar antes de publicar', 'Fotos, vídeos e recados de convidados só aparecem depois de aprovados.') : ''}</section>
-    ${isAdmin ? `<section class="card pz-sec"><h3>Tipo de evento e anfitriões</h3><p class="muted">Define textos padrão e o que o painel dos anfitriões pode fazer.</p>
-      <div class="grid2"><div class="field"><label class="f" for="pz_tipo">Tipo de evento</label><select id="pz_tipo" data-k="tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}" ${w.tipo === k ? 'selected' : ''}>${t.nome}</option>`).join('')}</select></div>${fields('hostLabel', 'Como chamar os anfitriões', { max: 30, ph: 'Noivos' })}</div>
-      ${fields('retencao', 'Dias online após o evento', { type: 'number', hint: 'Passado esse prazo, as fotos são excluídas da nuvem automaticamente e ficam salvas apenas nos aparelhos. Padrão: 60 dias.' })}
-      ${sw('host.personalizar', 'Anfitriões podem personalizar o site', 'Modelo, cores, capa, fundo e textos.')}
-      ${sw('host.moderar', 'Anfitriões podem moderar fotos e recados', 'Aprovar e ocultar o que os convidados enviam.')}</section>` : ''}
+      ${sw('contagem', 'Contagem regressiva', 'Mostra quanto falta para o grande dia no topo do site.')}</section>
     <div class="savebar"><button class="btn lg" id="pzSave">${ic('check')} Salvar alterações</button><a class="btn lg ghost" href="${esc(L.e)}" target="_blank" rel="noopener">${ic('ext')} Ver site</a><button type="button" class="btn lg ghost" id="pzVer">${ic('phone')} Prévia</button></div>
   </div><aside class="pz-prev"></aside></div>`;
-  const secs = $$('.pz>section', box), ABAS = ['visual', 'visual', 'visual', 'visual', 'textos', 'recursos', 'evento'];
+  const secs = $$('.pz>section', box), ABAS = ['visual', 'visual', 'visual', 'visual', 'textos', 'recursos'];
   const aba = k => { state.pzAba = k; secs.forEach((x, i) => { x.hidden = ABAS[i] !== k; }); $$('[data-pt]', box).forEach(b => { b.classList.toggle('on', b.dataset.pt === k); b.setAttribute('aria-selected', b.dataset.pt === k); }); };
-  $('.pz-tabs', box).onclick = e => { const b = e.target.closest('[data-pt]'); if (b) { aba(b.dataset.pt); window.scrollTo(0, 0); } }; aba(state.pzAba === 'evento' && !isAdmin ? 'visual' : state.pzAba || 'visual');
+  $('.pz-tabs', box).onclick = e => { const b = e.target.closest('[data-pt]'); if (b) { aba(b.dataset.pt); window.scrollTo(0, 0); } }; aba(ABAS.includes(state.pzAba) ? state.pzAba : 'visual');
   /* prévia ao vivo: o próprio site, num quadro do tamanho de um celular, recebendo as escolhas ainda não salvas */
   const urlPrev = `${baseHere()}#/e/${sync.id}/${encTok(sync.token)}`, quadros = () => $$('.fone iframe'); let tPrev;
   const enviar = () => quadros().forEach(f => f.contentWindow?.postMessage({ tipo: 'previa', meta: structuredClone(w), capa: cur('capa'), fundo: cur('fundo') }, location.origin));
@@ -3683,12 +3998,12 @@ function personalizeView(box, sync, role) {
       if (w.fundo.tipo === 'imagem' && !cur('fundo')) { w.fundo.tipo = 'template'; toast('Nenhuma imagem de fundo escolhida — usando o fundo do modelo.'); }
       if (sync.meta.capa && !('capa' in pend) && !sync.assetRaw.capa) pend.capa = sync.meta.capa;
       for (const k of Object.keys(pend)) await setAsset(sync, k, pend[k]);
-      const keys = ['nome', 'anfitrioes', 'data', 'hora', 'local', 'descricao', 'mensagem', 'albumPrevia', 'template', 'cor', 'fundo', 'aberto', 'recados', 'videos', 'contagem', ...(isAdmin ? ['moderacao', 'tipo', 'hostLabel', 'host', 'retencao'] : [])];
+      const keys = ['nome', 'anfitrioes', 'data', 'hora', 'local', 'descricao', 'mensagem', 'albumPrevia', 'template', 'cor', 'fundo', 'aberto', 'recados', 'videos', 'contagem'];
       const turningOnMod = isAdmin && w.moderacao && !sync.meta.moderacao;
       await mutateMeta(sync, m => {
         // ao ligar a aprovação, o que já estava publicado continua publicado
         if (turningOnMod && !m.moderacao) sync.list(['foto', 'recado']).forEach(p => { if (!m.aprovadas.includes(p.file)) m.aprovadas.push(p.file); });
-        keys.forEach(k => { m[k] = structuredClone(w[k]); }); m.nome = m.nome.trim(); m.capa = ''; m.retencao = Math.max(1, parseInt(m.retencao) || 60);
+        keys.forEach(k => { m[k] = structuredClone(w[k]); }); m.nome = m.nome.trim(); m.capa = '';
       });
       Object.keys(pend).forEach(k => delete pend[k]);
       toast('Alterações salvas! O site já foi atualizado.', 'ok');
@@ -3747,14 +4062,14 @@ const adminBase = () => state.cfg.baseUrl || baseHere();
 function adminNav() {
   return [
     { itens: [{ id: 'novo', label: 'Novo evento', short: 'Novo', icon: 'plus', click: true, primary: true }, { id: 'eventos', label: 'Eventos', icon: 'grid', href: '#/admin' }] },
-    { t: 'Sistema', itens: [{ id: 'aparencia', label: 'Aparência', icon: 'palette', href: '#/admin/aparencia' }, { id: 'links', label: 'Links curtos', icon: 'link', href: '#/admin/links' }, { id: 'conta', label: 'Conta', icon: 'user', href: '#/admin/conta' }, { id: 'ajuda', label: 'Como funciona', short: 'Ajuda', icon: 'ajuda', href: '#/admin/ajuda' }] },
+    { t: 'Sistema', itens: [{ id: 'config', label: 'Configurações', short: 'Ajustes', icon: 'gear', href: '#/admin/config' }, { id: 'aparencia', label: 'Aparência', icon: 'palette', href: '#/admin/aparencia' }, { id: 'links', label: 'Links curtos', short: 'Links', icon: 'link', href: '#/admin/links' }, { id: 'conta', label: 'Conta', icon: 'user', href: '#/admin/conta' }, { id: 'ajuda', label: 'Como funciona', short: 'Ajuda', icon: 'ajuda', href: '#/admin/ajuda' }] },
   ];
 }
 const BUSCA = () => `<button class="busca" data-busca>${ic('search', 18)} Buscar<kbd>${/mac/i.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>`;
 function pessoaHTML(u) { return u ? `<a class="user-chip" href="#/admin/conta" style="text-decoration:none">${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : `<span class="av">${ic('user', 18)}</span>`}<span>${esc(u.login)}<small>Conta GitHub</small></span></a>` : ''; }
 function adminShell(active, opts) {
   app.innerHTML = shellHTML({
-    nav: adminNav(), mob: ['eventos', 'novo', 'conta'], active, ...opts,
+    nav: adminNav(), mob: ['eventos', 'novo', 'config'], active, ...opts,
     sideTop: `<a href="#/admin" class="brand">${MARCA}${APP_NAME}</a>${BUSCA()}`,
     sideFoot: `${!isStandalone() ? `<a href="#" class="nav-item" data-inst onclick="return false">${ic('inst')} Instalar como app</a>` : ''}${pessoaHTML(state.cfg.user)}`,
   });
@@ -3803,6 +4118,7 @@ function newEventModal() {
     <div class="field"><label class="f" for="nAnf" id="nAnfL">${TIPOS[tipo].campo} <span class="opt">(opcional)</span></label><input id="nAnf" maxlength="80" placeholder="${esc(TIPOS[tipo].ph)}"></div>
     <div class="grid2"><div class="field"><label class="f" for="nData">Data</label><input id="nData" type="date"></div><div class="field"><label class="f" for="nHora">Horário</label><input id="nHora" type="time"></div></div>
     <div class="field"><label class="f" for="nLocal">Local <span class="opt">(opcional)</span></label><input id="nLocal" maxlength="100" placeholder="Ex.: Espaço Jardim, São Paulo"></div>
+    <div class="field"><label class="f" for="nPrazo">Fotos na nuvem depois da festa</label><select id="nPrazo">${opcoesPrazo(lerRegras(state.padroes || {}))}</select></div>
     <p class="hint" style="margin:-4px 0 18px">Modelo, cores e textos podem ser ajustados depois em <b>Personalizar site</b>.</p>
     <div class="row end"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="nSave">${ic('plus')} Criar evento</button></div>`, { wide: true });
   const el = md.el;
@@ -3810,7 +4126,7 @@ function newEventModal() {
   $('#nSave', el).onclick = async () => {
     const nome = $('#nNome', el).value.trim(); if (!nome) { $('#nNome', el).focus(); return toast('Informe o nome do evento.', 'err'); }
     const T = TIPOS[tipo];
-    const meta = normalizeMeta({ v: 2, tipo, nome, anfitrioes: $('#nAnf', el).value.trim(), data: $('#nData', el).value, hora: $('#nHora', el).value, local: $('#nLocal', el).value.trim(), template: T.tpl, cor: T.cor });
+    const pz = $('#nPrazo', el).value, meta = normalizeMeta({ ...(state.padroes || {}), semPrazo: pz === 'sempre', retencao: +pz || 3650, v: 2, tipo, nome, anfitrioes: $('#nAnf', el).value.trim(), data: $('#nData', el).value, hora: $('#nHora', el).value, local: $('#nLocal', el).value.trim(), template: T.tpl, cor: T.cor });
     const btn = $('#nSave', el); btn.disabled = true; btn.textContent = 'Criando…';
     try {
       const g = await new GH(state.cfg.token).create(TAG_MAIN + nome, { 'evento.json': { content: JSON.stringify({ ...meta, capa: undefined }) } });
@@ -3823,7 +4139,7 @@ function newEventModal() {
 
 const evBusca = m => esc(`${m.nome} ${m.anfitrioes} ${m.local}`.toLowerCase());
 const evFoto = (ev, s) => `<div class="foto" style="--c:${esc(ev.meta.cor)};${ev.capa ? `background-image:url('${ev.capa}')` : ''}">${ev.capa ? '' : tipoIcone(ev.meta, s)}</div>`;
-const evEstado = m => { const ok = m.aberto && !m.arquivado && !expiryInfo(m).expired; return `<span class="st ${ok ? '' : 'off'}"><i></i>${m.arquivado ? 'Arquivado' : expiryInfo(m).expired ? 'Prazo encerrado' : m.aberto ? 'Recebendo fotos' : 'Envio encerrado'}</span>`; };
+const evEstado = m => { const ok = recebendo(m) && !expiryInfo(m).expired; return `<span class="st ${ok ? '' : 'off'}"><i></i>${m.arquivado ? 'Arquivado' : expiryInfo(m).expired ? 'Prazo encerrado' : textoEnvio(m)}</span>`; };
 function evCard(ev) {
   const m = ev.meta;
   return `<a class="card ev-card" href="#/admin/evento/${ev.id}/resumo" data-name="${evBusca(m)}">${evFoto(ev, 36)}<div class="in"><h3>${esc(m.nome)}</h3><p>${ic('cal', 15)}${esc(fmtDate(m.data) || 'Sem data')}</p>${m.local ? `<p>${ic('pin', 15)}${esc(m.local)}</p>` : ''}<div class="pe">${evEstado(m)}<b>${plural(ev.count ?? 0, 'foto')}</b></div></div></a>`;
@@ -3856,6 +4172,7 @@ async function AdminHome() {
   if (cached.length) render(cached);
   try {
     const list = await new GH(state.cfg.token).listGists();
+    await lerPadroes(list);
     const mains = list.filter(g => (g.description || '').startsWith(TAG_MAIN) && g.files['evento.json']);
     const out = [];
     await pool(mains, 4, async g => {
@@ -3875,7 +4192,7 @@ async function AdminHome() {
     render(out);
     // cria links curtos que faltam, um evento por vez, em segundo plano
     (async () => { for (const ev of out) { if (!location.hash.match(/^#\/admin\/?$|^$|^#$/)) break; const sy = getSync(ev.id, state.cfg.token, true); await sy.loadCache(); if (!sy.meta) sy.meta = ev.meta; if (needsShort(sy)) await autoShorten(sy); }
-      for (const ev of out) { if (!alive()) break; if (ev.meta.arquivado || !expiryInfo(ev.meta).expired) continue; const sy = getSync(ev.id, state.cfg.token); await sy.loadCache(); try { await sy.refresh({ force: true }); await autoArchive(sy); } catch (e) { console.warn(e); } }
+      for (const ev of out) { if (!alive()) break; if (ev.meta.arquivado || !expiryInfo(ev.meta).expired || ev.meta.aoVencer === 'avisar') continue; const sy = getSync(ev.id, state.cfg.token); await sy.loadCache(); try { await sy.refresh({ force: true }); await autoArchive(sy); } catch (e) { console.warn(e); } }
     })();
   } catch (e) {
     toast(e.message, 'err');
@@ -3945,12 +4262,11 @@ async function AdminEvent(id, tab = 'resumo') {
     else if (tab === 'recados') view = moderationView(box, sync, 'admin', 'recado');
     else if (tab === 'personalizar') {
       personalizeView(box, sync, 'admin');
-      $$('.pz>section', box)[6].insertAdjacentHTML('beforeend', `<div class="danger-zone" style="border-top:1px solid var(--line);padding:18px 0 0;margin-top:18px"><div><b>Excluir evento</b><p class="muted small">Apaga o evento, as fotos e os recados do GitHub. Não pode ser desfeito.</p></div><button type="button" class="btn danger" id="eDel">${ic('trash', 16)} Excluir evento</button></div>`);
-      $('#eDel', box).onclick = deleteEvent;
     }
     else if (tab === 'baixar') view = downloadView(box, sync, 'admin');
     else if (tab === 'album') view = livroView(box, sync);
     else if (tab === 'desafios') view = desafiosView(box, sync);
+    else if (tab === 'config') view = configEventoView(box, sync, { excluir: deleteEvent, redesenhar: () => alive() && draw() });
   }
   async function deleteEvent() {
     if (!await confirmDlg('Excluir este evento?', `"${sync.meta.nome}" e todos os ${sync.items.size} itens serão apagados do GitHub. Essa ação não pode ser desfeita.`, 'Excluir tudo', true)) return;
@@ -4039,8 +4355,8 @@ function AdminAccount(sec = 'conta') {
       ['desafio', 'Desafios de fotos', 'Ao abrir a câmera pelo site, o convidado recebe um desafio que ninguém cumpriu ainda. Edite a lista em <b>Desafios</b>.'],
       ['tv', 'Durante a festa', 'Abra o telão numa TV ou projetor. Fotos e recados entram sozinhos, com o nome dos anfitriões e o QR code no canto.'],
       ['livro', 'Depois da festa', 'Baixe o álbum em PDF, com uma página para cada convidado, ou todas as fotos em ZIP.'],
-      ['clock', 'Prazo das fotos', 'As fotos ficam online por 60 dias após o evento. O prazo pode ser mudado em <b>Personalizar site</b>, aba Evento.'],
-      ['video', 'Vídeos dos convidados', 'Até 30 segundos, com as mesmas regras das fotos. O celular do convidado reduz o vídeo antes de enviar. Para desligar, use <b>Personalizar site</b>, aba Recursos.'],
+      ['clock', 'Prazo das fotos', 'O padrão é 60 dias depois da festa. Mude para todos os próximos eventos em <b>Configurações</b>, ou só para um evento em <b>Configurações do evento</b>. Também dá para manter sem prazo.'],
+      ['video', 'Vídeos dos convidados', 'Até 30 segundos, com as mesmas regras das fotos. O celular do convidado reduz o vídeo antes de enviar. Para desligar ou limitar, use <b>Configurações do evento</b>.'],
       ['image', 'Tamanho dos arquivos', `Cada foto de convidado é reduzida para até 600 KB, as da prévia para até 900 KB e os vídeos para perto de 4 MB. Cada Gist guarda ${MAX_FILES_PER_GIST} itens; quando enche, outro é criado sozinho.`],
     ].map(([i, t, d]) => `<div class="bloco">${ic2(i, 36)}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section></div>`;
   $$('.pz>section', box).forEach((x, i) => { x.hidden = ['conta', 'links', 'conta', 'ajuda'][i] !== sec; }); if (sec === 'ajuda') $('.pz', box).style.maxWidth = 'none';
@@ -4082,7 +4398,7 @@ function AdminAccount(sec = 'conta') {
   };
   $('#sOut').onclick = async () => {
     if (!await confirmDlg('Desconectar?', 'O token será removido deste aparelho. Os eventos continuam salvos no GitHub.', 'Desconectar', true)) return;
-    await DB.del('kv', 'token'); await DB.del('kv', 'user'); state.cfg.token = null; state.cfg.user = null; state.syncs.clear(); location.hash = '#/admin'; route();
+    await DB.del('kv', 'token'); await DB.del('kv', 'user'); await DB.del('kv', 'padroes'); state.padroes = {}; state.cfg.token = null; state.cfg.user = null; state.syncs.clear(); location.hash = '#/admin'; route();
   };
 }
 
@@ -4105,6 +4421,7 @@ async function route() {
     if (p[0] === 'teste-link') { applySysLook(); app.innerHTML = msgScreen('check', 'Links curtos funcionando', 'O encurtador levou você até o sistema corretamente. Pode usar os links curtos nos convites, QR codes e placas.', `<a class="btn" href="#/admin">${ic('back')} Voltar ao painel</a>`); return; }
     if (p[0] === 'admin' && p[1] === 'evento' && p[2]) return await AdminEvent(p[2], p[3] || 'resumo');
     if (p[0] === 'admin' && p[1] === 'aparencia') return AdminLook();
+    if (p[0] === 'admin' && p[1] === 'config') return AdminConfig();
     if (p[0] === 'admin' && ['conta', 'links', 'ajuda'].includes(p[1])) return AdminAccount(p[1]);
     return await AdminHome();
   } catch (e) {
@@ -4118,6 +4435,7 @@ async function route() {
   state.cfg.user = await DB.get('kv', 'user');
   state.cfg.baseUrl = (await DB.get('kv', 'baseUrl')) || '';
   state.short = { ...defaultShort(), ...((await DB.get('kv', 'shortCfg')) || {}) };
+  state.padroes = (await DB.get('kv', 'padroes')) || {};
   const lk = await DB.get('kv', 'sysLook'); state.look = { ...defaultLook(), ...(lk || {}) }; state.look.fundo = { ...defaultLook().fundo, ...(state.look.fundo || {}) };
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (document.body.classList.contains('syspage')) applySysLook(); });
   if ((!location.hash || location.hash === '#') && (isStandalone() || /[?&]app=1/.test(location.search))) {
