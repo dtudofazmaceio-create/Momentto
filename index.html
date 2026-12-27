@@ -602,15 +602,17 @@ code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:.9em}
 .wall-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 20px;margin-bottom:18px}
 
 /* lightbox */
-.lb{position:fixed;inset:0;z-index:300;background:rgba(10,9,8,.96);color:#fff;display:grid;grid-template-rows:auto 1fr auto;animation:fade .2s;touch-action:pan-y}
+.lb{position:fixed;inset:0;z-index:300;background:#0a0908;color:#fff;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;overflow:hidden;animation:fade .2s;touch-action:pan-y}
 .lb-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0;padding-top:calc(12px + var(--sat))}
 .lb-count{font-size:14px;opacity:.7;padding-left:6px}
-.lb-stage{position:relative;display:grid;place-items:center;min-height:0;padding:0 8px}
-.lb-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;user-select:none;-webkit-user-drag:none}
+.lb-stage{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-height:0;overflow:hidden;padding:8px}
+.lb-stage>.lb-img,.lb-stage>.lb-vid{grid-area:1/1}
+.lb-img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;user-select:none;-webkit-user-drag:none}
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;z-index:2}
 .lb-nav:hover{background:rgba(255,255,255,.22)}.lb-nav.prev{left:16px}.lb-nav.next{right:16px}
 @media(max-width:700px){.lb-nav{display:none}}
-.lb-cap{padding:14px 20px calc(18px + var(--sab));text-align:center;min-height:64px}
+.lb-cap{padding:14px 20px calc(18px + var(--sab));text-align:center;min-height:64px;max-height:32dvh;overflow-y:auto}
+@media(max-height:500px){.lb-cap{min-height:0;padding:6px 16px calc(8px + var(--sab))}.lb-top{padding-top:6px}}
 .lb-cap b{display:block;font-size:15px}.lb-cap p{opacity:.8;font-size:14.5px;max-width:640px;margin:4px auto 0}.lb-cap small{opacity:.55;font-size:12.5px}
 
 /* telão */
