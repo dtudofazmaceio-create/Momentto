@@ -1176,6 +1176,9 @@ section[class^=hero-] .wrap>*,section[class^=hero-] .hero-in>*,.azu>*,.ing>*,.ke
 
 .tpl-classico .hero-centered .hbg{inset:0;transform:none}@media(max-width:760px){.hero-convite .hbg{inset:0;transform:none}}
 
+/* a entrada das fotos não passa da largura da tela */
+.tile.new{animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+
 /* ============ ADAPTAÇÃO A CADA APARELHO ============
    até 699px: barra embaixo (polegar) · 700–959px ou celular deitado: trilho lateral compacto · 960px+: menu completo · 1500px+: conteúdo mais largo */
 .tab-item{font-size:12px}.seg button small{font-size:12px}.tab-item .pt{font-size:11.5px}.prov .tag{font-size:12px}
@@ -1251,6 +1254,7 @@ section[class^=hero-] .wrap>*,section[class^=hero-] .hero-in>*,.azu>*,.ing>*,.ke
 /* janela estreita de computador com mouse: nada some ao passar o cursor */
 @media print{.tabbar,.side,.appbar{display:none!important}}
 
+.guard-l{display:flex;align-items:center;gap:12px;margin-top:30px;padding:15px 18px;border:1px solid var(--line);border-radius:14px;text-decoration:none;max-width:460px}.guard-l:hover{background:var(--card)}.guard-l .ic{color:var(--accent-tx)}.guard-l .ic:last-child{margin-left:auto}.guard-l b{display:block;font-weight:600}.guard-l small{color:var(--muted);font-size:13.5px}
 /* configurações */
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;align-items:start}
 .cfg .bloco{margin:0;padding:20px 22px}.cfg .larga{grid-column:1/-1}
@@ -2145,7 +2149,7 @@ async function shortenEvent(sync, slugBase, { auto = false } = {}) {
   return out;
 }
 function needsShort(sync) {
-  const m = sync.meta; if (!m) return false;
+  const m = sync.meta; if (!m || m.arquivado || sync.local) return false;
   const L = links(sync.id, sync.token, adminBase()), c = m.curtos || {};
   return ['up', 'e', 'h'].some(k => !c[k] || !c[k].long || c[k].long.split('#')[1] !== L[k].split('#')[1]);
 }
@@ -2163,7 +2167,7 @@ async function autoShorten(sync, onDone) {
 class EventSync {
   constructor(id, token, { metaOnly = false } = {}) {
     this.id = id; this.token = token; this.gh = new GH(token); this.metaOnly = metaOnly;
-    this.meta = null; this.metaRaw = null; this.items = new Map(); this.gists = []; this.ls = {}; this.loaded = false;
+    this.meta = null; this.metaRaw = null; this.items = new Map(); this.gists = []; this.ls = {}; this.loaded = false; this.local = false; // local = o evento saiu do sistema e só existe neste aparelho
     this.assets = { capa: '', fundo: '', donos: '' }; this.assetRaw = {}; this._p = null;
     this.names = new Set(); this.chunks = new Map(); this.baixando = new Map(); this.lastSync = 0; this.assetNames = metaOnly ? ['capa', 'fundo'] : ['capa', 'fundo', 'donos'];
   }
@@ -2172,20 +2176,33 @@ class EventSync {
   async loadCache() {
     if (this._cached) return; this._cached = true;
     const ev = await DB.get('events', this.id);
-    if (ev && ev.meta) { this.meta = normalizeMeta(ev.meta); this.metaRaw = ev.metaRaw; }
+    if (ev && ev.meta) { this.meta = normalizeMeta(ev.meta); this.metaRaw = ev.metaRaw; if (ev.local) { this.local = true; this.loaded = true; } }
     for (const n of this.assetNames) { const a = await DB.get('assets', this.id + '|' + n); if (a) { this.assets[n] = a.data || ''; this.assetRaw[n] = a.raw || null; } }
     if (!this.assets.capa && this.meta?.capa) this.assets.capa = this.meta.capa;
     if (!this.metaOnly) (await DB.byIndex('items', 'eventId', this.id)).forEach(p => this.items.set(p.file, p));
     this.names = new Set(this.metaOnly ? (await DB.get('kv', 'feitos_' + this.id)) || [] : this.items.keys());
   }
   refresh(opts = {}) { const p = (this._p || Promise.resolve()).catch(() => {}).then(() => this._refresh(opts)); this._p = p; return p; }
+  /** O evento não existe mais no GitHub: passa a valer a cópia guardada aqui (IndexedDB). */
+  async marcarLocal() {
+    const novo = !this.local; this.local = true; this.loaded = true; this.gists = []; this.chunks = new Map(); this.metaRaw = null; this.names = new Set(this.items.keys());
+    if (!this.meta.arquivado) this.meta = { ...this.meta, arquivado: new Date().toISOString() }; this.meta = { ...this.meta, aberto: false };
+    if (novo) { await DB.put('events', { ...((await DB.get('events', this.id)) || {}), id: this.id, meta: this.meta, metaRaw: null, local: true }); this.emit('meta', this.meta); }
+  }
   async _refresh({ force = false } = {}) {
+    if (this.local && !force) return false;
     const list = await this.gh.listGists(!force);
     this.lastSync = Date.now();
     if (!list) return false;
     const mine = list.filter(g => g.id === this.id || (g.description || '').includes(TAG_PART(this.id)));
     const main = mine.find(g => g.id === this.id);
-    if (!main) throw new AppError('Evento não encontrado. Ele pode ter sido excluído.', '404');
+    if (!main) {
+      if (!this.meta) throw new AppError('Este evento já foi encerrado. As fotos continuam nos aparelhos que abriram o álbum enquanto ele estava no ar.', '404');
+      // confere direto no GitHub antes de concluir que saiu do ar (a lista pode atrasar)
+      try { await this.gh.req('/gists/' + this.id, { light: true }); } catch (e) { if (e.code !== '404') throw e; await this.marcarLocal(); return false; }
+      throw new AppError('O GitHub ainda está atualizando este evento. Tente em instantes.', 'http');
+    }
+    if (this.local) { this.local = false; this.metaRaw = null; }
     this.gists = mine.map(g => ({ id: g.id, created: g.created_at, main: g.id === this.id, itens: Object.keys(g.files).filter(isItem).length, count: Object.keys(g.files).reduce((n, f) => n + (isItem(f) ? 1 : isChunk(f) ? VID_PESO : 0), 0) }));
     this.chunks = new Map(mine.flatMap(g => Object.entries(g.files).filter(([n]) => isChunk(n)).map(([n, f]) => [n, { raw: f.raw_url, gistId: g.id }])));
     const raw = main.files['evento.json'] && main.files['evento.json'].raw_url;
@@ -2193,7 +2210,7 @@ class EventSync {
       const m = normalizeMeta(await fetchRaw(raw));
       this.meta = m; this.metaRaw = raw;
       const old = (await DB.get('events', this.id)) || {};
-      await DB.put('events', { ...old, id: this.id, meta: m, metaRaw: raw });
+      await DB.put('events', { ...old, id: this.id, meta: m, metaRaw: raw, local: false });
       this.emit('meta', m);
     }
     let assetsChanged = false;
@@ -2283,14 +2300,15 @@ async function saveMetaNow(sync) {
 }
 /** Lê a versão mais nova do evento, aplica a alteração e grava (evita sobrescrever mudanças de outra pessoa). */
 async function mutateMeta(sync, fn) {
+  const fora = () => { if (sync.local) throw new AppError('Este evento já saiu do sistema e não pode mais ser alterado.', 'local'); }; fora();
   try { await sync.refresh({ force: true }); } catch (e) { if (e.code === 'auth' || e.code === '404') throw e; }
-  fn(sync.meta);
+  fora(); fn(sync.meta);
   await saveMetaNow(sync);
   sync.emit('meta', sync.meta);
 }
 async function setAsset(sync, name, data) {
   if (!data && !sync.assetRaw[name]) { sync.assets[name] = ''; return; }
-  await sync.gh.update(sync.id, { files: { [name + '.txt']: data ? { content: data } : null } });
+  if (!sync.local) await sync.gh.update(sync.id, { files: { [name + '.txt']: data ? { content: data } : null } });
   sync.assets[name] = data || '';
   if (!data) sync.assetRaw[name] = null;
   await DB.put('assets', { key: sync.id + '|' + name, raw: sync.assetRaw[name] || null, data: data || '' });
@@ -2691,8 +2709,8 @@ function expiryInfo(m) {
 function retentionNoticeHTML(sync, dlHref, gestor = false) {
   const m = sync.meta, x = expiryInfo(m), n = sync.list(['foto', 'previa']).length;
   const dl = dlHref ? `<a class="btn sm" href="${dlHref}">${ic('download', 16)} Baixar fotos agora</a>` : '';
-  if (m.arquivado) return `<div class="notice arch">${ic('phone', 22)}<div><b>As fotos não estão mais na nuvem — ficaram salvas somente neste aparelho.</b>
-    <p>O prazo de ${x.days} dias após o evento terminou e, em ${new Date(m.arquivado).toLocaleDateString('pt-BR')}, as fotos foram excluídas do servidor automaticamente. ${n ? `Este aparelho guarda <b>${plural(n, 'foto')}</b>.` : 'Este aparelho não tem cópia das fotos.'} Baixe a pasta ZIP para guardar em definitivo: se os dados do navegador forem apagados ou você trocar de aparelho, elas se perdem.</p>${n ? dl : ''}</div></div>`;
+  if (m.arquivado) return `<div class="notice arch">${ic('phone', 22)}<div><b>${sync.local ? 'Este evento saiu do sistema e está guardado só neste aparelho.' : 'As fotos saíram da nuvem e estão guardadas só nos aparelhos.'}</b>
+    <p>${sync.local ? '' : `O evento sai do sistema em ${saidaFmt(m)}. Depois disso, abre apenas nos aparelhos que já o acessaram. `}${n ? `Este aparelho guarda <b>${contar(sync.list(['foto', 'previa']))}</b>. Baixe o ZIP para ter uma cópia definitiva: se os dados do navegador forem apagados, elas se perdem.` : 'Este aparelho não tem cópia das fotos.'}</p>${n ? dl : ''}</div></div>`;
   if (x.sem) return dlHref ? `<p class="ret">${ic('clock', 18)} Fotos online sem prazo para sair.${gestor ? ` <a class="lk" href="#/admin/evento/${sync.id}/config">Mudar</a>` : ''}</p>` : '';
   const acts = gestor ? `<button class="btn sm ghost" data-prorrogar>${ic('cal', 16)} Manter por mais 30 dias</button>${x.expired ? `<button class="btn sm danger" data-arquivar>${ic('trash', 16)} Apagar da nuvem</button>` : ''}` : '';
   if (!x.expired && x.left > 15) return `<p class="ret">${ic('clock', 18)} Fotos online até ${x.fmt}.${dlHref && n ? ` <a class="lk" href="${dlHref}">Baixar uma cópia</a>` : ''}${gestor ? ` <a class="lk" href="#/admin/evento/${sync.id}/config">Mudar prazo</a>` : ''}</p>`;
@@ -2719,6 +2737,32 @@ async function archiveEvent(sync, manual = false) {
   for (let i = 0; i < mainFiles.length; i += 100) await sync.gh.update(sync.id, { files: Object.fromEntries(mainFiles.slice(i, i + 100).map(f => [f, null])) });
   sync.gists = sync.gists.filter(g => g.main).map(g => ({ ...g, count: 0 }));
   return true;
+}
+/* ---------------- Encerramento: 24 horas depois de as fotos saírem da nuvem, o evento também sai ---------------- */
+const ENCERRA_MS = DAY;
+const saida = m => m.arquivado ? new Date(new Date(m.arquivado).getTime() + ENCERRA_MS) : null;
+const saidaFmt = m => saida(m).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const naHoraDeSair = m => !!m && !!m.arquivado && Date.now() >= saida(m).getTime();
+/** Apaga do GitHub o que restou do evento. A cópia deste aparelho fica no IndexedDB. */
+async function encerrarEvento(sync) {
+  if (sync.local || !naHoraDeSair(sync.meta)) return false;
+  await sync.refresh({ force: true });
+  if (sync.local) return true; // outro aparelho já encerrou
+  if (!naHoraDeSair(sync.meta)) return false;
+  // se algo ainda estiver na nuvem (arquivamento interrompido), só continua depois de guardar aqui
+  if (sync.gists.some(g => g.itens)) {
+    if ([...sync.names].some(n => !sync.items.has(n))) throw new AppError('Ainda há itens na nuvem que não foram guardados.', 'partial');
+    for (const p of sync.list('foto')) if (p.video && p.video.partes.every(n => sync.chunks.has(n))) await sync.video(p);
+  }
+  const some = async id => { try { await sync.gh.remove(id); } catch (e) { if (e.code !== '404') throw e; } };
+  for (const g of sync.gists.filter(g => !g.main)) await some(g.id);
+  await some(sync.id); await sync.marcarLocal(); return true;
+}
+const encerrando = new Set();
+async function autoEncerrar(sync) {
+  if (sync.local || !naHoraDeSair(sync.meta) || encerrando.has(sync.id)) return false;
+  encerrando.add(sync.id);
+  try { return await encerrarEvento(sync); } catch (e) { console.warn('Encerramento', e); return false; } finally { encerrando.delete(sync.id); }
 }
 const archiving = new Set();
 async function autoArchive(sync, onDone) {
@@ -2781,6 +2825,7 @@ async function processQueue(sync, onProgress) {
   const items = (await DB.byIndex('queue', 'eventId', sync.id)).sort((a, b) => a.created - b.created);
   if (!items.length) return 0;
   await sync.refresh({ force: true });
+  if (sync.meta?.arquivado) throw new AppError('Este evento já foi encerrado e não recebe mais fotos.', 'fim');
   const batches = []; let cur = [], size = 0;
   for (const it of items) {
     if (cur.length && (size + it.content.length > MAX_BATCH_BYTES || cur.length >= 10)) { batches.push(cur); cur = []; size = 0; }
@@ -3033,7 +3078,7 @@ async function Gallery(id, tok) {
         <div class="gnav-act">${recebendo(m) ? `<a class="btn sm" href="${upHref}">${ic('camera', 16)} Enviar fotos</a>` : ''}<button class="btn sm ghost" data-a="more">${ic('more', 16)} Mais</button></div>
         <span class="live" id="live"><i></i><span>Ao vivo</span></span></div></nav>
       <main class="wrap gwrap gmain" id="gView"></main>
-      <p class="gfoot">${m.arquivado ? 'Álbum arquivado · fotos salvas somente neste aparelho' : expiryInfo(m).sem ? 'Álbum online' : `Fotos online até ${expiryInfo(m).fmt}`} · ${esc(m.nome)}</p>
+      <p class="gfoot">${m.arquivado ? 'Evento encerrado, guardado neste aparelho' : expiryInfo(m).sem ? 'Álbum online' : `Fotos online até ${expiryInfo(m).fmt}`} · ${esc(m.nome)}</p>
       <nav class="tabbar gtab">
         <button class="tab-item" data-v="album"><span class="tb-ic">${ic('images', 22)}</span><span>Álbum</span></button>
         ${m.recados ? `<button class="tab-item" data-v="recados"><span class="tb-ic">${ic('msg', 22)}</span><span>Recados</span></button>` : ''}
@@ -3118,7 +3163,7 @@ async function Gallery(id, tok) {
       document.body.appendChild(b); setTimeout(() => b.remove(), 9000); state.cleanup.push(() => b.remove());
     }
   });
-  const setLive = ok => { const l = $('#live'); if (l) { l.classList.toggle('err', !ok); l.lastElementChild.textContent = ok ? 'Ao vivo' : 'Reconectando'; } };
+  const setLive = ok => { const l = $('#live'); if (l) { l.classList.toggle('err', !ok); l.lastElementChild.textContent = ok ? 'Ao vivo' : 'Reconectando'; l.hidden = !!sync.meta?.arquivado; } };
   app.addEventListener('click', onClick);
   state.cleanup.push(() => app.removeEventListener('click', onClick));
 
@@ -3131,7 +3176,7 @@ async function Gallery(id, tok) {
   if (sync.meta) draw(); else { applySysLook(); app.innerHTML = loadingScreen('Abrindo o álbum…'); }
   try { await sync.refresh({ force: true }); if (!drawn) draw(); else drawView(false); setLive(true); }
   catch (e) {
-    if (!drawn) { app.innerHTML = msgScreen('alert', e.code === '404' ? 'Evento não encontrado' : 'Não foi possível abrir o álbum', e.message, `<button class="btn" onclick="location.reload()">${ic('refresh')} Tentar novamente</button>`); return; }
+    if (!drawn) { app.innerHTML = msgScreen('alert', e.code === '404' ? 'Evento encerrado' : 'Não foi possível abrir o álbum', e.message, `<button class="btn" onclick="location.reload()">${ic('refresh')} Tentar novamente</button>`); return; }
     toast(e.message, 'err'); setLive(false);
   }
   initial = false; if (grid) grid.animate = true;
@@ -3250,7 +3295,7 @@ async function Upload(id, tok, mode) {
   sync.on('names', drawDesafios);
   if (sync.meta) draw(); else { applySysLook(); app.innerHTML = loadingScreen('Abrindo evento…'); }
   try { await sync.refresh({ force: true }); if (!drawn) draw(); }
-  catch (e) { if (!drawn) { app.innerHTML = msgScreen('alert', e.code === '404' ? 'Evento não encontrado' : 'Não foi possível abrir', e.message, `<button class="btn" onclick="location.reload()">${ic('refresh')} Tentar novamente</button>`); return; } }
+  catch (e) { if (!drawn) { app.innerHTML = msgScreen('alert', e.code === '404' ? 'Evento encerrado' : 'Não foi possível abrir', e.message, `<button class="btn" onclick="location.reload()">${ic('refresh')} Tentar novamente</button>`); return; } }
   const onOnline = async () => { if (!sending && (await pendingCount(id))) send(); };
   window.addEventListener('online', onOnline); state.cleanup.push(() => window.removeEventListener('online', onOnline));
 }
@@ -3284,6 +3329,7 @@ function navEvento(sync, base, role) {
   const m = sync.meta, adm = role === 'admin', pode = k => adm || m.host[k];
   const pend = k => sync.list(k).filter(p => itemStatus(m, p) === 'pendente').length, h = x => base + '/' + x, n = k => sync.list(k).length || '';
   const item = (id, label, icon, o = {}) => ({ id, label, icon, href: h(id), ...o });
+  if (sync.local) return [{ itens: [item(adm ? 'resumo' : 'inicio', 'Visão geral', 'home', { short: 'Início' })] }, { t: 'Entregar', itens: [item('album', 'Álbum em PDF', 'livro', { short: 'Álbum' }), item('baixar', 'Baixar fotos', 'download', { short: 'Baixar' })] }];
   return [
     { itens: [item(adm ? 'resumo' : 'inicio', 'Visão geral', 'home', { short: 'Início' })] },
     { t: 'Conteúdo', itens: [
@@ -3318,17 +3364,17 @@ function resumoView(box, sync, role, base, L) {
   let linkOk = false;
   const adm = role === 'admin', kl = adm ? 'links' : 'convidar';
   function draw() {
-    const m = sync.meta, mod = adm || m.host.moderar, fotos = sync.visible('foto'), film = [...fotos, ...sync.visible('previa')].slice(0, 9), gente = convidadosDoAlbum(sync), notas = sync.visible('recado').slice(0, 3), pend = sync.list(['foto', 'recado']).filter(p => itemStatus(m, p) === 'pendente').length, p = progressoDesafios(sync);
+    const m = sync.meta, loc = sync.local, mod = !loc && (adm || m.host.moderar), fotos = sync.visible('foto'), film = [...fotos, ...sync.visible('previa')].slice(0, 9), gente = convidadosDoAlbum(sync), notas = sync.visible('recado').slice(0, 3), pend = sync.list(['foto', 'recado']).filter(p => itemStatus(m, p) === 'pendente').length, p = progressoDesafios(sync);
     const top = gente.filter(g => g.nome && g.fotos.length).sort((a, b) => b.fotos.length - a.fotos.length).slice(0, 5);
     const numero = (k, icon, n, t) => `<a href="${base}/${k}">${ic2(icon, 28)}<span><b>${n}</b><span>${t}</span></span></a>`;
     box.innerHTML = `${pend && mod ? `<a class="alert info" href="${base}/fotos" style="margin-bottom:16px;text-decoration:none">${ic('info')}<div><b>${plural(pend, 'item aguardando', 'itens aguardando')} aprovação.</b> Revisar agora</div></a>` : ''}
       <section class="rz"><div class="rz-top"><div><span class="st ${recebendo(m) ? '' : 'off'}"><i></i>${textoEnvio(m)}</span><h2>${esc(m.nome)}</h2>
           <div class="rz-meta"><span>${tipoIcone(m, 18)} ${esc(TIPOS[m.tipo].nome)}</span>${m.data ? `<span>${ic('cal', 18)} ${esc(fmtDate(m.data))}${m.hora ? ', ' + esc(m.hora) : ''}</span>` : ''}${m.local ? `<span>${ic('pin', 18)} ${esc(m.local)}</span>` : ''}</div><div data-cd></div>
-          <div class="row wrap-row"><button class="btn" data-tv>${ic('tv', 18)} Abrir telão</button><a class="btn glass" href="${base}/${kl}">${ic('qr', 18)} Convidar</a>${adm && !m.arquivado ? `<button class="btn glass" id="eToggle">${ic(m.aberto ? 'lock' : 'upload', 18)} ${m.aberto ? 'Encerrar envios' : 'Reabrir envios'}</button>` : ''}</div></div>
-        <${adm || m.host.personalizar ? `a href="${base}/personalizar"` : 'div'} class="rz-capa" data-asset="capa"><span>${ic2('image', 30)}<br>Escolher capa</span></${adm || m.host.personalizar ? 'a' : 'div'}></div>
+          <div class="row wrap-row"><button class="btn" data-tv>${ic('tv', 18)} Abrir telão</button>${m.arquivado ? `<a class="btn glass" href="${base}/baixar">${ic('download', 18)} Baixar fotos</a>` : `<a class="btn glass" href="${base}/${kl}">${ic('qr', 18)} Convidar</a>`}${adm && !m.arquivado ? `<button class="btn glass" id="eToggle">${ic(m.aberto ? 'lock' : 'upload', 18)} ${m.aberto ? 'Encerrar envios' : 'Reabrir envios'}</button>` : ''}</div></div>
+        <${!loc && (adm || m.host.personalizar) ? `a href="${base}/personalizar"` : 'div'} class="rz-capa" data-asset="capa"><span>${ic2('image', 30)}<br>${loc ? 'Sem capa' : 'Escolher capa'}</span></${!loc && (adm || m.host.personalizar) ? 'a' : 'div'}></div>
         <div class="film" aria-label="Últimas fotos"><div class="film-in">${film.map((f, i) => `<button data-film="${i}" aria-label="Abrir foto${f.autor ? ' de ' + esc(f.autor) : ''}"><img src="${itemURL(f)}" alt="">${seloVideo(f)}</button>`).join('')}${Array.from({ length: Math.max(0, 7 - film.length) }, () => `<span>${ic2('camera', 26)}</span>`).join('')}</div></div></section>
       ${retentionNoticeHTML(sync, base + '/baixar', adm)}
-      <div class="nums">${numero(mod ? 'fotos' : 'baixar', 'images', sync.list('foto').length, sync.list('foto').some(p => p.video) ? 'fotos e vídeos' : 'fotos')}${numero(mod ? 'recados' : 'album', 'msg', sync.list('recado').length, 'recados')}${numero('album', 'users', gente.filter(g => g.nome).length, 'convidados')}${adm || m.host.personalizar ? numero('desafios', 'desafio', `${p.feitos}/${p.total}`, 'desafios') : numero('previa', 'heart', sync.list('previa').length, esc(m.albumPrevia))}</div>
+      <div class="nums">${numero(mod ? 'fotos' : 'baixar', 'images', sync.list('foto').length, sync.list('foto').some(p => p.video) ? 'fotos e vídeos' : 'fotos')}${numero(mod ? 'recados' : 'album', 'msg', sync.list('recado').length, 'recados')}${numero('album', 'users', gente.filter(g => g.nome).length, 'convidados')}${!loc && (adm || m.host.personalizar) ? numero('desafios', 'desafio', `${p.feitos}/${p.total}`, 'desafios') : numero(loc ? 'baixar' : 'previa', 'heart', sync.list('previa').length, esc(m.albumPrevia))}</div>
       ${passosEvento(sync, base, role, linkOk)}
       <div class="duo"><section class="bloco"><div class="bloco-h"><h3>Últimos recados</h3>${notas.length && mod ? `<a href="${base}/recados">Ver todos</a>` : ''}</div>${notas.map(r => `<figure class="rec"><blockquote>${esc(r.msg)}</blockquote><figcaption>${esc(r.autor || 'Sem nome')}, ${esc(ago(r.ts))}</figcaption></figure>`).join('') || '<p class="muted">As mensagens dos convidados aparecem aqui assim que chegam.</p>'}</section>
         <section class="bloco"><div class="bloco-h"><h3>Quem mais registrou</h3></div>${top.length ? `<ol class="gente">${top.map(g => `<li><i>${esc(g.nome[0].toUpperCase())}</i><b>${esc(g.nome)}</b><span>${contar(g.fotos)}</span></li>`).join('')}</ol>` : '<p class="muted">Os convidados que enviarem fotos com nome aparecem aqui.</p>'}</section></div>`;
@@ -3433,6 +3479,7 @@ function ligarRegras(box, w, mudou) {
     else if (x.expired) { mal = true; t = `Com este prazo, as fotos já teriam vencido em <b>${x.fmt}</b>. ${w.aoVencer === 'avisar' ? 'Você vai receber um aviso para confirmar.' : 'Elas seriam apagadas ao salvar.'}`; }
     else t = `As fotos saem da nuvem em <b>${x.fmt}</b>, daqui a ${plural(x.left, 'dia')}.${w.data ? '' : ' O evento está sem data, então contamos a partir da criação.'}`;
     if (!w.semPrazo && !mal) t += w.aoVencer === 'avisar' ? ' Nada é apagado sem a sua confirmação.' : ' A exclusão acontece quando você ou os anfitriões abrem o painel depois dessa data.';
+    if (!w.semPrazo && !mal) t += ' Passadas 24 horas da exclusão, o evento também sai do sistema e fica só nos aparelhos que o acessaram.';
     e.classList.toggle('mal', mal); e.innerHTML = `${ic(mal ? 'alert' : 'cal', 20)}<span>${t}</span>`;
   };
   const por = (k, v) => { const p = k.split('.'); let o = w; while (p.length > 1) o = o[p.shift()]; o[p[0]] = v; };
@@ -3460,7 +3507,7 @@ async function prorrogar(sync, dias) {
   toast(`Fotos online até ${expiryInfo(sync.meta).fmt}`, 'ok');
 }
 async function arquivarAgora(sync) {
-  if (!await confirmDlg('Apagar as fotos da nuvem?', 'Primeiro guardamos uma cópia de tudo neste aparelho. Depois, fotos, vídeos e recados saem do GitHub, e os convidados deixam de ver o álbum em aparelhos novos. Não dá para desfazer. Se puder, baixe o ZIP antes.', 'Guardar aqui e apagar da nuvem', true)) return false;
+  if (!await confirmDlg('Apagar as fotos da nuvem?', 'Primeiro guardamos uma cópia de tudo neste aparelho. Depois, fotos, vídeos e recados saem do GitHub e, 24 horas mais tarde, o evento inteiro sai do sistema. Ele continua abrindo só nos aparelhos que já o acessaram. Não dá para desfazer. Se puder, baixe o ZIP antes.', 'Guardar aqui e apagar da nuvem', true)) return false;
   await archiveEvent(sync, true); toast('Fotos retiradas da nuvem e salvas neste aparelho.', 'ok'); return true;
 }
 /** Configurações de um evento (gestor) */
@@ -3527,8 +3574,8 @@ async function AdminConfig() {
     tabela();
   };
   const tabela = async () => {
-    const evs = (await DB.all('events')).filter(e => e.meta && e.owner === state.cfg.user?.login).map(e => ({ ...e, meta: normalizeMeta(e.meta) })).sort((a, b) => (expiryInfo(a.meta).exp || 0) - (expiryInfo(b.meta).exp || 0)), el = $('#cfEv', box); if (!el) return;
-    el.innerHTML = evs.length ? `<table class="pev"><thead><tr><th>Evento</th><th>Na nuvem</th><th>Situação</th><th>Prazo depois da festa</th></tr></thead><tbody>${evs.map(e => { const x = expiryInfo(e.meta), m = e.meta; return `<tr><td><a href="#/admin/evento/${e.id}/config">${esc(m.nome)}</a></td><td>${m.arquivado ? 'Nada' : plural(e.count || 0, 'foto ou vídeo', 'fotos e vídeos')}</td><td>${m.arquivado ? 'Arquivado' : x.sem ? 'Sem data para sair' : x.expired ? `Venceu em ${x.fmt}` : `Sai em ${x.fmt}`}</td><td>${m.arquivado ? '' : `<select data-ev="${e.id}" aria-label="Prazo de ${esc(m.nome)}">${opcoesPrazo(m)}</select>`}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Você ainda não criou eventos.</p>';
+    const evs = (await DB.all('events')).filter(e => e.meta && !e.local && e.owner === state.cfg.user?.login).map(e => ({ ...e, meta: normalizeMeta(e.meta) })).sort((a, b) => (expiryInfo(a.meta).exp || 0) - (expiryInfo(b.meta).exp || 0)), el = $('#cfEv', box); if (!el) return;
+    el.innerHTML = evs.length ? `<table class="pev"><thead><tr><th>Evento</th><th>Na nuvem</th><th>Situação</th><th>Prazo depois da festa</th></tr></thead><tbody>${evs.map(e => { const x = expiryInfo(e.meta), m = e.meta; return `<tr><td><a href="#/admin/evento/${e.id}/config">${esc(m.nome)}</a></td><td>${m.arquivado ? 'Nada' : plural(e.count || 0, 'foto ou vídeo', 'fotos e vídeos')}</td><td>${m.arquivado ? `Sai do sistema em ${saidaFmt(m)}` : x.sem ? 'Sem data para sair' : x.expired ? `Venceu em ${x.fmt}` : `Sai em ${x.fmt}`}</td><td>${m.arquivado ? '' : `<select data-ev="${e.id}" aria-label="Prazo de ${esc(m.nome)}">${opcoesPrazo(m)}</select>`}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Você ainda não criou eventos.</p>';
   };
   box.addEventListener('change', async e => {
     const s = e.target.closest('[data-ev]'); if (!s) return;
@@ -3551,7 +3598,7 @@ async function AdminConfig() {
 let buscaAberta = false;
 async function abrirBusca() {
   if (buscaAberta || !state.cfg.token) return; buscaAberta = true;
-  const evs = (await DB.all('events')).filter(e => e.meta && e.owner === state.cfg.user?.login).map(e => ({ id: e.id, m: normalizeMeta(e.meta) })), cur = (location.hash.match(/^#\/admin\/evento\/(\w+)/) || [])[1], itens = [];
+  const evs = (await DB.all('events')).filter(e => e.meta && !e.local && e.owner === state.cfg.user?.login).map(e => ({ id: e.id, m: normalizeMeta(e.meta) })), cur = (location.hash.match(/^#\/admin\/evento\/(\w+)/) || [])[1], itens = [];
   const aqui = cur && state.syncs.get(`${cur}|${state.cfg.token}|false`);
   if (aqui?.meta) navItens(navEvento(aqui, `#/admin/evento/${cur}`, 'admin')).forEach(i => itens.push({ i: i.icon, t: i.label, s: 'Neste evento', h: i.href }));
   evs.sort((a, b) => (b.m.data || '').localeCompare(a.m.data || '')).forEach(e => itens.push({ i: TIPOS[e.m.tipo].icone, t: e.m.nome, s: fmtDate(e.m.data) || 'Evento', h: `#/admin/evento/${e.id}/resumo`, k: `${e.m.anfitrioes} ${e.m.local}` }));
@@ -4423,7 +4470,7 @@ async function Host(id, tok, tab = 'inicio') {
     if (!navItens(nav()).some(i => i.id === tab)) tab = 'inicio';
     applySysLook(m.cor); setPageBg({ tipo: 'template' }); document.title = `${m.hostLabel} · ${m.nome}`;
     app.innerHTML = shellHTML({
-      nav: nav(), mob: ['inicio', m.host.moderar ? 'fotos' : 'previa', 'convidar', 'album'], active: tab, title: tab === 'inicio' ? `Olá, ${m.anfitrioes || m.hostLabel.toLowerCase()}!` : TITULOS(m)[tab], sub: tab === 'inicio' ? '' : m.nome,
+      nav: nav(), mob: sync.local ? ['inicio', 'album', 'baixar'] : ['inicio', m.host.moderar ? 'fotos' : 'previa', 'convidar', 'album'], active: tab, title: tab === 'inicio' ? `Olá, ${m.anfitrioes || m.hostLabel.toLowerCase()}!` : TITULOS(m)[tab], sub: tab === 'inicio' ? '' : m.nome,
       actions: acoesEvento(L), sideTop: eventoLateral(sync, painelNome(m)),
       sideFoot: !isStandalone() ? `<a href="#" class="nav-item" data-inst onclick="return false">${ic('inst')} Instalar como app</a>` : '',
     });
@@ -4442,11 +4489,11 @@ async function Host(id, tok, tab = 'inicio') {
     else if (tab === 'convidar') linksView(box, sync, 'host', L);
   }
   const redraw = throttle(() => { if (!drawn) return; atualizarNav(nav()); if (view) view.draw(); }, 400);
-  sync.on('meta', () => { if (!drawn || tab === 'personalizar') return; if (view) redraw(); else draw(); });
+  sync.on('meta', () => { if (drawn && sync.local) return draw(); if (!drawn || tab === 'personalizar') return; if (view) redraw(); else draw(); });
   sync.on('assets', () => { if (drawn) paintAssets(app, sync.assets); });
   sync.on('items', redraw); sync.on('names', redraw);
   if (sync.meta) draw(); else { applySysLook(); app.innerHTML = loadingScreen('Abrindo painel…'); }
-  try { await sync.refresh({ force: true }); if (!drawn) draw(); else redraw(); autoArchive(sync, () => alive() && draw()); }
+  try { await sync.refresh({ force: true }); if (!drawn) draw(); else redraw(); await autoArchive(sync, () => alive() && draw()); if (await autoEncerrar(sync) && alive()) { toast('O evento saiu do sistema e ficou guardado neste aparelho.', 'ok'); draw(); } }
   catch (e) { if (!drawn) { app.innerHTML = msgScreen('alert', 'Não foi possível abrir o painel', e.message, `<button class="btn" onclick="location.reload()">${ic('refresh')} Tentar novamente</button>`); return; } toast(e.message, 'err'); }
   startPolling(() => sync.refresh(), 30000);
 }
@@ -4545,6 +4592,25 @@ function evDestaque(ev) {
   return `<section class="ev-next" data-name="${evBusca(m)}">${evFoto(ev, 110)}<div class="in"><p class="falta">${d === 0 ? 'É hoje' : d === 1 ? 'É amanhã' : `Faltam ${d} dias`}</p><h2>${esc(m.nome)}</h2><div class="rz-meta"><span>${ic('cal', 18)} ${esc(fmtDate(m.data))}${m.hora ? ', ' + esc(m.hora) : ''}</span>${m.local ? `<span>${ic('pin', 18)} ${esc(m.local)}</span>` : ''}<span>${ic('images', 18)} ${plural(ev.count ?? 0, 'foto')}</span></div><div class="row wrap-row"><a class="btn" href="${b}/resumo">Abrir evento</a><a class="btn glass" href="${b}/links">${ic('qr', 18)} QR codes</a></div></div></section>`;
 }
 
+const eventosGuardados = async () => (await DB.all('events')).filter(e => e.meta && e.local && e.owner === state.cfg.user?.login).map(e => ({ ...e, meta: normalizeMeta(e.meta) })).sort((a, b) => (b.meta.data || '').localeCompare(a.meta.data || ''));
+/** Eventos que já saíram do GitHub e só existem no IndexedDB deste aparelho */
+async function AdminGuardados() {
+  const alive = routeGuard(); if (!state.cfg.token) return AdminSetup();
+  applySysLook(); document.title = 'Guardados · ' + APP_NAME; adminShell('eventos', { title: 'Guardados neste aparelho', sub: 'Eventos que já saíram do sistema', back: '#/admin' });
+  const box = $('#content');
+  const draw = async () => {
+    const l = await eventosGuardados(); for (const e of l) { e.capa = (await DB.get('assets', e.id + '|capa'))?.data || ''; e.its = await DB.byIndex('items', 'eventId', e.id); } if (!alive()) return;
+    box.innerHTML = l.length ? `<p class="ret" style="max-width:720px">${ic('info', 18)} Estas cópias existem só aqui. Baixe o ZIP ou o álbum em PDF para guardar em definitivo.</p><div class="ev-grid">${l.map(e => `<div class="card ev-card">${evFoto(e, 36)}<div class="in"><h3><a href="#/admin/evento/${e.id}/resumo" style="text-decoration:none">${esc(e.meta.nome)}</a></h3><p>${ic('cal', 15)}${esc(fmtDate(e.meta.data) || 'Sem data')}</p><p>${ic('images', 15)}${contar(e.its.filter(i => i.kind !== 'recado'))}</p><div class="row wrap-row" style="gap:6px;margin-top:8px"><a class="btn sm" href="#/admin/evento/${e.id}/resumo">Abrir</a><a class="btn sm ghost" href="#/admin/evento/${e.id}/baixar">Baixar</a><button class="icon-btn del" data-tirar="${e.id}" aria-label="Apagar deste aparelho" title="Apagar deste aparelho">${ic('trash', 18)}</button></div></div></div>`).join('')}</div>` : `<div class="empty">${ic2('phone', 44).replace('class="ic"', 'class="ic vazio-ic"')}Nenhum evento guardado. Os encerrados aparecem aqui se este aparelho tiver as fotos.</div>`;
+  };
+  box.onclick = async e => {
+    const b = e.target.closest('[data-tirar]'); if (!b) return; const id = b.dataset.tirar;
+    if (!await confirmDlg('Apagar deste aparelho?', 'Esta cópia não existe mais na nuvem. Depois de apagada, não dá para recuperar.', 'Apagar', true)) return;
+    for (const p of await DB.byIndex('items', 'eventId', id)) await DB.del('items', p.key);
+    for (const a of await DB.all('assets')) if (String(a.key).startsWith(id + '|')) await DB.del('assets', a.key);
+    await DB.del('events', id); state.syncs.forEach((v, k) => { if (k.startsWith(id + '|')) state.syncs.delete(k); }); toast('Cópia apagada', 'ok'); draw();
+  };
+  draw();
+}
 async function AdminHome() {
   const alive = routeGuard();
   if (!state.cfg.token) return AdminSetup();
@@ -4552,20 +4618,23 @@ async function AdminHome() {
   adminShell('eventos', { title: 'Seus eventos',  actions: `<button class="icon-btn mob-brand" data-busca aria-label="Buscar">${ic('search')}</button><button class="btn" data-new>${ic('plus', 18)} Novo evento</button>` });
   $('[data-new]').onclick = newEventModal;
   const box = $('#content');
-  box.innerHTML = `<div class="ev-tools"><label>${ic('search', 18)}<input id="evQ" placeholder="Filtrar por nome, anfitriões ou local" aria-label="Filtrar eventos"></label></div><div id="evList"><div class="skel"></div></div>`;
+  box.innerHTML = `<div class="ev-tools"><label>${ic('search', 18)}<input id="evQ" placeholder="Filtrar por nome, anfitriões ou local" aria-label="Filtrar eventos"></label></div><div id="evList"><div class="skel"></div></div><div id="evGuard"></div>`;
   $('#evQ').oninput = e => { const q = e.target.value.toLowerCase(); $$('#evList [data-name]').forEach(c => { c.hidden = !c.dataset.name.includes(q); }); $$('#evList .ev-grid').forEach(g => { const v = $$('[data-name]:not([hidden])', g).length; g.hidden = !v; g.previousElementSibling.hidden = !v; }); };
   const render = evs => {
     const el = $('#evList'); if (!el || !alive()) return;
     const p2 = n => String(n).padStart(2, '0'), a = new Date(), hoje = `${a.getFullYear()}-${p2(a.getMonth() + 1)}-${p2(a.getDate())}`;
     const prox = evs.filter(e => e.meta.data >= hoje).sort((x, y) => x.meta.data.localeCompare(y.meta.data)), semData = evs.filter(e => !e.meta.data), feitos = evs.filter(e => e.meta.data && e.meta.data < hoje).sort((x, y) => y.meta.data.localeCompare(x.meta.data));
     const grupo = (t, l) => l.length ? `<h2 class="ev-sec">${t} <small>${l.length}</small></h2><div class="ev-grid">${l.map(evCard).join('')}</div>` : '';
-    el.innerHTML = evs.length ? `${prox.length ? evDestaque(prox[0]) : ''}${grupo('Próximos eventos', [...prox.slice(1), ...semData])}${grupo('Já aconteceram', feitos)}` : `<div class="empty">${ic2('tOutro', 56).replace('class="ic"', 'class="ic vazio-ic"')}<h3>Crie o primeiro evento</h3><p style="margin-bottom:20px">Em um minuto você tem o site, o QR code e o telão prontos.</p><button class="btn" data-new2>${ic('plus')} Novo evento</button></div>`;
+    el.innerHTML = evs.length ? `${prox.length ? evDestaque(prox[0]) : ''}${grupo('Próximos eventos', [...prox.slice(1), ...semData])}${grupo('Já aconteceram', feitos)}` : `<div class="empty">${ic2('tOutro', 56).replace('class="ic"', 'class="ic vazio-ic"')}<h3>${meus.length ? 'Nenhum evento em andamento' : 'Crie o primeiro evento'}</h3><p style="margin-bottom:20px">Em um minuto você tem o site, o QR code e o telão prontos.</p><button class="btn" data-new2>${ic('plus')} Novo evento</button></div>`;
     if ($('#evQ').value) $('#evQ').oninput({ target: $('#evQ') });
     $('[data-new2]')?.addEventListener('click', newEventModal);
   };
-  const cached = (await DB.all('events')).filter(e => e.meta && e.owner === state.cfg.user?.login);
+  const meus = (await DB.all('events')).filter(e => e.meta && e.owner === state.cfg.user?.login), cached = meus.filter(e => !e.local);
   for (const c of cached) { const a = await DB.get('assets', c.id + '|capa'); c.capa = a?.data || c.meta.capa || ''; c.meta = normalizeMeta(c.meta); }
-  if (cached.length) render(cached);
+  const linkGuardados = async () => {
+    const n = (await eventosGuardados()).length, el = $('#evGuard'); if (el) el.innerHTML = n ? `<a class="guard-l" href="#/admin/guardados">${ic('phone', 20)}<span><b>Guardados neste aparelho</b><small>${plural(n, 'evento que já saiu', 'eventos que já saíram')} do sistema</small></span>${ic('chevR', 16)}</a>` : '';
+  };
+  linkGuardados(); if (cached.length) render(cached);
   try {
     const list = await new GH(state.cfg.token).listGists();
     await lerPadroes(list);
@@ -4581,11 +4650,16 @@ async function AdminHome() {
       let capa = ca && ca.raw === craw ? ca.data : '';
       if (craw && (!ca || ca.raw !== craw)) { try { capa = await fetchRaw(craw, false); await DB.put('assets', { key: g.id + '|capa', raw: craw, data: capa }); } catch {} }
       if (!craw) capa = meta.capa || '';
-      const ev = { ...(old || {}), id: g.id, meta, metaRaw: raw, count, owner: state.cfg.user?.login };
+      const ev = { ...(old || {}), id: g.id, meta, metaRaw: raw, count, local: false, owner: state.cfg.user?.login };
       await DB.put('events', ev); out.push({ ...ev, capa });
     });
-    for (const c of cached) if (!out.find(o => o.id === c.id)) await DB.del('events', c.id);
-    render(out);
+    // saiu do GitHub: se este aparelho tem fotos, a cópia vai para "Guardados"; se não tem, some da lista
+    for (const c of cached) if (!out.find(o => o.id === c.id)) { const n = (await DB.byIndex('items', 'eventId', c.id)).length; if (n) await DB.put('events', { ...c, capa: undefined, local: true, metaRaw: null, meta: { ...c.meta, aberto: false, arquivado: c.meta.arquivado || new Date().toISOString() } }); else await DB.del('events', c.id); }
+    render(out); linkGuardados();
+    // eventos arquivados há mais de 24 horas saem do sistema
+    let sairam = 0;
+    for (const ev of out.filter(e => naHoraDeSair(e.meta))) { const sy = getSync(ev.id, state.cfg.token); await sy.loadCache(); if (await autoEncerrar(sy)) { sairam++; out.splice(out.indexOf(ev), 1); if (alive()) render(out); } }
+    if (sairam && alive()) { toast(sairam === 1 ? 'Um evento encerrado saiu do sistema.' : `${sairam} eventos encerrados saíram do sistema.`, 'ok'); linkGuardados(); }
     // cria links curtos que faltam, um evento por vez, em segundo plano
     (async () => { for (const ev of out) { if (!location.hash.match(/^#\/admin\/?$|^$|^#$/)) break; const sy = getSync(ev.id, state.cfg.token, true); await sy.loadCache(); if (!sy.meta) sy.meta = ev.meta; if (needsShort(sy)) await autoShorten(sy); }
       for (const ev of out) { if (!alive()) break; if (ev.meta.arquivado || !expiryInfo(ev.meta).expired || ev.meta.aoVencer === 'avisar') continue; const sy = getSync(ev.id, state.cfg.token); await sy.loadCache(); try { await sy.refresh({ force: true }); await autoArchive(sy); } catch (e) { console.warn(e); } }
@@ -4640,7 +4714,7 @@ async function AdminEvent(id, tab = 'resumo') {
     if (!navItens(nav()).some(i => i.id === tab)) tab = 'resumo';
     applySysLook(); document.title = `${TITULOS(m)[tab]} · ${m.nome}`;
     app.innerHTML = shellHTML({
-      nav: nav(), mob: ['resumo', 'fotos', 'links', 'album'], active: tab, title: TITULOS(m)[tab], sub: m.nome, back: '#/admin', actions: acoesEvento(L),
+      nav: nav(), mob: sync.local ? ['resumo', 'album', 'baixar'] : ['resumo', 'fotos', 'links', 'album'], active: tab, title: TITULOS(m)[tab], sub: m.nome, back: '#/admin', actions: acoesEvento(L),
       sideTop: `<a class="volta" href="#/admin">${ic('back', 17)} Todos os eventos</a>${eventoLateral(sync, TIPOS[m.tipo].nome)}`,
       sideFoot: `${BUSCA()}${pessoaHTML(state.cfg.user)}`,
     });
@@ -4677,12 +4751,12 @@ async function AdminEvent(id, tab = 'resumo') {
     } catch (e) { toast(e.message, 'err'); }
   }
   const redraw = throttle(() => { if (!drawn) return; atualizarNav(nav()); if (view) view.draw(); }, 400);
-  sync.on('meta', () => { if (drawn && tab !== 'personalizar') { if (view) redraw(); else draw(); } });
+  sync.on('meta', () => { if (drawn && sync.local) return draw(); if (drawn && tab !== 'personalizar') { if (view) redraw(); else draw(); } });
   sync.on('assets', () => { if (drawn) paintAssets(app, sync.assets); });
   sync.on('items', redraw); sync.on('names', redraw);
   if (sync.meta) draw(); else { applySysLook(); app.innerHTML = loadingScreen('Carregando evento…'); }
   const runAuto = () => { if (!needsShort(sync) || !state.short.auto || state.short.provider === 'off') return; const st = $('#shortStatus'); if (st) st.textContent = 'Criando links curtos…'; autoShorten(sync, err => { if (err) toast('Não foi possível criar os links curtos: ' + err.message, 'err'); else toast('Links curtos criados', 'ok'); if (tab === 'links') drawTab(); }); };
-  try { await sync.refresh({ force: true }); if (!drawn) draw(); else redraw(); runAuto(); autoArchive(sync, () => alive() && draw()); }
+  try { await sync.refresh({ force: true }); if (!drawn) draw(); else redraw(); runAuto(); await autoArchive(sync, () => alive() && draw()); if (await autoEncerrar(sync) && alive()) { toast('O evento saiu do sistema e ficou guardado neste aparelho.', 'ok'); draw(); } }
   catch (e) {
     if (!drawn) { adminShell('eventos', { title: 'Evento' }); $('#content').innerHTML = msgScreen('alert', 'Não foi possível abrir o evento', e.message, `<a class="btn" href="#/admin">${ic('back')} Voltar</a>`); }
     else toast(e.message, 'err');
@@ -4751,7 +4825,7 @@ function AdminAccount(sec = 'conta') {
       ['desafio', 'Desafios de fotos', 'Ao abrir a câmera pelo site, o convidado recebe um desafio que ninguém cumpriu ainda. Edite a lista em <b>Desafios</b>.'],
       ['tv', 'Durante a festa', 'Abra o telão numa TV ou projetor. Fotos e recados entram sozinhos, com o nome dos anfitriões e o QR code no canto.'],
       ['livro', 'Depois da festa', 'Baixe o álbum em PDF, com uma página para cada convidado, ou todas as fotos em ZIP.'],
-      ['clock', 'Prazo das fotos', 'O padrão é 60 dias depois da festa. Mude para todos os próximos eventos em <b>Configurações</b>, ou só para um evento em <b>Configurações do evento</b>. Também dá para manter sem prazo.'],
+      ['clock', 'Prazo das fotos', 'O padrão é 60 dias depois da festa. Mude para todos os próximos eventos em <b>Configurações</b>, ou só para um evento em <b>Configurações do evento</b>. Também dá para manter sem prazo. Passadas 24 horas da exclusão das fotos, o evento sai do sistema e fica só nos aparelhos que o acessaram.'],
       ['video', 'Vídeos dos convidados', 'Até 30 segundos, com as mesmas regras das fotos. O celular do convidado reduz o vídeo antes de enviar. Para desligar ou limitar, use <b>Configurações do evento</b>.'],
       ['image', 'Tamanho dos arquivos', `Cada foto de convidado é reduzida para até 600 KB, as da prévia para até 900 KB e os vídeos para perto de 4 MB. Cada Gist guarda ${MAX_FILES_PER_GIST} itens; quando enche, outro é criado sozinho.`],
     ].map(([i, t, d]) => `<div class="bloco">${ic2(i, 36)}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section></div>`;
@@ -4818,6 +4892,7 @@ async function route() {
     if (p[0] === 'admin' && p[1] === 'evento' && p[2]) return await AdminEvent(p[2], p[3] || 'resumo');
     if (p[0] === 'admin' && p[1] === 'aparencia') return AdminLook();
     if (p[0] === 'admin' && p[1] === 'config') return AdminConfig();
+    if (p[0] === 'admin' && p[1] === 'guardados') return AdminGuardados();
     if (p[0] === 'admin' && ['conta', 'links', 'ajuda'].includes(p[1])) return AdminAccount(p[1]);
     return await AdminHome();
   } catch (e) {
