@@ -3970,7 +3970,7 @@ function sheetModal(meta, url) {
 
 /* ---------------- Álbum personalizado em PDF ---------------- */
 /* A4 em pé, medidas em milímetros. Textos e molduras viram uma imagem por página (300 dpi); as fotos entram no PDF
-   com o arquivo original, sem recomprimir e sem cortar. Só a capa e as fotos de página inteira são recortadas. */
+   com o arquivo original, sem recomprimir e sem cortar. Só a foto da capa é recortada. */
 const LV_W = 210, LV_H = 297, LV_PX = 2480, LV_TXT = "'DM Sans',system-ui,sans-serif", LV_COR = "'Cormorant Garamond',Georgia,serif";
 const LV_FONTES = {
   modelo: { nome: 'Do modelo' },
@@ -4084,7 +4084,7 @@ const LV_MODELOS = {
     F: { font: "'Italiana'", w: 400, k: 1 }, msg: s => `italic 500 ${s}px ${LV_COR}`, k: 1, sangria: true, esq: true, b: 0,
     pals: [['Areia', [206, 196, 179], [58, 44, 30]], ['Sálvia', [139, 151, 132], [250, 246, 236]], ['Azul-noite', [38, 51, 72], [226, 205, 164]], ['Vinho', [92, 36, 46], [232, 206, 174]]],
     pal: (capa, foil) => ({ capa, foil, paper: [255, 254, 252], ink: [38, 34, 32], muted: [112, 104, 97], acc: lvClaro(capa) || lumRGB(capa) > .2 ? mixRGB(capa, PRETO, .42) : capa, tint: mixRGB(capa, BRANCO, .72) }),
-    geo: { topo: 24, base: 262, antes: false, nx: 22, nw: 60, tx: 90, tw: 98, ta: 0, px: 22, pw: 166, ax: 0, gap: 3.4, min: 25, solo: { x: 40, w: 132, a: 0 } },
+    geo: { topo: 24, base: 262, antes: false, nx: 22, nw: 60, tx: 90, tw: 98, ta: 0, px: 22, pw: 166, ax: .5, gap: 3.4, min: 25, solo: { x: 40, w: 132, a: 0 } },
     material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); lvTextura(ctx, 'linho', .72); const g = ctx.createLinearGradient(0, 0, 16, 0); g.addColorStop(0, 'rgba(0,0,0,.2)'); g.addColorStop(.55, 'rgba(255,255,255,.1)'); g.addColorStop(.72, 'rgba(0,0,0,.24)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 297); },
     capa(c) {
       const { ctx, pal, tit, leg, dl, u } = c, x = 54, y = 42, w = 108, h = 136; this.material(c);
@@ -4100,7 +4100,7 @@ const LV_MODELOS = {
     F: { font: "'Bodoni Moda'", w: 500, k: 1.05 }, msg: s => `italic 700 ${s * .8}px 'Playfair Display',Georgia,serif`, k: .94, sangria: true, esq: true, b: 0,
     pals: [['Branco', [250, 249, 247], [178, 34, 41]], ['Preto', [18, 18, 20], [236, 226, 206]], ['Rosé', [247, 234, 229], [158, 66, 76]], ['Azul', [235, 240, 244], [28, 68, 120]]],
     pal: (paper, acc) => { const cl = lvClaro(paper); return { capa: cl ? acc : paper, foil: cl ? [255, 255, 255] : acc, paper, ink: cl ? [18, 18, 20] : [245, 241, 233], muted: cl ? [96, 92, 90] : [178, 172, 162], acc, tint: mixRGB(paper, acc, .22) }; },
-    geo: { topo: 70, base: 277, antes: true, tx: 40, tw: 150, ta: 0, px: 14, pw: 196, ax: 1, gap: 2, solo: { x: 40, w: 150, a: 0 } },
+    geo: { topo: 70, base: 277, antes: true, tx: 40, tw: 150, ta: 0, px: 14, pw: 182, ax: .5, gap: 2.4, vy: .08, solo: { x: 40, w: 150, a: 0 } },
     material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); },
     capa(c) {
       const { ctx, pal, tit, leg, dl, foto } = c; this.material(c); lvFotoCapa(c, lvRet(ctx, 0, 0, 210, 297), 0, 0, 210, 297, pal.capa, mixRGB(pal.capa, pal.foil, .5));
@@ -4108,7 +4108,7 @@ const LV_MODELOS = {
       const b = foto ? BRANCO : lvClaro(pal.capa) ? pal.ink : BRANCO, partes = tit.split(/\s*(&|\+|\be\b)\s*/i).filter(Boolean);
       // o nome ocupa a largura toda, como o título de uma revista
       if (partes.length === 3) { ctx.font = c.fNome(40); const w1 = ctx.measureText(partes[0]).width, w2 = ctx.measureText('& ' + partes[2]).width, s = Math.min(42, 40 * 182 / Math.max(w1, w2)); lvTexto(ctx, partes[0], { x: 14, y: 8, w: 182, a: 0, f: c.fNome, s, cor: b }); lvTexto(ctx, '& ' + partes[2], { x: 14, y: 8 + s * .9, w: 182, a: 1, f: c.fNome, s, cor: b }); }
-      else { ctx.font = c.fNome(40); lvTexto(ctx, tit, { x: 14, y: 10, w: 182, a: 0, f: c.fNome, s: Math.min(58, 40 * 182 / ctx.measureText(tit).width < 26 ? 34 : 40 * 182 / ctx.measureText(tit).width), linhas: 3, min: 13, lh: .98, cor: b }); }
+      else { ctx.font = c.fNome(40); lvTexto(ctx, tit, { x: 14, y: 10, w: 182, a: 0, f: c.fNome, s: Math.min(46, 40 * 182 / ctx.measureText(tit).width < 26 ? 34 : 40 * 182 / ctx.measureText(tit).width), linhas: 3, min: 13, lh: .98, cor: b }); }
       lvLinha(ctx, 14, 262, 196, 262, rgbCss(b, .8), .3); lvTexto(ctx, leg, { x: 14, y: 266, w: 100, a: 0, f: s => `italic 700 ${s}px 'Playfair Display',serif`, s: 7.4, linhas: 2, min: 4.6, cor: b }); lvTexto(ctx, dl, { x: 120, y: 267, w: 76, a: 1, f: c.fMini, s: 3.9, linhas: 2, lh: 1.4, cor: b });
     },
     fundo(c) { const { ctx, pal } = c; lvLinha(ctx, 14, 14, 196, 14, rgbCss(pal.ink), .3); lvTexto(ctx, c.tit, { x: 14, y: 16.4, w: 90, a: 0, f: c.fMini, s: 3, cor: pal.muted }); lvTexto(ctx, c.leg === c.tit ? '' : c.leg, { x: 106, y: 16.4, w: 90, a: 1, f: c.fMini, s: 3, cor: pal.muted }); },
@@ -4204,10 +4204,10 @@ const LV_MODELOS = {
     F: { font: "'Bricolage Grotesque'", w: 800, k: 1.05 }, msg: s => `700 ${s * .8}px 'Bricolage Grotesque',system-ui,sans-serif`, k: .92, sangria: true, esq: true, b: 0,
     pals: [['Festa', [[255, 90, 54], [255, 200, 62], [38, 70, 160], [250, 176, 196], [18, 140, 126]]], ['Tropical', [[0, 122, 108], [255, 206, 84], [240, 92, 86], [162, 214, 190], [24, 62, 96]]], ['Doce', [[238, 118, 150], [120, 190, 214], [255, 220, 130], [142, 116, 196], [250, 238, 226]]], ['Noite', [[40, 28, 92], [255, 78, 138], [52, 204, 196], [255, 198, 70], [112, 74, 220]]]],
     pal: cs => { const t = c => (lumRGB(c) > .3 ? [28, 22, 34] : BRANCO); return { cs, capa: cs[0], foil: t(cs[0]), paper: [255, 253, 249], ink: [28, 22, 34], muted: [96, 88, 100], acc: cs[0], tint: cs[1], t }; },
-    geo: { topo: 15, base: 268, antes: false, tx: 50, tw: 146, ta: 0, px: 50, pw: 146, ax: 0, gap: 3, min: 8, solo: { x: 50, w: 144, a: 0 } },
+    geo: { topo: 15, base: 268, antes: false, tx: 50, tw: 146, ta: 0, px: 50, pw: 146, ax: .5, gap: 3, min: 8, solo: { x: 50, w: 144, a: 0 } },
     material(c) { const { ctx, pal } = c, k = pal.cs; ctx.fillStyle = rgbCss(k[0]); ctx.fillRect(0, 0, 210, 297); ctx.fillStyle = rgbCss(k[1]); ctx.beginPath(); ctx.arc(210, 0, 92, 0, 7); ctx.fill(); ctx.fillStyle = rgbCss(k[2]); ctx.beginPath(); ctx.moveTo(0, 104); ctx.arc(0, 160, 56, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.fillStyle = rgbCss(k[3]); ctx.beginPath(); ctx.moveTo(210, 297); ctx.lineTo(210, 236); ctx.arc(210, 297, 61, -Math.PI / 2, Math.PI, true); ctx.fill(); },
     capa(c) { const { ctx, pal, tit, leg, dl } = c, k = pal.cs; this.material(c); lvFormas(ctx, [k[4], k[3], k[1], k[2]], 12, 22, (x, y) => (x - 108) ** 2 + (y - 98) ** 2 < 86 ** 2 || y > 182 || x < 6 || y < 6 || x > 204); ctx.fillStyle = rgbCss(pal.t(k[0])); ctx.beginPath(); ctx.arc(108, 98, 75, 0, 7); ctx.fill(); lvFotoCapa(c, () => { ctx.beginPath(); ctx.arc(108, 98, 71.5, 0, 7); }, 36.5, 26.5, 143, 143, k[1], pal.t(k[1])); const e = lvTexto(ctx, tit, { x: 15, y: 182, w: 180, h: 72, v: 1, a: 0, f: c.fNome, s: 34, linhas: 2, min: 13, lh: .96, cor: pal.foil }); lvTexto(ctx, leg, { x: 16, y: 260, w: 124, a: 0, f: s => `700 ${s}px 'Bricolage Grotesque',sans-serif`, s: 7, min: 4.4, cor: pal.foil }); lvTexto(ctx, dl, { x: 16, y: 271, w: 124, a: 0, f: s => `500 ${s}px 'Bricolage Grotesque',sans-serif`, s: 4.8, min: 3.2, cor: pal.foil }); },
-    fundo(c) { const { ctx, pal, pg } = c, k = pal.cs[(pg.gi || 0) % 5]; if (pg.tipo !== 'convidado') { ctx.fillStyle = rgbCss(pal.cs[1]); ctx.fillRect(0, 0, 210, 297); const t = pal.cs; lvFormas(ctx, [t[0], t[2], t[4]], 31, 16, (x, y) => (y > 22 && y < 280 && x < 194) || x > 206 || y < 5 || y > 292); return; } ctx.fillStyle = rgbCss(k); ctx.fillRect(0, 0, 40, 297); const n = pal.cs[((pg.gi || 0) + 1) % 5]; ctx.fillStyle = rgbCss(n); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 40, 0, Math.PI / 2); ctx.fill(); },
+    fundo(c) { const { ctx, pal, pg } = c, k = pal.cs[(pg.gi || 0) % 5]; if (pg.tipo !== 'convidado' && pg.tipo !== 'sangria') { ctx.fillStyle = rgbCss(pal.cs[1]); ctx.fillRect(0, 0, 210, 297); const t = pal.cs; lvFormas(ctx, [t[0], t[2], t[4]], 31, 16, (x, y) => (y > 22 && y < 280 && x < 194) || x > 206 || y < 5 || y > 292); return; } ctx.fillStyle = rgbCss(k); ctx.fillRect(0, 0, 40, 297); const n = pal.cs[((pg.gi || 0) + 1) % 5]; ctx.fillStyle = rgbCss(n); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 40, 0, Math.PI / 2); ctx.fill(); },
     cab(c, p) { const { ctx, pal } = c, k = pal.cs[(p.gi || 0) % 5]; ctx.save(); ctx.translate(0, 285); ctx.rotate(-Math.PI / 2); ctx.font = c.fNome(30); const duas = 30 * 226 / ctx.measureText(c.nome).width < 14; lvTexto(ctx, c.nome, { x: 0, y: 2.5, w: 232, h: 34, v: .5, a: 0, f: c.fNome, s: duas ? 15 : 27, linhas: duas ? 2 : 1, min: 8, lh: 1.05, cor: pal.t(k) }); ctx.restore(); lvTexto(ctx, c.info, { x: 50, y: 277.5, w: 120, a: 0, f: c.fMini, s: 3.5, cor: pal.muted }); },
   },
 };
@@ -4284,9 +4284,9 @@ function planejarAlbum(sync, o) {
   if (o.abertura) pages.push({ tipo: 'rosto' });
   gs.forEach((g, gi) => {
     const len = g.msgs.join('').length, soTexto = !g.fotos.length, larg = soTexto ? G.solo.w : G.tw, est = larg < 110 ? .86 : 1, pt = (soTexto ? (len < 160 ? 11 : len < 500 ? 7.8 : 6) : (len < 110 ? 7.6 : len < 300 ? 6.2 : 5.4) * est) * M.k, lh = pt * 1.26, fotos = g.fotos.slice();
-    // foto de página inteira: só retratos em boa resolução, que quase não perdem borda, e nunca em páginas seguidas
+    // retrato em destaque: uma página só para ele, inteiro e dentro das margens, nunca em páginas seguidas
     if (o.sangria && M.sangria && desde >= 2 && (fotos.length >= 3 || (fotos.length === 1 && len <= 130))) {
-      const k = fotos.findIndex(f => !f.video && lvAR(f) >= .6 && lvAR(f) <= .82 && f.h >= 1000);
+      const k = fotos.findIndex(f => !f.video && lvAR(f) >= .5 && lvAR(f) <= .85 && f.h >= 1000);
       if (k >= 0) { const f = fotos.splice(k, 1)[0]; pages.push({ tipo: 'sangria', g, gi, foto: f, msg: fotos.length ? '' : g.msgs.join('\n') }); desde = 0; if (!fotos.length) return; }
     }
     ctx.font = M.msg(pt * 10); const linhas = [], minhas = [];
@@ -4311,7 +4311,7 @@ function planejarAlbum(sync, o) {
     const hAntes = G.antes ? (n ? hL + pad + (M.recuo || 0) : M.recuo || 0) : 0, hDep = G.antes ? 0 : Math.max(G.min, hL) + 9, H = util - hAntes - hDep, ars = p.fotos.map(lvAR), leg = p.fotos.map(f => !!lvLegenda(f)), um = p.fotos.length === 1;
     let R = linhasJustas(ars, G.pw, um ? H * .94 : H, G.gap, leg); const soma = r => r.reduce((s, k) => s + k.w * k.h, 0);
     if (ars.length >= 3 && ars.length <= 5) { const c = colunaJusta(ars, G.pw, H, G.gap, leg, p.num % 2); if (c && soma(c) > soma(R) * .84) R = c; }
-    const x0 = Math.min(...R.map(r => r.x)), x1 = Math.max(...R.map(r => r.x + r.w)), y0 = Math.min(...R.map(r => r.y)), y1 = Math.max(...R.map((r, i) => r.y + r.h + (leg[i] ? 5.5 : 0))), folga = H - (y1 - y0), dy = G.topo + hAntes + folga * .4 - y0, dx = G.px + (G.pw - (x1 - x0)) * G.ax - x0, b = Math.max(M.bmin || 0, M.b * Math.min(1, 2.4 / Math.sqrt(ars.length + .8)));
+    const x0 = Math.min(...R.map(r => r.x)), x1 = Math.max(...R.map(r => r.x + r.w)), y0 = Math.min(...R.map(r => r.y)), y1 = Math.max(...R.map((r, i) => r.y + r.h + (leg[i] ? 5.5 : 0))), folga = H - (y1 - y0), dy = G.topo + hAntes + folga * (n ? .3 : G.vy ?? .4) - y0, dx = G.px + (G.pw - (x1 - x0)) * G.ax - x0, b = Math.max(M.bmin || 0, M.b * Math.min(1, 2.4 / Math.sqrt(ars.length + .8)));
     // a moldura fica dentro da área reservada, sem alterar a proporção da foto
     p.b = b; p.rects = R.map((r, i) => { const w = Math.min(r.w - 2 * b, (r.h - 2 * b) * ars[i]), h = w / ars[i]; return { x: r.x + dx + (r.w - w) / 2, y: r.y + dy + (r.h - h) / 2, w, h }; });
     p.msgY = G.antes ? G.topo + (M.recuo || 0) + (G.pad ? 5 : 0) : 0; p.txY = y1 + dy + 9; if (!G.antes) p.msgY = p.txY;
@@ -4336,17 +4336,23 @@ async function desenharPagina(cv, pagina, livro, comFotos) {
   const c = { ctx, m, o, F, pal, foto, u, pg: pagina, tit, leg: leg0, dl: [fmtDate(m.data), m.local].filter(Boolean).join(', '), fNome: s => `${F.est || ''} ${F.w} ${(s * F.k).toFixed(3)}px ${F.font},serif`, fMini: s => (M.assar ? `500 ${s * 1.6}px 'Caveat',cursive` : `400 ${s}px ${LV_TXT}`) }, a = M.esq ? 0 : .5;
   if (pagina.tipo === 'capa') { M.capa(c); return 0; }
   if (pagina.tipo === 'contra') { M.material(c); const f = lvFoil(ctx, pal.foil); lvTexto(ctx, lvIniciais(tit) || tit[0], { x: 65, y: 122, w: 80, h: 34, v: .5, f: c.fNome, s: 20, cor: f }); if (M === LV_MODELOS.botanico) { for (const d of [0, 1]) { lvRamo(ctx, 105, 182, d ? .12 : Math.PI - .12, 46, 'oliva', pal.folha, 70 + d, d ? -.5 : .5); lvRamo(ctx, 105, 182, d ? .3 : Math.PI - .3, 30, 'eucalipto', mixRGB(pal.folha, BRANCO, .2), 80 + d, d ? -.4 : .4); } lvFlor(ctx, 105, 182, 8, pal.flor, 9); } lvTexto(ctx, m.data ? fmtDate(m.data) : '', { x: 45, y: M === LV_MODELOS.botanico ? 160 : 158, w: 120, f: M.msg, s: 5.4, cor: f }); return 0; }
-  if (pagina.tipo === 'sangria') {
-    const { g, foto: p, msg } = pagina; try { lvCobrir(ctx, await lvImagem(itemURL(p)), 0, 0, LV_W, LV_H, .5, .35); } catch { falhas++; }
-    const gr = ctx.createLinearGradient(0, 165, 0, 297); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.6, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,.78)'); ctx.fillStyle = gr; ctx.fillRect(0, 165, 210, 132);
-    if (M.filete) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = .35; ctx.strokeRect(9, 9, 192, 279); }
-    const nome = up(g.nome || 'Um convidado especial'), x = M.esq ? 18 : 25, w = M.esq ? 174 : 160; let ms = null; if (msg) { ms = fitFont(ctx, msg, s => M.msg(s), 7.2 * M.k, w, 5, 4.4, 1.26); }
-    const hM = ms ? ms.lines.length * ms.lh + 5 : 0, legd = lvLegenda(p), y = 276 - (legd ? 7 : 0) - hM; lvTexto(ctx, nome, { x, y: y - 24, w, h: 24, v: 1, a, f: c.fNome, s: M.esq ? 17 : 15.5, min: 7, lh: 1.12, cor: BRANCO });
-    if (ms) { ctx.font = M.msg(ms.size); ctx.fillStyle = '#fff'; ctx.textAlign = lvAl(a); ms.lines.forEach((l, i) => ctx.fillText(l, x + w * a, y + 4 + ms.lh * (i + .78), w)); ctx.textAlign = 'center'; }
-    if (legd) lvTexto(ctx, legd, { x, y: 274, w, a, f: c.fMini, s: 3.4, cor: [236, 232, 226] }); return falhas;
-  }
+  const vib = M === LV_MODELOS.vibrante, rodape = () => {
+    if (vib) lvTexto(ctx, String(pagina.num), { x: 176, y: 277.5, w: 20, a: 1, f: c.fMini, s: 3.5, cor: pal.muted });
+    else lvTexto(ctx, String(pagina.num), M.esq ? { x: M.geo.px + M.geo.pw - 20, y: 280, w: 20, a: 1, f: c.fMini, s: 3.2, cor: pal.muted } : { x: 95, y: M.filete ? 272.6 : 277, w: 20, f: M.assar ? s => `500 ${s * 1.9}px 'Caveat',cursive` : s => `500 ${s * 1.4}px ${LV_COR}`, s: 3.4, cor: pal.muted });
+  };
   M.fundo(c);
-  const vib = M === LV_MODELOS.vibrante, tinta = vib && pagina.tipo !== 'convidado' ? pal.t(pal.cs[1]) : pal.ink, fraca = vib && pagina.tipo !== 'convidado' ? tinta : pal.muted, X = M.esq ? 24 : 35, W = M.esq ? 158 : 140;
+  if (pagina.tipo === 'sangria') {
+    const { g, foto: p, msg } = pagina, G = M.geo; let x = G.px, w = G.pw; const y0 = M === LV_MODELOS.revista ? 27 : vib ? 18 : 25, ms = msg ? fitFont(ctx, msg, s => M.msg(s), 7 * M.k, w, 5, 4.4, 1.26) : null, legd = lvLegenda(p), ar = lvAR(p);
+    const hN = vib ? 0 : 17, hT = 5 + (legd ? 5.5 : 0) + hN + (ms ? ms.lines.length * ms.lh + 2 : 0), H = 266 - y0 - hT, fw = Math.min(w, H * ar), fh = fw / ar, r = { x: x + (w - fw) / 2, y: y0 + (H - fh) * .3, w: fw, h: fh }; pagina.rects = [r]; if (M.esq && !ms) { x = r.x; w = r.w; }
+    if (M.filete) { ctx.strokeStyle = rgbCss(pal.fio); ctx.lineWidth = .35; ctx.strokeRect(r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3); }
+    if (comFotos) try { const im = await lvImagem(itemURL(p)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, r.x, r.y, r.w, r.h); } catch { falhas++; ctx.fillStyle = rgbCss(pal.tint); ctx.fillRect(r.x, r.y, r.w, r.h); }
+    if (M.cantos) { ctx.fillStyle = rgbCss(pal.acc); lvCantos(r).forEach(k => { ctx.beginPath(); k.forEach(q => ctx.lineTo(...q)); ctx.fill(); }); }
+    let y = r.y + r.h + 2; if (legd) y = lvTexto(ctx, legd, { x, y, w, a, f: c.fMini, s: 3.1, cor: pal.muted }) + 1.5;
+    c.nome = up(g.nome || 'Um convidado especial'); c.info = g.fotos.length > 1 ? contar(g.fotos) : ''; if (vib) { M.cab(c, pagina); y += 3; } else y = lvTexto(ctx, c.nome, { x, y: y + 2, w, h: hN - 2, v: .5, a, f: c.fNome, s: 12.5, min: 5, cor: M.esq ? pal.ink : pal.acc }) + 1;
+    if (ms) { ctx.font = M.msg(ms.size); ctx.fillStyle = rgbCss(pal.ink); ctx.textAlign = lvAl(a); ms.lines.forEach((l, i) => ctx.fillText(l, x + w * a, y + ms.lh * (i + .78), w)); ctx.textAlign = 'center'; }
+    rodape(); return falhas;
+  }
+  const tinta = vib && pagina.tipo !== 'convidado' ? pal.t(pal.cs[1]) : pal.ink, fraca = vib && pagina.tipo !== 'convidado' ? tinta : pal.muted, X = M.esq ? 24 : 35, W = M.esq ? 158 : 140;
   if (pagina.tipo === 'rosto') {
     const F2 = livro.convidados.reduce((t, g) => { t.f.push(...g.fotos); t.m += g.msgs.length; return t; }, { f: [], m: 0 }), topo = M.esq ? 150 : 96;
     let y = lvTexto(ctx, tit, { x: X, y: topo, w: W, h: 44, v: 1, a, f: c.fNome, s: M.esq ? 22 : 19, linhas: 2, min: 8, lh: 1.06, cor: tinta }) + 7; const L = [c.leg, fmtDate(m.data), m.local].filter(Boolean);
@@ -4375,8 +4381,7 @@ async function desenharPagina(cv, pagina, livro, comFotos) {
     } else { if (M.quadro) M.quadro(c, r, b); if (M.filete) { ctx.strokeStyle = rgbCss(pal.fio); ctx.lineWidth = .3; ctx.strokeRect(r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3); } await desenha(r.x, r.y); if (M.cantos && comFotos) { ctx.fillStyle = rgbCss(pal.acc); lvCantos(r).forEach(k => { ctx.beginPath(); k.forEach(q => ctx.lineTo(...q)); ctx.fill(); }); } }
     if (t) { const s = M.assar ? 4.6 : 3; ctx.font = M.assar ? `500 ${s}px 'Caveat',cursive` : c.fMini(s); while (t.length > 1 && ctx.measureText(t).width > r.w - 1) t = t.slice(0, -2).trimEnd() + '…'; ctx.fillStyle = rgbCss(legCor); ctx.textAlign = lvAl(a); if (t.length > 3) ctx.fillText(t, r.x + r.w * a, r.y + r.h + b + (M.filete ? 5 : M.assar ? 5.2 : M.quadro ? 5 : 4.1)); ctx.textAlign = 'center'; }
   }
-  if (vib) lvTexto(ctx, String(pagina.num), { x: 176, y: 277.5, w: 20, a: 1, f: c.fMini, s: 3.5, cor: pal.muted });
-  else lvTexto(ctx, String(pagina.num), M.esq ? { x: 168, y: 280, w: 20, a: 1, f: c.fMini, s: 3.2, cor: pal.muted } : { x: 95, y: M.filete ? 272.6 : 277, w: 20, f: M.assar ? s => `500 ${s * 1.9}px 'Caveat',cursive` : s => `500 ${s * 1.4}px ${LV_COR}`, s: 3.4, cor: pal.muted });
+  rodape();
   return falhas;
 }
 const G0 = M => M.geo.topo;
@@ -4454,7 +4459,7 @@ function livroView(box, sync) {
       <section class="card pz-sec"><h3>Estilo</h3><label class="f">Cores</label><div class="lv-pals" id="lvPals"></div><label class="f">Letra dos nomes</label>${seg('fonte', Object.entries(LV_FONTES).map(([k, f]) => [k, f.nome]))}
         <label class="f">Máximo de fotos por página</label>${seg('porPag', [[4, 'Até 4'], [9, 'Até 9'], [12, 'Até 12']])}<p class="hint" style="margin:-6px 0 14px">Quem enviou mais fotos do que isso ganha uma página de continuação.</p>
         <label class="f">Qualidade das fotos</label>${seg('original', [['true', 'Impressão'], ['false', 'Arquivo leve']])}
-        <label class="switch" id="lvSgL"><input type="checkbox" data-liga="sangria" ${o.sangria ? 'checked' : ''}><span class="knob"></span><span><b>Fotos de página inteira</b><span class="d">Alguns retratos ocupam a página toda e perdem um pouco das bordas. As outras fotos entram sem corte.</span></span></label>
+        <label class="switch" id="lvSgL"><input type="checkbox" data-liga="sangria" ${o.sangria ? 'checked' : ''}><span class="knob"></span><span><b>Retratos em destaque</b><span class="d">Alguns retratos ganham uma página só para eles, inteiros e dentro das margens.</span></span></label>
         <label class="switch"><input type="checkbox" data-liga="abertura" ${o.abertura ? 'checked' : ''}><span class="knob"></span><span><b>Abertura e encerramento</b><span class="d">Folha de abertura, lista de convidados e contracapa.</span></span></label>
         ${pv ? `<label class="switch"><input type="checkbox" id="lvPv" ${o.previa ? 'checked' : ''}><span class="knob"></span><span><b>Abrir com as fotos: ${esc(m.albumPrevia)}</b><span class="d">Entram logo depois da capa.</span></span></label>` : ''}</section>
       <section class="card pz-sec"><h3>Convidados</h3><p class="muted">Desmarque quem não deve ter página. Envios com o mesmo nome ficam juntos.</p><label class="f">Ordem das páginas</label>${seg('ordem', [['chegada', 'Ordem de envio'], ['nome', 'Alfabética']])}<div class="lv-guests" id="lvG"></div></section></div></div>`;
