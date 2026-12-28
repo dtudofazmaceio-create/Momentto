@@ -701,6 +701,7 @@ button.drop{width:100%;font:inherit;font-weight:700}
 .ds-st button{border:0;padding:0;background:none;flex:none}.ds-st img{width:38px;height:38px;object-fit:cover;border-radius:9px}
 @media(max-width:620px){.ds-row{grid-template-columns:minmax(0,1fr) 42px}.ds-st{grid-row:2;padding-left:10px}}
 
+#novaV{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);width:max-content;padding:9px 10px 9px 18px;border-radius:14px;background:#17161a;color:#fff;font-size:14.5px;box-shadow:0 14px 34px -12px rgba(0,0,0,.6)}
 /* álbum em PDF */
 .lv-mods{max-width:1080px;margin-bottom:22px}.lv-mod-g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px}
 .lv-mod-g button{border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;min-width:0}.lv-mod-g canvas{width:100%;display:block;aspect-ratio:210/297;background:var(--soft);border-radius:3px;box-shadow:0 8px 18px -10px rgba(20,16,10,.55);outline:3px solid transparent;outline-offset:3px;transition:outline-color .15s}.lv-mod-g [aria-checked=true] canvas{outline-color:var(--accent)}.lv-mod-g b{display:block;margin-top:11px;font-size:14.5px}.lv-mod-g small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
@@ -1308,6 +1309,7 @@ section[class^=hero-] .wrap>*,section[class^=hero-] .hero-in>*,.azu>*,.ing>*,.ke
    ===================================================================== */
 
 const APP_NAME = 'FotoEvento';
+const APP_VERSION = '4.2.2'; // igual ao VERSION do sw.js
 const TAG_MAIN = '[FotoEvento] ';
 const TAG_PART = id => `[FotoEvento-parte:${id}]`;
 const MAX_FILES_PER_GIST = 100;
@@ -2463,9 +2465,24 @@ async function installApp() {
       : `<ol class="steps"><li>No Chrome ou Edge, clique no ícone de <b>instalar</b> (monitor com seta) no fim da barra de endereço.</li><li>Ou abra o menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.</li><li>O sistema abre em janela própria, como um programa.</li></ol>`}
     <p class="muted small">O app abre direto na última tela que você usou.</p>`);
 }
+/* ---- Atualização: compara a versão aberta com a publicada no site ---- */
+async function versaoPublicada() {
+  try { const t = await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' })).text(), v = t.match(/VERSION = 'fotoevento-v([\d.]+)'/); return v ? v[1] : null; } catch { return null; }
+}
+async function atualizarApp(v) {
+  try { await Promise.all((await caches.keys()).map(k => caches.delete(k))); (await navigator.serviceWorker?.getRegistration())?.update().catch(() => {}); } catch {}
+  location.replace(location.pathname + '?v=' + encodeURIComponent(v) + '&t=' + Date.now() + location.hash);
+}
+async function conferirVersao(abrindo = false) {
+  const v = await versaoPublicada(); if (!v || v === APP_VERSION) { $('#novaV')?.remove(); return false; }
+  // ao abrir, troca sozinho uma única vez; com a página já em uso, só avisa para não perder o que a pessoa está fazendo
+  if (abrindo) { try { if (sessionStorage.getItem('fe_atualizou') !== v) { sessionStorage.setItem('fe_atualizou', v); await atualizarApp(v); return true; } } catch {} }
+  if (!$('#novaV')) { const e = document.createElement('div'); e.id = 'novaV'; e.setAttribute('role', 'status'); e.innerHTML = `<span>Há uma versão nova do sistema.</span><button class="btn sm">Atualizar</button>`; e.querySelector('button').onclick = () => atualizarApp(v); document.body.append(e); }
+  return true;
+}
 function registerSW() {
   if (!('serviceWorker' in navigator) || !/^https:|^http:\/\/localhost/.test(location.href)) return;
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 
 /* ---------------- Lightbox ---------------- */
@@ -4436,7 +4453,7 @@ async function gerarAlbumPDF(sync, o, onProg) {
   const hex = 'FEFF' + [...Array(sync.meta.nome.length)].map((_, i) => sync.meta.nome.charCodeAt(i).toString(16).padStart(4, '0')).join('');
   obj(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> /Lang (pt-BR) >>');
   obj(2, `<< /Type /Pages /Kids [${kids.map(n => n + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
-  obj(3, `<< /Title <${hex}> /Producer (FotoEvento) >>`);
+  obj(3, `<< /Title <${hex}> /Producer (FotoEvento ${APP_VERSION}) >>`);
   const xref = len; push(`xref\n0 ${prox}\n0000000000 65535 f \n` + Array.from({ length: prox - 1 }, (_, i) => String(offs[i + 1]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${prox} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return { blob: new Blob(parts, { type: 'application/pdf' }), paginas: kids.length, falhas };
 }
@@ -4449,7 +4466,7 @@ function livroView(box, sync) {
   function form() {
     const pv = sync.visible('previa').length;
     box.innerHTML = `<section class="card pz-sec lv-mods"><h3>Escolha o modelo</h3><p class="muted">As capas abaixo já usam o nome e a foto da sua festa.</p><div class="lv-mod-g" role="radiogroup" aria-label="Modelo do álbum">${Object.entries(LV_MODELOS).map(([k, x]) => `<button type="button" role="radio" data-mod="${k}" aria-checked="${o.modelo === k}"><canvas width="300" height="424"></canvas><b>${x.nome}</b><small>${x.desc}</small></button>`).join('')}</div></section><div class="lv"><div class="lv-prev"><canvas width="900" height="1273" aria-label="Prévia da página"></canvas><div class="lv-nav"><button class="icon-btn" data-pg="-1" aria-label="Página anterior">${ic('chevL')}</button><span id="lvPg"></span><button class="icon-btn" data-pg="1" aria-label="Próxima página">${ic('chevR')}</button></div></div>
-      <div class="pz"><section class="card pz-sec"><h3>Álbum em PDF</h3><p class="muted">Capa, folha de abertura, as páginas de cada convidado com fotos e mensagens, a lista de quem participou e a contracapa. Os vídeos entram com uma imagem.</p><div id="lvInfo" style="margin-bottom:14px"></div><button class="btn lg block" id="lvGo">${ic('download')} Baixar álbum em PDF</button></section>
+      <div class="pz"><section class="card pz-sec"><h3>Álbum em PDF</h3><p class="muted">Capa, folha de abertura, as páginas de cada convidado com fotos e mensagens, a lista de quem participou e a contracapa. Os vídeos entram com uma imagem.</p><div id="lvInfo" style="margin-bottom:14px"></div><button class="btn lg block" id="lvGo">${ic('download')} Baixar álbum em PDF</button><p class="hint" style="margin:10px 0 0">Versão ${APP_VERSION} do sistema</p></section>
       <section class="card pz-sec"><h3>Capa</h3><p class="muted">Sem uma foto aqui, usamos a capa do site.</p>
         <div class="lv-foto"><div id="lvFoto"></div><div class="row wrap-row"><label class="btn sm">${ic('upload', 16)} Escolher foto<input class="sr" type="file" accept="image/*" id="lvIn"></label>${sync.list(['previa', 'foto']).length ? `<button class="btn sm ghost" id="lvPick">${ic('images', 16)} Do álbum</button>` : ''}<button class="btn sm ghost" id="lvRm">${ic('trash', 16)} Remover</button></div></div>
         <div class="field"><label class="f" for="lvFoco">Enquadramento da foto</label><input type="range" id="lvFoco" min="0" max="100" value="${o.foco}"></div>
@@ -4485,7 +4502,7 @@ function livroView(box, sync) {
   const previa = (ms = 200) => { clearTimeout(tm); tm = setTimeout(() => mostrar().catch(e => console.warn('Prévia', e)), ms); };
   async function trocarFoto(src) { const r = await compressImage(src, 2000, .86, 850000); await setAsset(sync, 'donos', r.data); capa(); vitrineDepois(); pg = 0; previa(0); toast('Foto da capa atualizada!', 'ok'); }
   async function baixar() {
-    if (gerando) return; const b = $('#lvGo', box); gerando = true; b.disabled = true;
+    if (gerando) return; if (await conferirVersao()) return toast('Há uma versão nova do sistema. Toque em Atualizar e baixe o álbum em seguida.', 'err'); const b = $('#lvGo', box); if (gerando) return; gerando = true; b.disabled = true;
     try {
       const { blob, paginas, falhas } = await gerarAlbumPDF(sync, o, (i, t) => { if (b.isConnected) b.textContent = `Montando página ${i} de ${t}…`; }), nome = `album-${slug(sync.meta.anfitrioes || sync.meta.nome)}.pdf`, file = new File([blob], nome, { type: 'application/pdf' }), pode = navigator.canShare && navigator.canShare({ files: [file] });
       if (falhas) toast(`${plural(falhas, 'foto não pôde', 'fotos não puderam')} entrar no álbum.`, 'err');
@@ -5098,7 +5115,7 @@ function AdminAccount(sec = 'conta') {
       <div id="provOpts"></div>
       <label class="switch"><input type="checkbox" id="shAuto" ${sc.auto ? 'checked' : ''}><span class="knob"></span><span><b>Encurtar automaticamente</b><span class="d">Cria os links curtos de cada evento sozinho (com o nome dos anfitriões). Você pode personalizar depois.</span></span></label>
       <div class="row wrap-row"><button class="btn" id="shSave">${ic('check')} Salvar</button><button class="btn ghost" id="shTest">${ic('link', 16)} Testar</button></div></section>
-    <section class="card pz-sec"><h3>Aplicativo</h3><p class="muted">${isStandalone() ? 'Você está usando o sistema como app instalado.' : 'Instale para abrir como app no celular e como programa no computador.'}</p>${!isStandalone() ? `<button class="btn" data-inst>${ic('inst')} Instalar como app</button>` : ''}</section>
+    <section class="card pz-sec"><h3>Aplicativo</h3><p class="muted">Versão ${APP_VERSION}. ${isStandalone() ? 'Você está usando o sistema como app instalado.' : 'Instale para abrir como app no celular e como programa no computador.'}</p>${!isStandalone() ? `<button class="btn" data-inst>${ic('inst')} Instalar como app</button>` : ''}</section>
     <section id="secAjuda"><div class="ajuda">${[
       ['tOutro', 'Crie o evento', 'Escolha o tipo de festa. Modelo, cores, textos e desafios já vêm sugeridos.'],
       ['users', 'Envie o painel aos anfitriões', 'Em <b>Links e QR codes</b> está o link do painel deles. Por ele, enviam as fotos da prévia, personalizam o site e moderam fotos. Você define o que podem fazer.'],
@@ -5196,6 +5213,8 @@ async function route() {
   window.addEventListener('hashchange', route);
   try { navigator.storage?.persist?.(); } catch {}
   registerSW();
+  if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+  if (/^https?:/.test(location.href)) { conferirVersao(true); setInterval(() => { if (!document.hidden) conferirVersao(); }, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirVersao(); }); }
   route();
 })();
 </script>
