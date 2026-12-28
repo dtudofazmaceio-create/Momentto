@@ -702,6 +702,11 @@ button.drop{width:100%;font:inherit;font-weight:700}
 @media(max-width:620px){.ds-row{grid-template-columns:minmax(0,1fr) 42px}.ds-st{grid-row:2;padding-left:10px}}
 
 /* álbum em PDF */
+.lv-mods{max-width:1080px;margin-bottom:22px}.lv-mod-g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px}
+.lv-mod-g button{border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;min-width:0}.lv-mod-g canvas{width:100%;display:block;aspect-ratio:210/297;background:var(--soft);border-radius:3px;box-shadow:0 8px 18px -10px rgba(20,16,10,.55);outline:3px solid transparent;outline-offset:3px;transition:outline-color .15s}.lv-mod-g [aria-checked=true] canvas{outline-color:var(--accent)}.lv-mod-g b{display:block;margin-top:11px;font-size:14.5px}.lv-mod-g small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+@media(max-width:1180px){.lv-mod-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}}
+@media(max-width:620px){.lv-mod-g{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;margin:0 -18px;padding:6px 18px 12px}.lv-mod-g button{flex:0 0 132px;scroll-snap-align:center}}
+.lv-pals{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.lv-pals button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}.lv-pals [aria-pressed=true]{box-shadow:0 0 0 2px var(--accent);border-color:transparent;font-weight:600}.lv-pals span{display:flex;border-radius:99px;overflow:hidden;border:1px solid rgba(0,0,0,.14)}.lv-pals i{width:13px;height:26px}
 .lv{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:26px;align-items:start;max-width:1080px}
 .lv-prev{position:sticky;top:96px}
 .lv-prev canvas{width:100%;display:block;aspect-ratio:210/297;background:var(--soft);box-shadow:0 24px 50px -24px rgba(20,16,10,.5);border-radius:3px}
@@ -3964,21 +3969,254 @@ function sheetModal(meta, url) {
 }
 
 /* ---------------- Álbum personalizado em PDF ---------------- */
-/* A4 em pé, medidas em milímetros. Textos e molduras viram uma imagem por página; as fotos entram no PDF
-   com o arquivo original, sem recomprimir e sem cortar. */
-const LV_W = 210, LV_H = 297, LV_PX = 1988;
+/* A4 em pé, medidas em milímetros. Textos e molduras viram uma imagem por página (300 dpi); as fotos entram no PDF
+   com o arquivo original, sem recomprimir e sem cortar. Só a capa e as fotos de página inteira são recortadas. */
+const LV_W = 210, LV_H = 297, LV_PX = 2480, LV_TXT = "'DM Sans',system-ui,sans-serif", LV_COR = "'Cormorant Garamond',Georgia,serif";
 const LV_FONTES = {
-  caligrafia: { nome: 'Caligrafia', font: "'Great Vibes'", w: 400, k: 1.35 },
-  classica: { nome: 'Clássica', font: "'Cormorant Garamond'", w: 600, k: 1 },
-  site: { nome: 'Do modelo do site' },
+  modelo: { nome: 'Do modelo' },
+  caligrafia: { nome: 'Caligrafia', font: "'Great Vibes'", w: 400, k: 1.2 },
+  classica: { nome: 'Clássica', font: "'Cormorant Garamond'", w: 600, k: .95 },
+  site: { nome: 'Do site' },
 };
+const LV_TIPO = { casamento: 'atelie', noivado: 'botanico', debutante: 'heranca', aniversario: 'vibrante', formatura: 'deco', cha: 'botanico', corporativo: 'revista', outro: 'galeria' };
 function livroPadrao(m) {
-  return { titulo: '', legenda: '', dedicatoria: '', fonte: ['casamento', 'noivado', 'debutante', 'cha'].includes(m.tipo) ? 'caligrafia' : 'classica', papel: 'claro', ordem: 'chegada', porPag: 9, previa: false, original: true, foco: 35, fora: [] };
+  return { modelo: LV_TIPO[m.tipo] || 'atelie', paleta: 0, titulo: '', legenda: '', dedicatoria: '', fonte: 'modelo', ordem: 'chegada', porPag: 9, previa: false, original: true, sangria: true, abertura: true, foco: 35, fora: [] };
 }
-function livroPaleta(cor, papel) {
-  if (papel !== 'escuro') return { ...sheetPalette(cor), tint: mixRGB([252, 250, 245], hexRGB(cor), .16) };
-  let acc = hexRGB(cor); for (let i = 0; lumRGB(acc) < .22 && i < 20; i++) acc = mixRGB(acc, [255, 255, 255], .1);
-  return { acc, deep: acc, paper: mixRGB([20, 19, 22], acc, .05), ink: [246, 241, 232], muted: [190, 183, 173], line: acc, tint: mixRGB([20, 19, 22], acc, .25), escuro: true };
+/* ---- desenho: texto, materiais e ornamentos ---- */
+const lvRng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const lvClaro = c => lumRGB(c) > .36, BRANCO = [255, 255, 255], PRETO = [0, 0, 0];
+const LV_AL = ['left', 'center', 'right'], lvAl = a => LV_AL[Math.round(a * 2)];
+/** Escreve um texto que se ajusta à caixa. a: 0 esquerda, .5 centro, 1 direita. v: posição vertical dentro de h. */
+function lvTexto(ctx, t, { x, y, w, h = 0, a = .5, v = 0, f, s, linhas = 1, min = 2.6, lh = 1.1, cor }) {
+  if (!t) return y; const r = fitFont(ctx, t, f, s, w, linhas, min, lh); ctx.font = f(r.size);
+  r.lines.forEach((l, i) => { const p = r.lines[i + 1]; if (p && / &$/.test(l) && ctx.measureText('& ' + p).width <= w) { r.lines[i] = l.slice(0, -2); r.lines[i + 1] = '& ' + p; } }); // o & acompanha o segundo nome
+  ctx.fillStyle = Array.isArray(cor) ? rgbCss(cor) : cor; ctx.textAlign = lvAl(a);
+  let yy = y + Math.max(0, h - r.lines.length * r.lh) * v; r.lines.forEach(l => { ctx.fillText(l, x + w * a, yy + r.lh * .78, w); yy += r.lh; }); ctx.textAlign = 'center'; return yy;
+}
+const lvTile = {};
+/** Texturas geradas uma vez: tecido de linho, couro e papel kraft. */
+function lvTextura(ctx, tipo, forca = 1, X = 0, Y = 0, W = LV_W, H = LV_H) {
+  if (!lvTile[tipo]) {
+    const n = 480, c = document.createElement('canvas'), R = lvRng(7); c.width = c.height = n; const x = c.getContext('2d');
+    if (tipo === 'linho') for (let k = 0; k < 2; k++) for (let i = 0; i < n; i += 2) { let p = 0; while (p < n) { const L = 20 + R() * 90; x.fillStyle = R() < .5 ? `rgba(0,0,0,${.03 + R() * .1})` : `rgba(255,255,255,${.03 + R() * .1})`; k ? x.fillRect(i, p, 1 + R(), L) : x.fillRect(p, i, L, 1 + R()); p += L; } }
+    if (tipo === 'couro') for (let i = 0; i < 5200; i++) { const a = R() * n, b = R() * n, r = 2 + R() * 4; for (const [dx, dy] of [[0, 0], [n, 0], [0, n], [-n, 0], [0, -n]]) { x.strokeStyle = 'rgba(0,0,0,.09)'; x.beginPath(); x.arc(a + dx, b + dy, r, 0, 7); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.05)'; x.beginPath(); x.arc(a + dx + 1, b + dy + 1, r, 0, 7); x.stroke(); } }
+    if (tipo === 'papel') for (let i = 0; i < 2600; i++) { x.strokeStyle = R() < .55 ? `rgba(70,45,20,${.03 + R() * .08})` : `rgba(255,255,255,${.05 + R() * .12})`; x.lineWidth = .6 + R(); const a = R() * n, b = R() * n, g = R() * 7, L = 3 + R() * 14; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(g) * L + R() * 6, b + Math.sin(g) * L, a + Math.cos(g + .4) * L * 1.6, b + Math.sin(g + .4) * L * 1.6); x.stroke(); }
+    lvTile[tipo] = c;
+  }
+  const e = tipo === 'papel' ? .15 : .105; ctx.save(); ctx.globalAlpha = forca; ctx.beginPath(); ctx.rect(X, Y, W, H); ctx.clip(); ctx.translate(X, Y); ctx.scale(e, e); ctx.fillStyle = ctx.createPattern(lvTile[tipo], 'repeat'); ctx.fillRect(0, 0, W / e, H / e); ctx.restore();
+}
+/** Brilho metálico da estampa a quente. */
+function lvFoil(ctx, cor, x0 = 20, y0 = 20, x1 = 190, y1 = 277) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1), cl = mixRGB(cor, BRANCO, .34), es = mixRGB(cor, PRETO, .14); [cor, cl, cor, es, cor, cl, cor].forEach((c, i) => g.addColorStop(i / 6, rgbCss(c))); return g;
+}
+function lvCobrir(ctx, im, x, y, w, h, kx = .5, ky = .35) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, r = Math.max(w / iw, h / ih); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x - (iw * r - w) * kx, y - (ih * r - h) * ky, iw * r, ih * r); }
+const lvIniciais = t => t.split(/\s*(?:&|\+|\be\b)\s*/i).map(s => (s.trim().match(/[\p{L}\d]/u) || [''])[0]).filter(Boolean).slice(0, 2).join(' & ').toUpperCase();
+/** Foto da capa dentro de um recorte; sem foto, entra o monograma. */
+function lvFotoCapa(c, forma, x, y, w, h, fundo, tinta) {
+  const { ctx, foto, o, tit, F } = c; ctx.save(); forma(); ctx.clip(); ctx.fillStyle = rgbCss(fundo); ctx.fillRect(x, y, w, h);
+  if (foto) { const r = Math.max(w / foto.naturalWidth, h / foto.naturalHeight), k = o.foco / 100, larga = foto.naturalWidth * r > w + .5; lvCobrir(ctx, foto, x, y, w, h, larga ? k : .5, k); }
+  else lvTexto(ctx, lvIniciais(tit), { x: x + w * .1, y, w: w * .8, h, v: .5, f: s => `${F.est || ''} ${F.w} ${s}px ${F.font},serif`, s: Math.min(w, h) * .42, cor: tinta });
+  ctx.restore();
+}
+const lvRet = (ctx, x, y, w, h) => () => { ctx.beginPath(); ctx.rect(x, y, w, h); };
+const lvArco = (ctx, x, y, w, h) => () => { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + w / 2); ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); };
+const lvLinha = (ctx, x0, y0, x1, y1, cor, l = .25) => { ctx.strokeStyle = cor; ctx.lineWidth = l; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+/** Arabesco de canto, em traço único */
+function lvArabesco(ctx, x, y, sx, sy, s, cor, l = .42) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx * s, sy * s); ctx.strokeStyle = ctx.fillStyle = cor; ctx.lineWidth = l / s; ctx.lineCap = 'round';
+  const esp = (cx, cy, r, a0, voltas, dir) => { ctx.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60, a = a0 + dir * t * voltas * 6.283, q = r * (1 - t * .86); ctx.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } ctx.stroke(); const a = a0 + dir * voltas * 6.283; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * .14, cy + Math.sin(a) * r * .14, r * .13, 0, 7); ctx.fill(); };
+  const gota = (gx, gy, a, t) => { ctx.save(); ctx.translate(gx, gy); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(t * .35, -t * .3, t * .8, -t * .18, t, 0); ctx.bezierCurveTo(t * .8, t * .18, t * .35, t * .3, 0, 0); ctx.fill(); ctx.restore(); };
+  for (const e of [0, 1]) { ctx.save(); if (e) { ctx.transform(0, 1, 1, 0, 0, 0); }
+    ctx.beginPath(); ctx.moveTo(2, 2); ctx.bezierCurveTo(6, 9, 14, 9.5, 19, 5); ctx.stroke(); esp(21.4, 8, 3.8, -2.25, 1.35, 1);
+    ctx.beginPath(); ctx.moveTo(17, 6.6); ctx.bezierCurveTo(24, 1, 31, 1.4, 36, 3.6); ctx.stroke(); esp(37.2, 6, 2.6, -1.9, 1.25, 1);
+    ctx.beginPath(); ctx.moveTo(33, 2.4); ctx.bezierCurveTo(39, .6, 45, 1, 52, 1.4); ctx.stroke(); gota(52, 1.4, 0, 4.6); gota(10.5, 8.3, .9, 4.4); gota(28, 1.9, -.5, 3.4); gota(13, 7.8, -1, 3); ctx.restore(); }
+  gota(3, 3, Math.PI / 4, 8.5); ctx.beginPath(); ctx.arc(13.4, 13.4, .9, 0, 7); ctx.fill(); ctx.restore();
+}
+/** Floreio central, simétrico */
+function lvFloreio(ctx, cx, cy, s, cor, l = .3) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.strokeStyle = ctx.fillStyle = cor; ctx.lineWidth = l / s; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) { ctx.save(); ctx.scale(d, 1); ctx.beginPath(); ctx.moveTo(2, 0); ctx.bezierCurveTo(6, -4, 11, -3, 12, 0); ctx.bezierCurveTo(12.6, 2.4, 9, 3, 8.8, .8); ctx.stroke(); ctx.beginPath(); ctx.moveTo(10.6, -1.8); ctx.bezierCurveTo(16, -3.6, 20, 2, 29, 0); ctx.stroke(); ctx.beginPath(); ctx.arc(29.6, 0, .5, 0, 7); ctx.fill(); ctx.restore(); }
+  diamond(ctx, 0, 0, 1.3); ctx.restore();
+}
+/** Ramo desenhado em camadas translúcidas, como aquarela. tipo: eucalipto, oliva ou samambaia */
+function lvRamo(ctx, x, y, ang, len, tipo, cor, seed, curva = .25) {
+  const R = lvRng(seed), P = t => { const a = ang + curva * t; return [x + Math.cos(a) * len * t, y + Math.sin(a) * len * t]; };
+  ctx.save(); ctx.strokeStyle = rgbCss(mixRGB(cor, PRETO, .2), .8); ctx.lineWidth = len * .006; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i <= 20; i++) ctx.lineTo(...P(i / 20)); ctx.stroke();
+  const n = tipo === 'samambaia' ? 24 : tipo === 'oliva' ? 13 : 10;
+  for (let i = 1; i <= n; i++) {
+    const t = .1 + .9 * i / n, [px, py] = P(t), base = ang + curva * t * 2, lados = i === n ? [0] : tipo === 'oliva' ? [i % 2 ? 1 : -1] : [1, -1];
+    for (const d of lados) {
+      const f = tipo === 'samambaia' ? .24 * Math.sin(Math.PI * (.12 + t * .84)) : tipo === 'oliva' ? .25 * (1 - t * .35) : .17 * (1.1 - t * .55), L = len * f * (.9 + R() * .2), W = L * (tipo === 'samambaia' ? .2 : tipo === 'oliva' ? .27 : .84), a = base + d * (tipo === 'samambaia' ? 1.05 : tipo === 'oliva' ? .62 : .95) + (R() - .5) * .2, tom = mixRGB(cor, R() < .5 ? BRANCO : [190, 200, 150], R() * .38);
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a); const folha = (w2, w3) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(L * .25, -w2, L * .75, -w2 * .9, L, 0); ctx.bezierCurveTo(L * .75, w3 * .9, L * .25, w3, 0, 0); ctx.fill(); };
+      ctx.fillStyle = rgbCss(tom, .74); folha(W * .66, W * .66); ctx.fillStyle = rgbCss(mixRGB(tom, PRETO, .22), .24); folha(0, W * .66); ctx.strokeStyle = rgbCss(mixRGB(tom, BRANCO, .55), .7); ctx.lineWidth = L * .012; ctx.beginPath(); ctx.moveTo(L * .06, 0); ctx.lineTo(L * .88, 0); ctx.stroke(); ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+function lvFlor(ctx, x, y, r, cor, seed) {
+  const R = lvRng(seed); ctx.save(); ctx.translate(x, y); ctx.rotate(R() * 6);
+  for (let k = 0; k < 3; k++) { const n = [7, 6, 5][k], q = r * [1, .74, .48][k], tom = mixRGB(cor, k ? PRETO : BRANCO, [.3, .02, .1][k]); for (let i = 0; i < n; i++) { ctx.save(); ctx.rotate(i / n * 6.283 + k * .5 + R() * .1); ctx.fillStyle = rgbCss(mixRGB(tom, BRANCO, R() * .22), .84); ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(q * .3, -q * .62, q * 1.02, -q * .56, q, 0); ctx.bezierCurveTo(q * 1.02, q * .56, q * .3, q * .62, 0, 0); ctx.fill(); ctx.strokeStyle = rgbCss(mixRGB(cor, PRETO, .3), .16); ctx.lineWidth = r * .014; ctx.stroke(); ctx.restore(); } }
+  for (let i = 0; i < 16; i++) { const a = R() * 7, q = R() * r * .19; ctx.fillStyle = rgbCss([204, 160, 82], .92); ctx.beginPath(); ctx.arc(Math.cos(a) * q, Math.sin(a) * q, r * .032, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+/** Arranjo de folhas e flores apontando para "ang" */
+function lvArranjo(ctx, x, y, ang, s, pal, seed, flores = 3) {
+  const v = pal.folha, w = mixRGB(v, [120, 140, 150], .35);
+  lvRamo(ctx, x, y, ang - .62, s * .94, 'samambaia', mixRGB(v, BRANCO, .25), seed + 1, -.25); lvRamo(ctx, x, y, ang + .66, s * .92, 'oliva', w, seed + 2, .3); lvRamo(ctx, x, y, ang + .06, s * 1.06, 'eucalipto', mixRGB(w, BRANCO, .16), seed + 3, .2); lvRamo(ctx, x, y, ang - 1.12, s * .66, 'oliva', v, seed + 4, -.2); lvRamo(ctx, x, y, ang + 1.16, s * .62, 'eucalipto', v, seed + 5, .2);
+  const c = Math.cos(ang), n = Math.sin(ang);
+  if (flores > 2) lvFlor(ctx, x + c * s * .3 - n * s * .15, y + n * s * .3 + c * s * .15, s * .13, mixRGB(pal.flor, BRANCO, .35), seed + 7); if (flores > 1) lvFlor(ctx, x + c * s * .2 + n * s * .19, y + n * s * .2 - c * s * .19, s * .15, mixRGB(pal.flor, BRANCO, .12), seed + 8); if (flores) lvFlor(ctx, x + c * s * .06, y + n * s * .06, s * .2, pal.flor, seed + 6);
+}
+function lvRaios(ctx, cx, cy, r0, r1, a0, a1, n, cor, l) { ctx.strokeStyle = cor; ctx.lineWidth = l; ctx.beginPath(); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); } ctx.stroke(); }
+/** Moldura déco: linhas paralelas com cantos em degrau */
+function lvDegrau(ctx, m, d, cor, l) { ctx.strokeStyle = cor; ctx.lineWidth = l; const x0 = m, y0 = m, x1 = LV_W - m, y1 = LV_H - m, e = d / 2; ctx.beginPath(); [[x0 + d, y0], [x1 - d, y0], [x1 - d, y0 + e], [x1 - e, y0 + e], [x1 - e, y0 + d], [x1, y0 + d], [x1, y1 - d], [x1 - e, y1 - d], [x1 - e, y1 - e], [x1 - d, y1 - e], [x1 - d, y1], [x0 + d, y1], [x0 + d, y1 - e], [x0 + e, y1 - e], [x0 + e, y1 - d], [x0, y1 - d], [x0, y0 + d], [x0 + e, y0 + d], [x0 + e, y0 + e], [x0 + d, y0 + e]].forEach(p => ctx.lineTo(...p)); ctx.closePath(); ctx.stroke(); }
+function lvLeque(ctx, cx, cy, r, cor, l = .3, baixo = 1) { const a0 = baixo > 0 ? Math.PI : 0, a1 = a0 + Math.PI; ctx.strokeStyle = cor; ctx.lineWidth = l; for (const k of [1, .82, .4]) { ctx.beginPath(); ctx.arc(cx, cy, r * k, a0, a1); ctx.stroke(); } lvRaios(ctx, cx, cy, r * .4, r * .82, a0, a1, 14, cor, l); lvRaios(ctx, cx, cy, 0, r * .4, a0, a1, 6, cor, l); }
+function lvFita(ctx, x, y, w, ang, cor, seed) { const R = lvRng(seed), h = 8.4; ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2); for (let i = 1; i <= 7; i++) ctx.lineTo(w / 2 + (i % 2 ? -.8 : 0) - R() * .3, -h / 2 + h * i / 7); ctx.lineTo(-w / 2, h / 2); for (let i = 6; i >= 0; i--) ctx.lineTo(-w / 2 + (i % 2 ? .8 : 0), -h / 2 + h * i / 7); ctx.closePath(); ctx.fillStyle = rgbCss(cor, .74); ctx.fill(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.26)'; for (let i = -w; i < w; i += 3.4) { ctx.beginPath(); ctx.moveTo(i, -h); ctx.lineTo(i + 1.4, -h); ctx.lineTo(i + 1.4 + h, h); ctx.lineTo(i + h, h); ctx.fill(); } ctx.restore(); }
+const lvSombra = (ctx, u, b, y, a) => { ctx.shadowColor = `rgba(20,14,8,${a})`; ctx.shadowBlur = b * u; ctx.shadowOffsetY = y * u; };
+function lvFormas(ctx, cs, seed, n, livre) { const R = lvRng(seed); for (let i = 0, k = 0; i < n && k < 400; k++) { const x = R() * LV_W, y = R() * LV_H, s = 3 + R() * 5; if (livre(x, y)) continue; i++; ctx.save(); ctx.translate(x, y); ctx.rotate(R() * 6); const c = rgbCss(cs[i % cs.length]); ctx.fillStyle = ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); switch (i % 5) { case 0: ctx.arc(0, 0, s * .4, 0, 7); ctx.fill(); break; case 1: ctx.arc(0, 0, s * .6, 0, Math.PI); ctx.stroke(); break; case 2: ctx.moveTo(-s, 0); ctx.quadraticCurveTo(-s / 2, -s, 0, 0); ctx.quadraticCurveTo(s / 2, s, s, 0); ctx.stroke(); break; case 3: ctx.moveTo(0, -s * .6); ctx.lineTo(s * .6, s * .5); ctx.lineTo(-s * .6, s * .5); ctx.closePath(); ctx.fill(); break; default: ctx.moveTo(-s * .5, 0); ctx.lineTo(s * .5, 0); ctx.moveTo(0, -s * .5); ctx.lineTo(0, s * .5); ctx.stroke(); } ctx.restore(); } }
+
+/* ---- os modelos ----
+   geo: onde ficam texto e fotos na página do convidado (mm). antes=true: nome e mensagem acima das fotos.
+   material: capa e contracapa; capa: composição da capa; fundo: papel das páginas; cab: nome do convidado; quadro: moldura das fotos (b = largura). */
+const LV_OURO = [205, 170, 104];
+const LV_MODELOS = {
+  atelie: {
+    nome: 'Ateliê', desc: 'Capa em linho com foto embutida e muito espaço em branco',
+    F: { font: "'Italiana'", w: 400, k: 1 }, msg: s => `italic 500 ${s}px ${LV_COR}`, k: 1, sangria: true, esq: true, b: 0,
+    pals: [['Areia', [206, 196, 179], [58, 44, 30]], ['Sálvia', [139, 151, 132], [250, 246, 236]], ['Azul-noite', [38, 51, 72], [226, 205, 164]], ['Vinho', [92, 36, 46], [232, 206, 174]]],
+    pal: (capa, foil) => ({ capa, foil, paper: [255, 254, 252], ink: [38, 34, 32], muted: [112, 104, 97], acc: lvClaro(capa) || lumRGB(capa) > .2 ? mixRGB(capa, PRETO, .42) : capa, tint: mixRGB(capa, BRANCO, .72) }),
+    geo: { topo: 24, base: 262, antes: false, nx: 22, nw: 60, tx: 90, tw: 98, ta: 0, px: 22, pw: 166, ax: 0, gap: 3.4, min: 25, solo: { x: 40, w: 132, a: 0 } },
+    material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); lvTextura(ctx, 'linho', .72); const g = ctx.createLinearGradient(0, 0, 16, 0); g.addColorStop(0, 'rgba(0,0,0,.2)'); g.addColorStop(.55, 'rgba(255,255,255,.1)'); g.addColorStop(.72, 'rgba(0,0,0,.24)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 297); },
+    capa(c) {
+      const { ctx, pal, tit, leg, dl, u } = c, x = 54, y = 42, w = 108, h = 136; this.material(c);
+      ctx.fillStyle = rgbCss(mixRGB(pal.capa, PRETO, .3)); ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); ctx.fillStyle = rgbCss(mixRGB(pal.capa, BRANCO, .3)); ctx.fillRect(x - 1, y - 1, w + 2.6, h + 2.6);
+      lvFotoCapa(c, lvRet(ctx, x, y, w, h), x, y, w, h, pal.tint, pal.acc); const s = ctx.createLinearGradient(0, y, 0, y + 5); s.addColorStop(0, 'rgba(0,0,0,.3)'); s.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = s; ctx.fillRect(x, y, w, 5);
+      const f = lvFoil(ctx, pal.foil); lvTexto(ctx, tit, { x: 28, y: 192, w: 160, h: 40, v: .5, f: c.fNome, s: 20, linhas: 2, min: 8, lh: 1.08, cor: f }); lvTexto(ctx, leg, { x: 38, y: 240, w: 140, f: s => `600 ${s}px ${LV_COR}`, s: 7, cor: f }); lvTexto(ctx, dl, { x: 38, y: 250.5, w: 140, f: s => `600 ${s}px ${LV_COR}`, s: 5.6, cor: f });
+    },
+    fundo() {},
+    cab(c, p) { const { ctx, pal } = c, y = p.txY; lvLinha(ctx, 22, y - 1, 34, y - 1, rgbCss(pal.acc), .5); const e = lvTexto(ctx, c.nome, { x: 22, y: y + 2, w: 60, a: 0, f: c.fNome, s: 9.4, linhas: 2, min: 5.4, lh: 1.08, cor: pal.ink }); lvTexto(ctx, c.info, { x: 22, y: e + 1.6, w: 60, a: 0, f: c.fMini, s: 3.3, linhas: 2, lh: 1.4, cor: pal.muted }); },
+  },
+  revista: {
+    nome: 'Revista', desc: 'Capa de foto inteira, título monumental e páginas editoriais',
+    F: { font: "'Bodoni Moda'", w: 500, k: 1.05 }, msg: s => `italic 700 ${s * .8}px 'Playfair Display',Georgia,serif`, k: .94, sangria: true, esq: true, b: 0,
+    pals: [['Branco', [250, 249, 247], [178, 34, 41]], ['Preto', [18, 18, 20], [236, 226, 206]], ['Rosé', [247, 234, 229], [158, 66, 76]], ['Azul', [235, 240, 244], [28, 68, 120]]],
+    pal: (paper, acc) => { const cl = lvClaro(paper); return { capa: cl ? acc : paper, foil: cl ? [255, 255, 255] : acc, paper, ink: cl ? [18, 18, 20] : [245, 241, 233], muted: cl ? [96, 92, 90] : [178, 172, 162], acc, tint: mixRGB(paper, acc, .22) }; },
+    geo: { topo: 70, base: 277, antes: true, tx: 40, tw: 150, ta: 0, px: 14, pw: 196, ax: 1, gap: 2, solo: { x: 40, w: 150, a: 0 } },
+    material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); },
+    capa(c) {
+      const { ctx, pal, tit, leg, dl, foto } = c; this.material(c); lvFotoCapa(c, lvRet(ctx, 0, 0, 210, 297), 0, 0, 210, 297, pal.capa, mixRGB(pal.capa, pal.foil, .5));
+      if (foto) { let g = ctx.createLinearGradient(0, 0, 0, 105); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 210, 105); g = ctx.createLinearGradient(0, 200, 0, 297); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.74)'); ctx.fillStyle = g; ctx.fillRect(0, 200, 210, 97); }
+      const b = foto ? BRANCO : lvClaro(pal.capa) ? pal.ink : BRANCO, partes = tit.split(/\s*(&|\+|\be\b)\s*/i).filter(Boolean);
+      // o nome ocupa a largura toda, como o título de uma revista
+      if (partes.length === 3) { ctx.font = c.fNome(40); const w1 = ctx.measureText(partes[0]).width, w2 = ctx.measureText('& ' + partes[2]).width, s = Math.min(42, 40 * 182 / Math.max(w1, w2)); lvTexto(ctx, partes[0], { x: 14, y: 8, w: 182, a: 0, f: c.fNome, s, cor: b }); lvTexto(ctx, '& ' + partes[2], { x: 14, y: 8 + s * .9, w: 182, a: 1, f: c.fNome, s, cor: b }); }
+      else { ctx.font = c.fNome(40); lvTexto(ctx, tit, { x: 14, y: 10, w: 182, a: 0, f: c.fNome, s: Math.min(58, 40 * 182 / ctx.measureText(tit).width < 26 ? 34 : 40 * 182 / ctx.measureText(tit).width), linhas: 3, min: 13, lh: .98, cor: b }); }
+      lvLinha(ctx, 14, 262, 196, 262, rgbCss(b, .8), .3); lvTexto(ctx, leg, { x: 14, y: 266, w: 100, a: 0, f: s => `italic 700 ${s}px 'Playfair Display',serif`, s: 7.4, linhas: 2, min: 4.6, cor: b }); lvTexto(ctx, dl, { x: 120, y: 267, w: 76, a: 1, f: c.fMini, s: 3.9, linhas: 2, lh: 1.4, cor: b });
+    },
+    fundo(c) { const { ctx, pal } = c; lvLinha(ctx, 14, 14, 196, 14, rgbCss(pal.ink), .3); lvTexto(ctx, c.tit, { x: 14, y: 16.4, w: 90, a: 0, f: c.fMini, s: 3, cor: pal.muted }); lvTexto(ctx, c.leg === c.tit ? '' : c.leg, { x: 106, y: 16.4, w: 90, a: 1, f: c.fMini, s: 3, cor: pal.muted }); },
+    cab(c, p) { const { ctx, pal } = c; ctx.font = c.fNome(40); const s1 = 40 * 176 / ctx.measureText(c.nome).width, duas = s1 < 15; lvTexto(ctx, c.nome, { x: 13, y: 26, w: 182, h: 34, v: 1, a: 0, f: c.fNome, s: duas ? 16.5 : Math.min(34, s1), linhas: duas ? 2 : 1, min: 7, lh: 1, cor: pal.ink }); ctx.fillStyle = rgbCss(pal.acc); ctx.fillRect(14, 66.4, 18, 1.1); lvTexto(ctx, c.info, { x: 40, y: 65, w: 150, a: 0, f: c.fMini, s: 3.3, cor: pal.muted }); },
+    recuo: 7,
+  },
+  heranca: {
+    nome: 'Herança', desc: 'Capa em couro com gravação dourada, medalhão e cantoneiras',
+    F: { font: "'Pinyon Script'", w: 400, k: 1.42 }, msg: s => `italic 500 ${s}px ${LV_COR}`, k: 1, sangria: true, b: 0, cantos: true, filete: true,
+    pals: [['Bordô', [74, 20, 30], LV_OURO], ['Azul-marinho', [22, 34, 62], LV_OURO], ['Verde inglês', [20, 50, 40], LV_OURO], ['Rosa-antigo', [196, 148, 144], [255, 246, 232]]],
+    pal: (capa, foil) => ({ capa, foil, paper: [252, 248, 239], ink: [46, 32, 26], muted: [122, 102, 82], acc: lumRGB(capa) > .2 ? mixRGB(capa, PRETO, .4) : capa, fio: [184, 146, 82], tint: [240, 230, 212] }),
+    geo: { topo: 70, base: 262, antes: true, tx: 32, tw: 146, ta: .5, px: 25, pw: 160, ax: .5, gap: 6, solo: { x: 38, w: 134, a: .5 } },
+    material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); lvTextura(ctx, 'couro'); const g = ctx.createRadialGradient(105, 130, 40, 105, 148, 200); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,.34)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 210, 297); const f = lvFoil(ctx, pal.foil); ctx.strokeStyle = f; ctx.lineWidth = 1; ctx.strokeRect(9, 9, 192, 279); ctx.lineWidth = .3; ctx.strokeRect(11.4, 11.4, 187.2, 274.2); [[14, 14, 1, 1], [196, 14, -1, 1], [14, 283, 1, -1], [196, 283, -1, -1]].forEach(k => lvArabesco(ctx, ...k, 1.02, f)); },
+    capa(c) {
+      const { ctx, pal, tit, leg, dl } = c, cx = 105, cy = 112, rx = 47, ry = 60; this.material(c); const f = lvFoil(ctx, pal.foil), ov = k => { ctx.beginPath(); ctx.ellipse(cx, cy, rx + k, ry + k, 0, 0, 7); };
+      ctx.fillStyle = f; ov(4.4); ctx.fill(); ctx.fillStyle = rgbCss(mixRGB(pal.capa, PRETO, .3)); ov(2.4); ctx.fill(); ctx.fillStyle = f; ov(1.3); ctx.fill(); lvFotoCapa(c, () => ov(0), cx - rx, cy - ry, rx * 2, ry * 2, pal.tint, pal.acc);
+      for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283; ctx.fillStyle = f; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (rx + 7), cy + Math.sin(a) * (ry + 7), .55, 0, 7); ctx.fill(); }
+      lvTexto(ctx, tit, { x: 27, y: 186, w: 156, h: 42, v: .5, f: c.fNome, s: 18, linhas: 2, min: 9, lh: 1.05, cor: f }); lvFloreio(ctx, cx, 234, .95, f); lvTexto(ctx, leg, { x: 45, y: 241, w: 120, f: s => `600 ${s}px ${LV_COR}`, s: 6.4, cor: f }); lvTexto(ctx, dl, { x: 50, y: 250, w: 110, f: s => `500 ${s}px ${LV_COR}`, s: 5, min: 3.4, cor: f });
+    },
+    fundo(c) { const { ctx, pal } = c, f = rgbCss(pal.fio); ctx.strokeStyle = f; ctx.lineWidth = .5; ctx.strokeRect(9, 9, 192, 279); ctx.lineWidth = .2; ctx.strokeRect(11, 11, 188, 275); [[13, 13, 1, 1], [197, 13, -1, 1], [13, 284, 1, -1], [197, 284, -1, -1]].forEach(k => lvArabesco(ctx, ...k, .5, f, .26)); },
+    cab(c) { const { ctx, pal } = c; lvTexto(ctx, c.nome, { x: 36, y: 25, w: 138, h: 22, v: .5, f: c.fNome, s: 13.5, min: 4.4, lh: 1.2, cor: pal.acc }); lvTexto(ctx, c.info, { x: 40, y: 49, w: 130, f: s => `italic 500 ${s}px ${LV_COR}`, s: 4.9, cor: pal.muted }); lvFloreio(ctx, 105, 60.5, .72, rgbCss(pal.fio)); },
+  },
+  botanico: {
+    nome: 'Botânico', desc: 'Folhagens e flores em aquarela ao redor de um arco',
+    F: { font: "'Cormorant Garamond'", w: 500, est: 'italic', k: 1.12 }, msg: s => `italic 500 ${s}px ${LV_COR}`, k: 1, sangria: true, b: 0,
+    pals: [['Eucalipto', [92, 122, 100], [226, 170, 160]], ['Oliva', [120, 124, 72], [244, 226, 196]], ['Lavanda', [98, 112, 132], [186, 164, 206]], ['Outono', [140, 104, 66], [208, 112, 78]]],
+    pal: (folha, flor) => ({ folha, flor, capa: [253, 252, 248], paper: [254, 253, 250], ink: mixRGB(folha, PRETO, .62), muted: mixRGB(folha, [60, 60, 60], .55), acc: mixRGB(folha, PRETO, .25), foil: mixRGB(folha, PRETO, .5), tint: mixRGB(folha, BRANCO, .8) }),
+    geo: { topo: 70, base: 262, antes: true, tx: 34, tw: 142, ta: .5, px: 24, pw: 162, ax: .5, gap: 4, solo: { x: 38, w: 134, a: .5 } },
+    material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); const g = ctx.createRadialGradient(105, 120, 30, 105, 140, 190); g.addColorStop(0, rgbCss(pal.flor, .03)); g.addColorStop(1, rgbCss(pal.folha, .16)); ctx.fillStyle = g; ctx.fillRect(0, 0, 210, 297); },
+    capa(c) {
+      const { ctx, pal, tit, leg, dl } = c, x = 46, y = 26, w = 118, h = 156; this.material(c); lvArranjo(ctx, 158, 60, -.75, 62, pal, 40, 0); lvArranjo(ctx, 50, 150, 2.5, 56, pal, 60, 0);
+      ctx.strokeStyle = rgbCss(pal.acc, .7); ctx.lineWidth = .35; lvArco(ctx, x - 3.4, y - 3.4, w + 6.8, h + 6.8)(); ctx.stroke(); lvFotoCapa(c, lvArco(ctx, x, y, w, h), x, y, w, h, pal.tint, pal.acc);
+      lvArranjo(ctx, 50, 163, 2.9, 44, pal, 11, 3); lvArranjo(ctx, 163, 66, -.5, 36, pal, 23, 2);
+      lvTexto(ctx, tit, { x: 24, y: 195, w: 162, h: 42, v: .5, f: c.fNome, s: 21, linhas: 2, min: 9, lh: 1, cor: pal.ink }); lvTexto(ctx, leg, { x: 35, y: 244, w: 140, f: s => `600 ${s}px ${LV_COR}`, s: 6.4, cor: pal.muted }); lvTexto(ctx, dl, { x: 35, y: 253.5, w: 140, f: s => `500 ${s}px ${LV_COR}`, s: 5.2, cor: pal.muted });
+    },
+    fundo(c) { const { ctx, pal, pg } = c, par = (pg.num || 0) % 2, s = pg.num || 1; ctx.save(); ctx.globalAlpha = .92; if (par) { lvArranjo(ctx, 6, 6, .78, 40, pal, 100 + s * 9, 2); lvArranjo(ctx, 207, 293, -2.36, 30, pal, 130 + s * 9, 1); } else { lvArranjo(ctx, 204, 6, 2.36, 40, pal, 160 + s * 9, 2); lvArranjo(ctx, 3, 293, -.78, 30, pal, 190 + s * 9, 1); } ctx.restore(); },
+    cab(c) { const { ctx, pal } = c; lvTexto(ctx, c.nome, { x: 48, y: 24, w: 114, h: 20, v: .5, f: c.fNome, s: 14.5, min: 4.6, lh: 1.1, cor: pal.ink }); lvTexto(ctx, c.info, { x: 45, y: 45.5, w: 120, f: s => `500 ${s}px ${LV_COR}`, s: 4.8, cor: pal.muted }); lvRamo(ctx, 104.6, 59, .04, 20, 'oliva', pal.folha, 5, .06); lvRamo(ctx, 105.4, 59, Math.PI - .04, 20, 'oliva', pal.folha, 6, -.06); },
+  },
+  deco: {
+    nome: 'Déco', desc: 'Geometria dourada dos anos 20 sobre fundo escuro',
+    F: { font: "'Limelight'", w: 400, k: .92 }, msg: s => `italic 500 ${s}px ${LV_COR}`, k: 1.02, sangria: true, b: 0, filete: true, escuro: true,
+    pals: [['Ônix', [20, 20, 24], [214, 178, 106]], ['Esmeralda', [10, 48, 44], [220, 186, 118]], ['Safira', [16, 28, 62], [222, 190, 128]], ['Marfim', [246, 240, 226], [148, 108, 46]]],
+    pal: (capa, foil) => { const cl = lvClaro(capa); return { capa, foil, paper: capa, ink: cl ? [44, 34, 24] : [246, 238, 220], muted: cl ? [112, 92, 64] : mixRGB(foil, BRANCO, .3), acc: foil, fio: foil, tint: mixRGB(capa, foil, .2) }; },
+    geo: { topo: 72, base: 262, antes: true, tx: 32, tw: 146, ta: .5, px: 25, pw: 160, ax: .5, gap: 5, solo: { x: 38, w: 134, a: .5 } },
+    material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); const f = lvFoil(ctx, pal.foil); lvDegrau(ctx, 8, 14, f, .9); lvDegrau(ctx, 10.6, 14, f, .3); lvDegrau(ctx, 12.4, 14, f, .3); },
+    capa(c) {
+      const { ctx, pal, tit, leg, dl } = c; this.material(c); const f = lvFoil(ctx, pal.foil), degr = k => { const a = 57 - k, b = 153 + k, t = 38 - k, p = 172 + k; ctx.beginPath(); [[a, p], [a, t + 28], [a + 10, t + 28], [a + 10, t + 14], [a + 22, t + 14], [a + 22, t], [b - 22, t], [b - 22, t + 14], [b - 10, t + 14], [b - 10, t + 28], [b, t + 28], [b, p]].forEach(q => ctx.lineTo(...q)); ctx.closePath(); };
+      ctx.save(); ctx.beginPath(); ctx.rect(15.6, 22, 178.8, 153); ctx.clip(); lvRaios(ctx, 105, 175, 40, 220, Math.PI, Math.PI * 2, 48, f, .3); ctx.restore(); ctx.fillStyle = rgbCss(pal.capa); degr(6); ctx.fill(); ctx.strokeStyle = f; ctx.lineWidth = .9; degr(4.6); ctx.stroke(); ctx.lineWidth = .3; degr(2.4); ctx.stroke(); lvFotoCapa(c, () => degr(0), 57, 38, 96, 134, pal.tint, pal.acc);
+      lvLinha(ctx, 20, 177, 190, 177, f, .9); lvLinha(ctx, 20, 179, 190, 179, f, .3); lvTexto(ctx, tit, { x: 24, y: 185, w: 162, h: 40, v: .5, f: c.fNome, s: 19, linhas: 2, min: 8, lh: 1.12, cor: f }); lvLeque(ctx, 105, 240, 9, f, .32); lvLinha(ctx, 40, 240, 94, 240, f, .3); lvLinha(ctx, 116, 240, 170, 240, f, .3);
+      lvTexto(ctx, leg, { x: 40, y: 245, w: 130, f: s => `600 ${s}px ${LV_COR}`, s: 6.6, cor: f }); lvTexto(ctx, dl, { x: 40, y: 254, w: 130, f: s => `500 ${s}px ${LV_COR}`, s: 5.2, min: 3.4, cor: f });
+    },
+    fundo(c) { const { ctx, pal } = c, f = rgbCss(pal.foil, .85); lvDegrau(ctx, 8, 11, f, .5); lvDegrau(ctx, 9.8, 11, f, .2); },
+    cab(c) { const { ctx, pal } = c; lvLeque(ctx, 105, 27, 7.6, rgbCss(pal.foil), .26); lvLinha(ctx, 34, 27, 95, 27, rgbCss(pal.foil), .26); lvLinha(ctx, 115, 27, 176, 27, rgbCss(pal.foil), .26); lvTexto(ctx, c.nome, { x: 30, y: 31, w: 150, h: 19, v: .5, f: c.fNome, s: 12.5, min: 6, cor: pal.acc }); lvTexto(ctx, c.info, { x: 40, y: 51.5, w: 130, f: s => `500 ${s}px ${LV_COR}`, s: 4.8, cor: pal.muted }); lvLinha(ctx, 85, 61.5, 125, 61.5, rgbCss(pal.foil), .26); },
+  },
+  galeria: {
+    nome: 'Galeria', desc: 'Cada foto emoldurada na parede, com etiqueta de museu',
+    F: { font: "'Instrument Sans'", w: 600, k: .86 }, msg: s => `400 ${s * .74}px 'Instrument Sans',system-ui,sans-serif`, k: 1, sangria: false, esq: true, b: 4.6, bmin: 1.8,
+    pals: [['Parede clara', [237, 236, 232], [24, 24, 26]], ['Verde-salão', [48, 68, 60], [196, 158, 92]], ['Azul-petróleo', [34, 58, 72], [206, 172, 112]], ['Terracota', [148, 78, 58], [40, 28, 24]]],
+    pal: (paper, mold) => { const cl = lvClaro(paper); return { capa: paper, foil: cl ? [40, 40, 42] : [250, 246, 238], paper, mold, ink: cl ? [26, 26, 28] : [250, 247, 240], muted: cl ? [92, 90, 88] : mixRGB(paper, BRANCO, .78), acc: cl ? [26, 26, 28] : [250, 247, 240], tint: mixRGB(paper, BRANCO, .6) }; },
+    geo: { topo: 24, base: 264, antes: false, nx: 22, nw: 62, tx: 92, tw: 96, ta: 0, px: 20, pw: 170, ax: .5, gap: 7, min: 22, solo: { x: 38, w: 134, a: 0 } },
+    material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); const g = ctx.createRadialGradient(105, 40, 10, 105, 110, 230); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.2)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 210, 297); },
+    capa(c) {
+      const { ctx, pal, tit, leg, dl } = c; this.material(c); const q = { x: 53, y: 50, w: 104, h: 134 }; this.quadro(c, q, 17, 3.2); lvFotoCapa(c, lvRet(ctx, q.x, q.y, q.w, q.h), q.x, q.y, q.w, q.h, pal.tint, [60, 60, 62]);
+      const r = fitFont(ctx, tit, c.fNome, 9, 80, 2, 5, 1.12), h = 24 + r.lines.length * r.lh; ctx.save(); lvSombra(ctx, c.u, 2, .8, .3); ctx.fillStyle = '#fdfdfb'; ctx.fillRect(96, 222, 92, h); ctx.restore(); let y = lvTexto(ctx, tit, { x: 102, y: 227, w: 80, a: 0, f: c.fNome, s: r.size, linhas: 2, min: 4.9, lh: 1.12, cor: [26, 26, 28] }); y = lvTexto(ctx, leg, { x: 102, y: y + 2, w: 80, a: 0, f: s => `400 ${s}px 'Instrument Sans',sans-serif`, s: 4.3, lh: 1.4, cor: [60, 60, 62] }); lvTexto(ctx, dl, { x: 102, y, w: 80, a: 0, f: s => `400 ${s}px 'Instrument Sans',sans-serif`, s: 3.7, min: 2.5, lh: 1.4, cor: [96, 94, 92] });
+    },
+    quadro(c, r, b, mol) { const { ctx, pal, u } = c, m = mol || Math.max(.8, b * .24), B = b, x = r.x - B, y = r.y - B, w = r.w + 2 * B, h = r.h + 2 * B; ctx.save(); lvSombra(ctx, u, 3.4, 1.8, .42); ctx.fillStyle = rgbCss(pal.mold); ctx.fillRect(x, y, w, h); ctx.restore(); ctx.fillStyle = rgbCss(mixRGB(pal.mold, BRANCO, .2)); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - m, y + m); ctx.lineTo(x + m, y + m); ctx.fill(); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(x + m, y + m, w - 2 * m, h - 2 * m); const g = ctx.createLinearGradient(0, y + m, 0, y + m + 2); g.addColorStop(0, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x + m, y + m, w - 2 * m, 2); ctx.strokeStyle = 'rgba(0,0,0,.24)'; ctx.lineWidth = .22; ctx.strokeRect(r.x - .3, r.y - .3, r.w + .6, r.h + .6); },
+    fundo(c) { this.material(c); },
+    cab(c, p) { const { ctx, pal } = c, y = p.txY, e = lvTexto(ctx, c.nome, { x: 22, y, w: 62, a: 0, f: c.fNome, s: 7.4, linhas: 2, min: 4.6, lh: 1.14, cor: pal.ink }); lvTexto(ctx, c.info, { x: 22, y: e + 1.2, w: 62, a: 0, f: c.fMini, s: 3.3, linhas: 2, lh: 1.4, cor: pal.muted }); },
+  },
+  memorias: {
+    nome: 'Memórias', desc: 'Papel artesanal, fotos reveladas, fitas e letra de mão',
+    F: { font: "'Caveat'", w: 700, k: 1.3 }, msg: s => `500 ${s * 1.16}px 'Caveat',cursive`, k: 1, sangria: false, b: 2.6, assar: true,
+    pals: [['Kraft', [203, 174, 138], [182, 84, 70]], ['Creme', [243, 234, 216], [98, 132, 126]], ['Rosa', [238, 212, 206], [150, 84, 106]], ['Lousa', [52, 58, 62], [232, 178, 92]]],
+    pal: (paper, acc) => { const cl = lumRGB(paper) > .2; return { capa: paper, paper, acc, foil: cl ? [58, 42, 32] : [250, 246, 238], ink: cl ? [54, 38, 28] : [250, 246, 238], muted: cl ? [92, 70, 52] : [214, 208, 198], tint: mixRGB(paper, BRANCO, .5) }; },
+    geo: { topo: 56, base: 266, antes: true, tx: 36, tw: 138, ta: .5, px: 24, pw: 162, ax: .5, gap: 7, pad: 13, solo: { x: 40, w: 130, a: .5 } },
+    material(c) { const { ctx, pal } = c; ctx.fillStyle = rgbCss(pal.capa); ctx.fillRect(0, 0, 210, 297); lvTextura(ctx, 'papel'); ctx.save(); ctx.setLineDash([3.2, 2.2]); ctx.lineCap = 'round'; ctx.strokeStyle = rgbCss(lumRGB(pal.capa) > .6 ? pal.acc : BRANCO, .8); ctx.lineWidth = .55; ctx.strokeRect(9, 9, 192, 279); ctx.restore(); },
+    polaroid(c, x, y, w, h, ang, pe, dentro) { const { ctx, u } = c; ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(ang); ctx.translate(-w / 2, -h / 2); ctx.save(); lvSombra(ctx, u, 3, 1.2, .4); ctx.fillStyle = '#fffdf8'; ctx.fillRect(-5, -5, w + 10, h + 5 + pe); ctx.restore(); dentro(w, h); ctx.restore(); },
+    capa(c) {
+      const { ctx, pal, tit, leg, dl } = c; this.material(c); this.polaroid(c, 46, 36, 118, 140, .05, 26, () => { ctx.fillStyle = rgbCss(mixRGB(pal.acc, BRANCO, .55)); ctx.fillRect(0, 0, 118, 140); });
+      this.polaroid(c, 46, 34, 118, 140, -.035, 26, (w, h) => { lvFotoCapa(c, lvRet(ctx, 0, 0, w, h), 0, 0, w, h, pal.tint, pal.acc); lvTexto(ctx, dl, { x: 2, y: h + 5, w: w - 4, h: 16, v: .5, f: s => `500 ${s}px 'Caveat',cursive`, s: 9, min: 4.4, cor: [70, 54, 44] }); });
+      lvFita(ctx, 102, 30, 44, -.06, pal.acc, 3); lvFita(ctx, 162, 196, 32, -.74, mixRGB(pal.acc, BRANCO, .3), 5);
+      const e = lvTexto(ctx, tit, { x: 24, y: 212, w: 162, h: 42, v: .5, f: c.fNome, s: 22, linhas: 2, min: 10, lh: .92, cor: pal.ink }); ctx.strokeStyle = rgbCss(pal.acc); ctx.lineWidth = .9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(72, 257); ctx.bezierCurveTo(90, 254.4, 110, 259, 138, 255.6); ctx.stroke(); lvTexto(ctx, leg, { x: 34, y: 262, w: 142, f: s => `500 ${s}px 'Caveat',cursive`, s: 9.4, min: 5, cor: pal.muted });
+    },
+    fundo(c) { const { ctx, pal } = c; lvTextura(ctx, 'papel', .8); },
+    cab(c, p) {
+      const { ctx, pal, u } = c, e = lvTexto(ctx, c.nome, { x: 26, y: 17, w: 158, h: 22, v: .5, f: c.fNome, s: 14.5, min: 7, cor: pal.ink }); ctx.font = c.fNome(12); const w = Math.min(70, 20 + ctx.measureText(c.nome).width * .5); ctx.strokeStyle = rgbCss(pal.acc); ctx.lineWidth = .8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(105 - w / 2, 40.4); ctx.bezierCurveTo(105 - w / 5, 38.6, 105 + w / 6, 42, 105 + w / 2, 39.6); ctx.stroke(); lvTexto(ctx, c.info, { x: 30, y: 43, w: 150, f: s => `500 ${s}px 'Caveat',cursive`, s: 6, cor: pal.muted });
+      if (p.linhas.length) { const y = p.msgY - 5, h = p.linhas.length * p.lh + 9; ctx.save(); ctx.translate(105, y + h / 2); ctx.rotate(p.num % 2 ? .008 : -.008); ctx.save(); lvSombra(ctx, u, 2, .7, .28); ctx.fillStyle = '#fffcf3'; ctx.fillRect(-77, -h / 2, 154, h); ctx.restore(); ctx.restore(); lvFita(ctx, 105, y, 30, .03, pal.acc, p.num); }
+    },
+    tintaMsg: [56, 42, 34],
+  },
+  vibrante: {
+    nome: 'Vibrante', desc: 'Blocos de cor, formas soltas e letras gigantes',
+    F: { font: "'Bricolage Grotesque'", w: 800, k: 1.05 }, msg: s => `700 ${s * .8}px 'Bricolage Grotesque',system-ui,sans-serif`, k: .92, sangria: true, esq: true, b: 0,
+    pals: [['Festa', [[255, 90, 54], [255, 200, 62], [38, 70, 160], [250, 176, 196], [18, 140, 126]]], ['Tropical', [[0, 122, 108], [255, 206, 84], [240, 92, 86], [162, 214, 190], [24, 62, 96]]], ['Doce', [[238, 118, 150], [120, 190, 214], [255, 220, 130], [142, 116, 196], [250, 238, 226]]], ['Noite', [[40, 28, 92], [255, 78, 138], [52, 204, 196], [255, 198, 70], [112, 74, 220]]]],
+    pal: cs => { const t = c => (lumRGB(c) > .3 ? [28, 22, 34] : BRANCO); return { cs, capa: cs[0], foil: t(cs[0]), paper: [255, 253, 249], ink: [28, 22, 34], muted: [96, 88, 100], acc: cs[0], tint: cs[1], t }; },
+    geo: { topo: 15, base: 268, antes: false, tx: 50, tw: 146, ta: 0, px: 50, pw: 146, ax: 0, gap: 3, min: 8, solo: { x: 50, w: 144, a: 0 } },
+    material(c) { const { ctx, pal } = c, k = pal.cs; ctx.fillStyle = rgbCss(k[0]); ctx.fillRect(0, 0, 210, 297); ctx.fillStyle = rgbCss(k[1]); ctx.beginPath(); ctx.arc(210, 0, 92, 0, 7); ctx.fill(); ctx.fillStyle = rgbCss(k[2]); ctx.beginPath(); ctx.moveTo(0, 104); ctx.arc(0, 160, 56, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.fillStyle = rgbCss(k[3]); ctx.beginPath(); ctx.moveTo(210, 297); ctx.lineTo(210, 236); ctx.arc(210, 297, 61, -Math.PI / 2, Math.PI, true); ctx.fill(); },
+    capa(c) { const { ctx, pal, tit, leg, dl } = c, k = pal.cs; this.material(c); lvFormas(ctx, [k[4], k[3], k[1], k[2]], 12, 22, (x, y) => (x - 108) ** 2 + (y - 98) ** 2 < 86 ** 2 || y > 182 || x < 6 || y < 6 || x > 204); ctx.fillStyle = rgbCss(pal.t(k[0])); ctx.beginPath(); ctx.arc(108, 98, 75, 0, 7); ctx.fill(); lvFotoCapa(c, () => { ctx.beginPath(); ctx.arc(108, 98, 71.5, 0, 7); }, 36.5, 26.5, 143, 143, k[1], pal.t(k[1])); const e = lvTexto(ctx, tit, { x: 15, y: 182, w: 180, h: 72, v: 1, a: 0, f: c.fNome, s: 34, linhas: 2, min: 13, lh: .96, cor: pal.foil }); lvTexto(ctx, leg, { x: 16, y: 260, w: 124, a: 0, f: s => `700 ${s}px 'Bricolage Grotesque',sans-serif`, s: 7, min: 4.4, cor: pal.foil }); lvTexto(ctx, dl, { x: 16, y: 271, w: 124, a: 0, f: s => `500 ${s}px 'Bricolage Grotesque',sans-serif`, s: 4.8, min: 3.2, cor: pal.foil }); },
+    fundo(c) { const { ctx, pal, pg } = c, k = pal.cs[(pg.gi || 0) % 5]; if (pg.tipo !== 'convidado') { ctx.fillStyle = rgbCss(pal.cs[1]); ctx.fillRect(0, 0, 210, 297); const t = pal.cs; lvFormas(ctx, [t[0], t[2], t[4]], 31, 16, (x, y) => (y > 22 && y < 280 && x < 194) || x > 206 || y < 5 || y > 292); return; } ctx.fillStyle = rgbCss(k); ctx.fillRect(0, 0, 40, 297); const n = pal.cs[((pg.gi || 0) + 1) % 5]; ctx.fillStyle = rgbCss(n); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 40, 0, Math.PI / 2); ctx.fill(); },
+    cab(c, p) { const { ctx, pal } = c, k = pal.cs[(p.gi || 0) % 5]; ctx.save(); ctx.translate(0, 285); ctx.rotate(-Math.PI / 2); ctx.font = c.fNome(30); const duas = 30 * 226 / ctx.measureText(c.nome).width < 14; lvTexto(ctx, c.nome, { x: 0, y: 2.5, w: 232, h: 34, v: .5, a: 0, f: c.fNome, s: duas ? 15 : 27, linhas: duas ? 2 : 1, min: 8, lh: 1.05, cor: pal.t(k) }); ctx.restore(); lvTexto(ctx, c.info, { x: 50, y: 277.5, w: 120, a: 0, f: c.fMini, s: 3.5, cor: pal.muted }); },
+  },
+};
+/** Cores do álbum: as do modelo ou a cor escolhida para o evento. */
+function livroPaleta(M, o, cor) {
+  const p = o.paleta === 'evento' ? null : M.pals[+o.paleta] || M.pals[0]; if (p) return M.pal(...p.slice(1));
+  const e = hexRGB(cor), deep = lumRGB(e) > .12 ? mixRGB(e, PRETO, lumRGB(e) > .5 ? .5 : .3) : e, d = LV_MODELOS;
+  if (M === d.revista) return M.pal([250, 249, 247], sheetPalette(cor).deep); if (M === d.botanico) return M.pal(mixRGB(deep, [110, 128, 108], .35), mixRGB(e, BRANCO, .35)); if (M === d.memorias) return M.pal([243, 234, 216], mixRGB(e, [120, 100, 90], .15));
+  if (M === d.vibrante) return M.pal([e, mixRGB(e, BRANCO, .68), deep, mixRGB(e, BRANCO, .4), mixRGB(e, [255, 206, 90], .7)]); if (M === d.deco) return M.pal(mixRGB(deep, PRETO, .5), LV_OURO.map(v => v + 12)); if (M === d.galeria) return M.pal(mixRGB(deep, [60, 60, 60], .3), LV_OURO); return M.pal(mixRGB(deep, PRETO, .12), [232, 208, 164]);
 }
 const nomeChave = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 /** Junta fotos e recados de cada convidado. Quem não escreveu o nome é separado pelo aparelho que enviou. */
@@ -4015,10 +4253,19 @@ function linhasJustas(ars, W, H, gap, leg) {
   });
   return out;
 }
+/** Uma foto principal com as outras em coluna ao lado, todas inteiras e alinhadas em cima e embaixo. */
+function colunaJusta(ars, W, H, gap, leg, lado) {
+  const n = ars.length; let best = null;
+  for (let p = 0; p < n; p++) {
+    const outras = ars.map((_, i) => i).filter(i => i !== p), inv = outras.reduce((s, i) => s + 1 / ars[i], 0), extra = outras.reduce((s, i) => s + (leg[i] ? 5.5 : 0), 0) + gap * (n - 2) - (leg[p] ? 5.5 : 0);
+    // altura(principal) = altura(coluna): w1/a + leg = w2*inv + extra, com w1 + w2 + gap = largura
+    let L = W; for (let k = 0; k < 24; k++) { const w2 = ((L - gap) / ars[p] - extra) / (inv + 1 / ars[p]), w1 = L - gap - w2, h = w1 / ars[p] + (leg[p] ? 5.5 : 0); if (h > H) { L *= .97; continue; } if (w2 < L * .25 || w1 < w2 * 1.15) break; const area = w1 * w1 / ars[p] + w2 * w2 * inv; if (!best || area > best.area) best = { area, p, outras, w1, w2, h, L }; break; }
+  }
+  if (!best) return null; const { p, outras, w1, w2, h, L } = best, x0 = (W - L) / 2, y0 = (H - h) / 2, out = [], xp = lado ? x0 + w2 + gap : x0, xo = lado ? x0 : x0 + w1 + gap; out[p] = { x: xp, y: y0, w: w1, h: w1 / ars[p] }; let y = y0; outras.forEach(i => { out[i] = { x: xo, y, w: w2, h: w2 / ars[i] }; y += w2 / ars[i] + (leg[i] ? 5.5 : 0) + gap; }); return out;
+}
 const lvLegenda = f => f.video ? `Vídeo de ${fmtDur(f.video.dur)}${f.desafio ? ': ' + f.desafio : ''}` : f.desafio;
 let lvMed = null;
 const lvCtx = () => (lvMed = lvMed || document.createElement('canvas').getContext('2d'));
-const LV_MSG = s => `italic 500 ${s}px 'Cormorant Garamond',Georgia,serif`, LV_TXT = "'DM Sans',system-ui,sans-serif";
 /* quebra também palavras gigantes ("kkkkkkkk…") */
 function lvLinhas(ctx, texto, maxW) {
   const t = String(texto).split('\n').map(l => l.split(/\s+/).filter(Boolean).map(w => {
@@ -4027,93 +4274,112 @@ function lvLinhas(ctx, texto, maxW) {
   }).join(' ')).join('\n');
   return wrapLines(ctx, t, maxW);
 }
-/** Monta a lista de páginas: capa, prévia (opcional) e convidados. */
+const lvAR = f => f.w && f.h ? f.w / f.h : .75;
+/** Monta a lista de páginas: capa, abertura, prévia (opcional), convidados, quem participou e contracapa. */
 function planejarAlbum(sync, o) {
-  const m = sync.meta, pages = [{ tipo: 'capa' }], ctx = lvCtx(), topo = 62, base = 274, util = base - topo;
-  let gs = convidadosDoAlbum(sync).filter(g => !o.fora.includes(g.key));
+  const m = sync.meta, M = LV_MODELOS[o.modelo] || LV_MODELOS.atelie, G = M.geo, pages = [{ tipo: 'capa' }], ctx = lvCtx(), util = G.base - G.topo, pad = G.pad || 7;
+  let gs = convidadosDoAlbum(sync).filter(g => !o.fora.includes(g.key)), desde = 2;
   if (o.ordem === 'nome') gs.sort((a, b) => (a.nome ? 0 : 1) - (b.nome ? 0 : 1) || a.nome.localeCompare(b.nome, 'pt-BR'));
   if (o.previa) { const pv = sync.visible('previa').slice().reverse(); if (pv.length) gs = [{ key: 'previa', nome: m.albumPrevia, fotos: pv, msgs: [], previa: true }, ...gs]; }
-  for (const g of gs) {
-    const len = g.msgs.join('').length, soTexto = !g.fotos.length, pt = soTexto ? (len < 160 ? 10 : len < 500 ? 7.6 : 6) : len < 110 ? 7.4 : len < 300 ? 6.2 : 5.4, lh = pt * 1.24;
-    ctx.font = LV_MSG(pt * 10); const linhas = [];
-    g.msgs.forEach((t, i) => { if (i) linhas.push(null); lvLinhas(ctx, t, 1500).forEach(l => linhas.push(l)); });
-    const fotos = g.fotos.slice(), minhas = [];
+  if (o.abertura) pages.push({ tipo: 'rosto' });
+  gs.forEach((g, gi) => {
+    const len = g.msgs.join('').length, soTexto = !g.fotos.length, larg = soTexto ? G.solo.w : G.tw, est = larg < 110 ? .86 : 1, pt = (soTexto ? (len < 160 ? 11 : len < 500 ? 7.8 : 6) : (len < 110 ? 7.6 : len < 300 ? 6.2 : 5.4) * est) * M.k, lh = pt * 1.26, fotos = g.fotos.slice();
+    // foto de página inteira: só retratos em boa resolução, que quase não perdem borda, e nunca em páginas seguidas
+    if (o.sangria && M.sangria && desde >= 2 && (fotos.length >= 3 || (fotos.length === 1 && len <= 130))) {
+      const k = fotos.findIndex(f => !f.video && lvAR(f) >= .6 && lvAR(f) <= .82 && f.h >= 1000);
+      if (k >= 0) { const f = fotos.splice(k, 1)[0]; pages.push({ tipo: 'sangria', g, gi, foto: f, msg: fotos.length ? '' : g.msgs.join('\n') }); desde = 0; if (!fotos.length) return; }
+    }
+    ctx.font = M.msg(pt * 10); const linhas = [], minhas = [];
+    g.msgs.forEach((t, i) => { if (i) linhas.push(null); lvLinhas(ctx, t, larg * 10).forEach(l => linhas.push(l)); });
     // distribui as fotos por igual quando não cabem em uma página só
     const nP = Math.max(1, Math.ceil(fotos.length / o.porPag)), q = Math.floor(fotos.length / nP); let sobra = fotos.length % nP;
     do {
       const f = fotos.splice(0, q + (sobra > 0 ? 1 : 0)); sobra--;
-      const altura = f.length ? util * .4 : util, cabe = Math.floor(altura / lh); let l = linhas.splice(0, cabe);
+      const altura = f.length ? util * .4 : util - (G.antes ? 0 : G.min + 14), cabe = Math.max(1, Math.floor(altura / lh)); const l = linhas.splice(0, cabe);
       while (l.length && l[l.length - 1] === null) l.pop(); while (linhas[0] === null) linhas.shift();
-      minhas.push({ tipo: 'convidado', g, fotos: f, linhas: l, pt, lh });
+      minhas.push({ tipo: 'convidado', g, gi, fotos: f, linhas: l, pt, lh, solo: soTexto });
     } while (fotos.length || linhas.length);
-    minhas.forEach((p, i) => { p.parte = i + 1; p.partes = minhas.length; const hMsg = p.linhas.length * p.lh + (p.linhas.length ? 5 : 0); if (p.fotos.length) p.rects = linhasJustas(p.fotos.map(f => f.w && f.h ? f.w / f.h : .75), 176, util - hMsg, 4, p.fotos.map(f => !!lvLegenda(f))).map(r => ({ ...r, x: r.x + 17, y: r.y + topo + hMsg })); });
-    pages.push(...minhas);
-  }
+    minhas.forEach((p, i) => { p.parte = i + 1; p.partes = minhas.length; }); pages.push(...minhas); desde += minhas.length;
+  });
+  const convidados = gs.filter(g => !g.previa), nomes = convidados.filter(g => g.nome);
   pages.forEach((p, i) => { p.num = i + 1; });
-  return { pages, convidados: gs.filter(g => !g.previa) };
+  if (o.abertura && nomes.length > 1) { const L = nomes.map(g => ({ nome: g.nome, pag: pages.find(p => p.g === g)?.num })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); while (L.length) pages.push({ tipo: 'indice', nomes: L.splice(0, L.length > 22 ? 44 : 22), num: pages.length + 1 }); }
+  if (o.abertura) pages.push({ tipo: 'contra', num: pages.length + 1 });
+  for (const p of pages) if (p.tipo === 'convidado') {
+    const n = p.linhas.length, hL = n * p.lh, C = p.solo ? G.solo : { x: G.tx, w: G.tw, a: G.ta }; p.cx = C;
+    if (!p.fotos.length) { p.msgY = G.topo + (p.parte > 1 ? 0 : Math.max(0, (util - hL - (G.antes ? 0 : G.min + 14)) * .42)); if (n && G.recuo) p.msgY += 0; if (M.recuo) p.msgY += M.recuo; p.txY = p.msgY + hL + 14; continue; }
+    const hAntes = G.antes ? (n ? hL + pad + (M.recuo || 0) : M.recuo || 0) : 0, hDep = G.antes ? 0 : Math.max(G.min, hL) + 9, H = util - hAntes - hDep, ars = p.fotos.map(lvAR), leg = p.fotos.map(f => !!lvLegenda(f)), um = p.fotos.length === 1;
+    let R = linhasJustas(ars, G.pw, um ? H * .94 : H, G.gap, leg); const soma = r => r.reduce((s, k) => s + k.w * k.h, 0);
+    if (ars.length >= 3 && ars.length <= 5) { const c = colunaJusta(ars, G.pw, H, G.gap, leg, p.num % 2); if (c && soma(c) > soma(R) * .84) R = c; }
+    const x0 = Math.min(...R.map(r => r.x)), x1 = Math.max(...R.map(r => r.x + r.w)), y0 = Math.min(...R.map(r => r.y)), y1 = Math.max(...R.map((r, i) => r.y + r.h + (leg[i] ? 5.5 : 0))), folga = H - (y1 - y0), dy = G.topo + hAntes + folga * .4 - y0, dx = G.px + (G.pw - (x1 - x0)) * G.ax - x0, b = Math.max(M.bmin || 0, M.b * Math.min(1, 2.4 / Math.sqrt(ars.length + .8)));
+    // a moldura fica dentro da área reservada, sem alterar a proporção da foto
+    p.b = b; p.rects = R.map((r, i) => { const w = Math.min(r.w - 2 * b, (r.h - 2 * b) * ars[i]), h = w / ars[i]; return { x: r.x + dx + (r.w - w) / 2, y: r.y + dy + (r.h - h) / 2, w, h }; });
+    p.msgY = G.antes ? G.topo + (M.recuo || 0) + (G.pad ? 5 : 0) : 0; p.txY = y1 + dy + 9; if (!G.antes) p.msgY = p.txY;
+  }
+  return { M, pages, convidados };
 }
 async function lvFontes(m, o) {
-  const T = TEMPLATES[m.template] || TEMPLATES.moderno, F = LV_FONTES[o.fonte] || LV_FONTES.classica;
-  const nome = o.fonte === 'site' ? { font: T.font, w: SHEET_ONE_WEIGHT.includes(T.font) ? 400 : 700, k: T.script ? 1.25 : .82, upper: T.upper } : F;
-  try { await Promise.race([Promise.all([`${nome.w} 40px ${nome.font}`, LV_MSG(40), `400 40px ${LV_TXT}`, `600 40px ${LV_TXT}`].map(f => document.fonts.load(f, 'Aãé&'))), sleep(5000)]); } catch {}
-  return nome;
+  const T = TEMPLATES[m.template] || TEMPLATES.moderno, M = LV_MODELOS[o.modelo] || LV_MODELOS.atelie;
+  const F = o.fonte === 'site' ? { font: T.font, w: SHEET_ONE_WEIGHT.includes(T.font) ? 400 : 700, k: T.script ? 1.2 : .82, upper: T.upper } : o.fonte === 'modelo' ? M.F : LV_FONTES[o.fonte] || M.F;
+  try { await Promise.race([Promise.all([`${F.est || ''} ${F.w} 40px ${F.font}`, M.F.font.includes('Bricolage') ? `500 40px ${M.F.font}` : '', M.msg(40), `italic 500 40px ${LV_COR}`, `500 40px ${LV_COR}`, `600 40px ${LV_COR}`, `400 40px ${LV_TXT}`, o.modelo === 'galeria' ? "400 40px 'Instrument Sans'" : ''].filter(Boolean).map(f => document.fonts.load(f.trim(), 'Aãé&'))), sleep(5000)]); } catch {}
+  return F;
 }
 const lvImagem = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-/** Desenha uma página. Com fotos=false deixa só a moldura (no PDF a foto original entra por cima). */
+/** Cantoneiras de papel que seguram a foto (modelo Herança): quatro triângulos por cima. */
+const lvCantos = r => { const t = Math.min(9, r.w * .13, r.h * .13), e = .9, x0 = r.x - e, y0 = r.y - e, x1 = r.x + r.w + e, y1 = r.y + r.h + e; return [[[x0, y0], [x0 + t, y0], [x0, y0 + t]], [[x1, y0], [x1 - t, y0], [x1, y0 + t]], [[x0, y1], [x0 + t, y1], [x0, y1 - t]], [[x1, y1], [x1 - t, y1], [x1, y1 - t]]]; };
+/** Desenha uma página. Com fotos=false deixa só a moldura (no PDF a foto original entra por cima). Devolve quantas fotos falharam. */
 async function desenharPagina(cv, pagina, livro, comFotos) {
-  const { m, o, F, pal, foto } = livro, u = cv.width / LV_W, ctx = cv.getContext('2d');
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(u, u); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+  const { m, o, F, pal, foto, M } = livro, u = cv.width / LV_W, ctx = cv.getContext('2d'); let falhas = 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(u, u); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center'; ctx.lineCap = 'butt';
   ctx.fillStyle = rgbCss(pal.paper); ctx.fillRect(0, 0, LV_W, LV_H);
-  const fNome = s => `${F.w} ${s}px ${F.font},serif`, up = t => (F.upper ? t.toUpperCase() : t), cx = LV_W / 2;
-  const divisor = (y, r = 24) => { ctx.strokeStyle = rgbCss(pal.line); ctx.lineWidth = .3; ctx.beginPath(); ctx.moveTo(cx - r, y); ctx.lineTo(cx - 3, y); ctx.moveTo(cx + 3, y); ctx.lineTo(cx + r, y); ctx.stroke(); ctx.fillStyle = rgbCss(pal.acc); diamond(ctx, cx, y, 1.2); };
-  if (pagina.tipo === 'capa') {
-    ctx.strokeStyle = rgbCss(pal.line); ctx.lineWidth = .5; ctx.strokeRect(9, 9, 192, 279); ctx.lineWidth = .2; ctx.strokeRect(11, 11, 188, 275);
-    ctx.fillStyle = rgbCss(pal.acc); [[9, 9], [201, 9], [9, 288], [201, 288]].forEach(([a, b]) => diamond(ctx, a, b, 1.7));
-    const arco = (x, y, w, h) => { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + w / 2); ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); };
-    const tit = o.titulo || m.anfitrioes || m.nome, leg = o.legenda || (m.nome !== tit ? m.nome : (TIPOS[m.tipo] || TIPOS.outro).nome);
-    const X = 43, Y = 27, W = 124, H = 160;
-    ctx.strokeStyle = rgbCss(pal.line); ctx.lineWidth = .4; arco(X - 3.2, Y - 3.2, W + 6.4, H + 6.4); ctx.stroke();
-    ctx.save(); arco(X, Y, W, H); ctx.clip(); ctx.fillStyle = rgbCss(pal.tint); ctx.fillRect(X, Y, W, H);
-    if (foto) {
-      const r = Math.max(W / foto.naturalWidth, H / foto.naturalHeight), w = foto.naturalWidth * r, h = foto.naturalHeight * r, k = o.foco / 100, kx = w > W + .5 ? (h > H + .5 ? .5 : k) : .5;
-      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(foto, X - (w - W) * kx, Y - (h - H) * k, w, h);
-    } else {
-      const ini = tit.split(/\s*(?:&|\+|\be\b)\s*/i).map(s => s.trim()[0]).filter(Boolean).slice(0, 2).join(' & ').toUpperCase();
-      ctx.font = `500 44px 'Cormorant Garamond',serif`; ctx.fillStyle = rgbCss(pal.deep); ctx.fillText(ini, cx, Y + H / 2 + 14);
-    }
-    ctx.restore();
-    const nm = fitFont(ctx, up(tit), fNome, 19 * F.k, 160, 2, 8, 1.06); ctx.fillStyle = rgbCss(pal.ink); ctx.font = fNome(nm.size);
-    const bloco = nm.lines.length * nm.lh; let y = 194 + Math.max(0, (46 - bloco) / 2);
-    nm.lines.forEach(l => { y += nm.lh; ctx.fillText(l, cx, y - nm.lh * .24, 172); });
-    y = Math.max(y + 5, 240); divisor(y); y += 9.5;
-    ctx.fillStyle = rgbCss(pal.muted); const l1 = fitFont(ctx, leg, s => `400 ${s}px ${LV_TXT}`, 4.9, 160, 1, 3.4); ctx.font = `400 ${l1.size}px ${LV_TXT}`; ctx.fillText(l1.lines[0], cx, y, 165); y += 7.4;
-    const dl = [fmtDate(m.data), m.local].filter(Boolean).join(' · '); if (dl) { const l2 = fitFont(ctx, dl, s => `400 ${s}px ${LV_TXT}`, 4.1, 160, 1, 3); ctx.font = `400 ${l2.size}px ${LV_TXT}`; ctx.fillText(l2.lines[0], cx, y, 165); y += 8.4; }
-    if (o.dedicatoria) { const d = fitFont(ctx, o.dedicatoria, LV_MSG, 5.4, 150, Math.max(1, Math.floor((283 - y) / 6)), 4.2, 1.18); ctx.font = LV_MSG(d.size); ctx.fillStyle = rgbCss(pal.ink); d.lines.forEach((l, i) => ctx.fillText(l, cx, y + 1 + i * d.lh)); }
-    return;
+  const up = t => (F.upper ? t.toUpperCase() : t), tit = up(o.titulo || m.anfitrioes || m.nome), leg0 = o.legenda || (m.nome !== (o.titulo || m.anfitrioes || m.nome) ? m.nome : (TIPOS[m.tipo] || TIPOS.outro).nome);
+  const c = { ctx, m, o, F, pal, foto, u, pg: pagina, tit, leg: leg0, dl: [fmtDate(m.data), m.local].filter(Boolean).join(', '), fNome: s => `${F.est || ''} ${F.w} ${(s * F.k).toFixed(3)}px ${F.font},serif`, fMini: s => (M.assar ? `500 ${s * 1.6}px 'Caveat',cursive` : `400 ${s}px ${LV_TXT}`) }, a = M.esq ? 0 : .5;
+  if (pagina.tipo === 'capa') { M.capa(c); return 0; }
+  if (pagina.tipo === 'contra') { M.material(c); const f = lvFoil(ctx, pal.foil); lvTexto(ctx, lvIniciais(tit) || tit[0], { x: 65, y: 122, w: 80, h: 34, v: .5, f: c.fNome, s: 20, cor: f }); if (M === LV_MODELOS.botanico) { for (const d of [0, 1]) { lvRamo(ctx, 105, 182, d ? .12 : Math.PI - .12, 46, 'oliva', pal.folha, 70 + d, d ? -.5 : .5); lvRamo(ctx, 105, 182, d ? .3 : Math.PI - .3, 30, 'eucalipto', mixRGB(pal.folha, BRANCO, .2), 80 + d, d ? -.4 : .4); } lvFlor(ctx, 105, 182, 8, pal.flor, 9); } lvTexto(ctx, m.data ? fmtDate(m.data) : '', { x: 45, y: M === LV_MODELOS.botanico ? 160 : 158, w: 120, f: M.msg, s: 5.4, cor: f }); return 0; }
+  if (pagina.tipo === 'sangria') {
+    const { g, foto: p, msg } = pagina; try { lvCobrir(ctx, await lvImagem(itemURL(p)), 0, 0, LV_W, LV_H, .5, .35); } catch { falhas++; }
+    const gr = ctx.createLinearGradient(0, 165, 0, 297); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.6, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,.78)'); ctx.fillStyle = gr; ctx.fillRect(0, 165, 210, 132);
+    if (M.filete) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = .35; ctx.strokeRect(9, 9, 192, 279); }
+    const nome = up(g.nome || 'Um convidado especial'), x = M.esq ? 18 : 25, w = M.esq ? 174 : 160; let ms = null; if (msg) { ms = fitFont(ctx, msg, s => M.msg(s), 7.2 * M.k, w, 5, 4.4, 1.26); }
+    const hM = ms ? ms.lines.length * ms.lh + 5 : 0, legd = lvLegenda(p), y = 276 - (legd ? 7 : 0) - hM; lvTexto(ctx, nome, { x, y: y - 24, w, h: 24, v: 1, a, f: c.fNome, s: M.esq ? 17 : 15.5, min: 7, lh: 1.12, cor: BRANCO });
+    if (ms) { ctx.font = M.msg(ms.size); ctx.fillStyle = '#fff'; ctx.textAlign = lvAl(a); ms.lines.forEach((l, i) => ctx.fillText(l, x + w * a, y + 4 + ms.lh * (i + .78), w)); ctx.textAlign = 'center'; }
+    if (legd) lvTexto(ctx, legd, { x, y: 274, w, a, f: c.fMini, s: 3.4, cor: [236, 232, 226] }); return falhas;
   }
-  const { g, linhas, pt, lh } = pagina;
-  ctx.strokeStyle = rgbCss(pal.line, .75); ctx.lineWidth = .3; ctx.strokeRect(8, 8, 194, 281);
-  const nome = g.nome || 'Um convidado especial', n1 = fitFont(ctx, up(nome), fNome, 12.5 * F.k, 168, 1, 6, 1.1);
-  ctx.font = fNome(n1.size); ctx.fillStyle = rgbCss(pal.ink); ctx.fillText(n1.lines[0], cx, 36, 172);
-  const nd = new Set(g.fotos.filter(f => f.desafio).map(f => f.desafio)).size;
-  const info = pagina.parte > 1 ? `continuação, página ${pagina.parte} de ${pagina.partes}` : [g.fotos.length && contar(g.fotos), g.msgs.length && plural(g.msgs.length, 'mensagem', 'mensagens'), nd && plural(nd, 'desafio cumprido', 'desafios cumpridos')].filter(Boolean).join(' · ');
-  ctx.font = `400 3.6px ${LV_TXT}`; ctx.fillStyle = rgbCss(pal.muted); ctx.fillText(info, cx, 47.8); divisor(54.5);
+  M.fundo(c);
+  const vib = M === LV_MODELOS.vibrante, tinta = vib && pagina.tipo !== 'convidado' ? pal.t(pal.cs[1]) : pal.ink, fraca = vib && pagina.tipo !== 'convidado' ? tinta : pal.muted, X = M.esq ? 24 : 35, W = M.esq ? 158 : 140;
+  if (pagina.tipo === 'rosto') {
+    const F2 = livro.convidados.reduce((t, g) => { t.f.push(...g.fotos); t.m += g.msgs.length; return t; }, { f: [], m: 0 }), topo = M.esq ? 150 : 96;
+    let y = lvTexto(ctx, tit, { x: X, y: topo, w: W, h: 44, v: 1, a, f: c.fNome, s: M.esq ? 22 : 19, linhas: 2, min: 8, lh: 1.06, cor: tinta }) + 7; const L = [c.leg, fmtDate(m.data), m.local].filter(Boolean);
+    if (!M.esq) { if (M === LV_MODELOS.heranca) lvFloreio(ctx, 105, y + 1, .9, rgbCss(pal.fio)); else if (M === LV_MODELOS.deco) lvLeque(ctx, 105, y + 5, 7, rgbCss(pal.foil), .28); else if (M === LV_MODELOS.botanico) { lvRamo(ctx, 104.6, y + 1, .04, 24, 'oliva', pal.folha, 5, .06); lvRamo(ctx, 105.4, y + 1, Math.PI - .04, 24, 'oliva', pal.folha, 6, -.06); } y += 11; } else { ctx.fillStyle = rgbCss(vib ? tinta : pal.acc); ctx.fillRect(X, y - 1, 16, .7); y += 6; }
+    L.forEach((t, i) => { y = lvTexto(ctx, t, { x: X, y, w: W, a, f: M.msg, s: (i ? 6 : 7.4) * M.k, min: 3.6, lh: 1.42, cor: i ? fraca : tinta }); });
+    if (o.dedicatoria) y = lvTexto(ctx, o.dedicatoria, { x: X, y: y + 12, w: Math.min(W, 130), a: 0 + a, f: M.msg, s: 7 * M.k, linhas: 4, min: 4.4, lh: 1.32, cor: tinta });
+    const n = livro.convidados.length, rec = F2.m; if (n) lvTexto(ctx, `Este álbum reúne ${[F2.f.length && contar(F2.f), rec && plural(rec, 'mensagem', 'mensagens')].filter(Boolean).join(F2.f.some(f => f.video) ? ', ' : ' e ')} de ${plural(n, 'convidado')}.`, { x: X, y: 262, w: W, a, f: c.fMini, s: 3.7, linhas: 2, lh: 1.4, cor: fraca });
+    return 0;
+  }
+  if (pagina.tipo === 'indice') {
+    let y = lvTexto(ctx, 'Quem fez este álbum', { x: X, y: M.esq ? 30 : 36, w: W, h: 22, v: .5, a, f: c.fNome, s: 13, min: 8, cor: tinta }) + 5; y = lvTexto(ctx, 'Obrigado por cada foto e cada palavra.', { x: X, y, w: W, a, f: M.msg, s: 6 * M.k, cor: fraca }) + 13; const N = pagina.nomes, cols = N.length > 22 ? 2 : 1, por = Math.ceil(N.length / cols), gap = 10, w = cols > 1 ? (W - gap) / 2 : Math.min(W, 120), x0 = cols > 1 || M.esq ? X : 105 - w / 2, lh = Math.min(9.6, (262 - y) / por), s = lh * .56;
+    N.forEach((g, i) => { const x = x0 + Math.floor(i / por) * (w + gap), yy = y + (i % por) * lh; lvTexto(ctx, g.nome, { x, y: yy, w: w - 14, a: 0, f: vib || M === LV_MODELOS.galeria ? s2 => `500 ${s2 * .82}px ${F.font},sans-serif` : s2 => (M.assar ? `700 ${s2 * 1.3}px 'Caveat',cursive` : `600 ${s2 * 1.12}px ${LV_COR}`), s, min: 2.8, cor: tinta }); lvTexto(ctx, String(g.pag || ''), { x: x + w - 12, y: yy + s * (M.assar ? 0 : .16), w: 12, a: 1, f: c.fMini, s: s * .68, cor: fraca }); lvLinha(ctx, x, yy + lh * .84, x + w, yy + lh * .84, rgbCss(tinta, .18), .18); });
+    return 0;
+  }
+  const { g, linhas, pt, lh } = pagina, nd = new Set(g.fotos.filter(f => f.desafio).map(f => f.desafio)).size, itens = [g.fotos.length && contar(g.fotos), g.msgs.length && plural(g.msgs.length, 'mensagem', 'mensagens'), nd && plural(nd, 'desafio cumprido', 'desafios cumpridos')].filter(Boolean);
+  c.nome = up(g.nome || 'Um convidado especial'); c.info = pagina.parte > 1 ? `Página ${pagina.parte} de ${pagina.partes}` : itens.join(', '); M.cab(c, pagina);
   if (linhas.length) {
-    ctx.font = LV_MSG(pt); ctx.fillStyle = rgbCss(pal.ink); let y = 62 + lh * .75;
-    if (!pagina.fotos.length && g.fotos.length === 0) {
-      y += Math.max(0, (212 - linhas.length * lh) / 2 - 18);
-      ctx.save(); ctx.fillStyle = rgbCss(pal.acc, .55); ctx.font = `600 34px 'Cormorant Garamond',Georgia,serif`; if (y > 90) ctx.fillText('“', cx, y - lh * .2); ctx.restore(); if (y > 90) y += 4;
-    }
-    linhas.forEach(l => { if (l === null) { ctx.fillStyle = rgbCss(pal.acc); diamond(ctx, cx, y - lh * .28, .8); ctx.fillStyle = rgbCss(pal.ink); } else ctx.fillText(l, cx, y); y += lh; });
+    const C = pagina.cx, x = C.x + C.w * C.a; let y = pagina.msgY; if (!pagina.fotos.length && pagina.parte === 1 && y > G0(M) + 24 && M !== LV_MODELOS.memorias) { ctx.font = `600 40px ${LV_COR}`; ctx.fillStyle = rgbCss(pal.fio || pal.acc, .5); ctx.textAlign = lvAl(C.a); ctx.fillText('“', x - (C.a ? 0 : 1.5), y + 12); y += 0; }
+    ctx.font = M.msg(pt); ctx.fillStyle = rgbCss(M.tintaMsg || pal.ink); ctx.textAlign = lvAl(C.a); linhas.forEach(l => { if (l === null) { ctx.save(); ctx.fillStyle = rgbCss(pal.fio || pal.acc); diamond(ctx, C.a ? x : x + 1, y + lh * .5, .8); ctx.restore(); } else ctx.fillText(l, x, y + lh * .78, C.w + 2); y += lh; }); ctx.textAlign = 'center';
   }
   for (let i = 0; i < pagina.fotos.length; i++) {
-    const p = pagina.fotos[i], r = pagina.rects[i], b = 1.1;
-    ctx.save(); ctx.shadowColor = pal.escuro ? 'rgba(0,0,0,.6)' : 'rgba(40,30,15,.26)'; ctx.shadowBlur = 2.4 * u; ctx.shadowOffsetY = .7 * u; ctx.fillStyle = '#fff'; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.restore();
-    if (comFotos) { try { const im = await lvImagem(itemURL(p)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, r.x + b, r.y + b, r.w - 2 * b, r.h - 2 * b); if (p.video) seloPlay(ctx, r.x + r.w / 2, r.y + r.h / 2, Math.min(r.w, r.h) * .11); } catch {} }
-    if (lvLegenda(p)) { const s = 3.1; ctx.font = `400 ${s}px ${LV_TXT}`; let t = lvLegenda(p); while (t.length > 1 && ctx.measureText(t).width > r.w - 1) t = t.slice(0, -2).trimEnd() + '…'; ctx.fillStyle = rgbCss(pal.muted); if (t.length > 3) ctx.fillText(t, r.x + r.w / 2, r.y + r.h + 4.1); }
+    const p = pagina.fotos[i], r = pagina.rects[i], b = pagina.b, desenha = async (x, y) => { if (!comFotos) return; try { const im = await lvImagem(itemURL(p)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x, y, r.w, r.h); if (p.video) seloPlay(ctx, x + r.w / 2, y + r.h / 2, Math.min(r.w, r.h) * .11); } catch { falhas++; ctx.fillStyle = rgbCss(pal.tint); ctx.fillRect(x, y, r.w, r.h); } };
+    let t = lvLegenda(p), legCor = pal.muted;
+    if (M.assar) { // fotos coladas na página: levemente tortas e com fita
+      const R = lvRng(pagina.num * 31 + i * 7), ang = (R() - .5) * (pagina.fotos.length > 6 ? .03 : .05); ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(ang); ctx.save(); lvSombra(ctx, u, 2.4, .9, .36); ctx.fillStyle = '#fffdf8'; ctx.fillRect(-r.w / 2 - b, -r.h / 2 - b, r.w + 2 * b, r.h + 2 * b); ctx.restore(); await desenha(-r.w / 2, -r.h / 2); if (i % 3 === 0 || pagina.fotos.length < 3) lvFita(ctx, (R() - .5) * r.w * .3, -r.h / 2 - b, Math.min(30, r.w * .4), (R() - .5) * .16, i % 2 ? mixRGB(pal.acc, BRANCO, .35) : pal.acc, i + 2); ctx.restore();
+    } else { if (M.quadro) M.quadro(c, r, b); if (M.filete) { ctx.strokeStyle = rgbCss(pal.fio); ctx.lineWidth = .3; ctx.strokeRect(r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3); } await desenha(r.x, r.y); if (M.cantos && comFotos) { ctx.fillStyle = rgbCss(pal.acc); lvCantos(r).forEach(k => { ctx.beginPath(); k.forEach(q => ctx.lineTo(...q)); ctx.fill(); }); } }
+    if (t) { const s = M.assar ? 4.6 : 3; ctx.font = M.assar ? `500 ${s}px 'Caveat',cursive` : c.fMini(s); while (t.length > 1 && ctx.measureText(t).width > r.w - 1) t = t.slice(0, -2).trimEnd() + '…'; ctx.fillStyle = rgbCss(legCor); ctx.textAlign = lvAl(a); if (t.length > 3) ctx.fillText(t, r.x + r.w * a, r.y + r.h + b + (M.filete ? 5 : M.assar ? 5.2 : M.quadro ? 5 : 4.1)); ctx.textAlign = 'center'; }
   }
-  ctx.font = `400 3.1px ${LV_TXT}`; ctx.fillStyle = rgbCss(pal.muted); ctx.textAlign = 'left'; const rod = fitFont(ctx, m.anfitrioes && m.anfitrioes !== m.nome ? `${m.anfitrioes} · ${m.nome}` : m.nome, s => `400 ${s}px ${LV_TXT}`, 3.1, 140, 1, 2.8); ctx.fillText(rod.lines[0], 17, 283.5); ctx.textAlign = 'right'; ctx.fillText(String(pagina.num), 193, 283.5); ctx.textAlign = 'center';
+  if (vib) lvTexto(ctx, String(pagina.num), { x: 176, y: 277.5, w: 20, a: 1, f: c.fMini, s: 3.5, cor: pal.muted });
+  else lvTexto(ctx, String(pagina.num), M.esq ? { x: 168, y: 280, w: 20, a: 1, f: c.fMini, s: 3.2, cor: pal.muted } : { x: 95, y: M.filete ? 272.6 : 277, w: 20, f: M.assar ? s => `500 ${s * 1.9}px 'Caveat',cursive` : s => `500 ${s * 1.4}px ${LV_COR}`, s: 3.4, cor: pal.muted });
+  return falhas;
 }
+const G0 = M => M.geo.topo;
 /** Lê tamanho e nº de cores de um JPEG para embutir o arquivo original no PDF. */
 async function lerJPEG(blob) {
   const b = new Uint8Array(await blob.slice(0, 262144).arrayBuffer()); if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
@@ -4136,8 +4402,9 @@ async function fotoParaPDF(blob, original, video) {
 async function montarLivro(sync, o) {
   const m = sync.meta, F = await lvFontes(m, o); let foto = null; const src = sync.assets.donos || sync.assets.capa;
   if (src) { try { foto = await lvImagem(src); } catch {} }
-  return { m, o, F, foto, pal: livroPaleta(m.cor, o.papel), ...planejarAlbum(sync, o) };
+  return { m, o, F, foto, pal: livroPaleta(LV_MODELOS[o.modelo] || LV_MODELOS.atelie, o, m.cor), ...planejarAlbum(sync, o) };
 }
+async function montarCapa(sync, o) { const m = sync.meta, M = LV_MODELOS[o.modelo], F = await lvFontes(m, o), src = sync.assets.donos || sync.assets.capa; let foto = null; if (src) { try { foto = await lvImagem(src); } catch {} } return { m, o, F, M, foto, pal: livroPaleta(M, o, m.cor), pages: [], convidados: [] }; }
 async function gerarAlbumPDF(sync, o, onProg) {
   const livro = await montarLivro(sync, o), enc = new TextEncoder(), parts = [], offs = [], k = 595.276 / LV_W, PW = 595.276, PH = LV_H * k, f = v => (+v.toFixed(3)).toString();
   let len = 0, prox = 4; const kids = [];
@@ -4145,15 +4412,15 @@ async function gerarAlbumPDF(sync, o, onProg) {
   const obj = (n, ...body) => { offs[n] = len; push(`${n} 0 obj\n`); body.forEach(push); push('\nendobj\n'); };
   const img = i => { const n = prox++; obj(n, `<< /Type /XObject /Subtype /Image /Width ${i.w} /Height ${i.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${i.blob.size} >>\nstream\n`, i.blob, '\nendstream'); return n; };
   push('%PDF-1.4\n'); push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
-  const cv = document.createElement('canvas'); cv.width = LV_PX; cv.height = Math.round(LV_PX * LV_H / LV_W);
+  const cv = document.createElement('canvas'); cv.width = o.original ? LV_PX : 1488; cv.height = Math.round(cv.width * LV_H / LV_W);
   let falhas = 0;
   for (let i = 0; i < livro.pages.length; i++) {
     const pg = livro.pages[i]; onProg && onProg(i + 1, livro.pages.length);
-    await desenharPagina(cv, pg, livro, false);
-    const fundo = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); if (!fundo) throw new AppError('Este aparelho ficou sem memória. Tente pelo computador.');
+    const assar = pg.tipo !== 'convidado' || livro.M.assar; falhas += await desenharPagina(cv, pg, livro, !!assar);
+    const fundo = await new Promise(r => cv.toBlob(r, 'image/jpeg', o.original ? .92 : .84)); if (!fundo) throw new AppError('Este aparelho ficou sem memória. Tente pelo computador.');
     const xo = [`/Im0 ${img({ blob: fundo, w: cv.width, h: cv.height })} 0 R`]; let cs = `q ${f(PW)} 0 0 ${f(PH)} 0 0 cm /Im0 Do Q\n`;
-    for (let j = 0; j < (pg.fotos || []).length; j++) {
-      try { const r = pg.rects[j], b = 1.1, n = img(await fotoParaPDF(pg.fotos[j].blob, o.original, pg.fotos[j].video)); xo.push(`/F${j} ${n} 0 R`); cs += `q ${f((r.w - 2 * b) * k)} 0 0 ${f((r.h - 2 * b) * k)} ${f((r.x + b) * k)} ${f(PH - (r.y + r.h - b) * k)} cm /F${j} Do Q\n`; }
+    for (let j = 0; !assar && j < pg.fotos.length; j++) {
+      try { const r = pg.rects[j], n = img(await fotoParaPDF(pg.fotos[j].blob, o.original, pg.fotos[j].video)); xo.push(`/F${j} ${n} 0 R`); cs += `q ${f(r.w * k)} 0 0 ${f(r.h * k)} ${f(r.x * k)} ${f(PH - (r.y + r.h) * k)} cm /F${j} Do Q\n`; if (livro.M.cantos) cs += `${livro.pal.acc.map(v => f(v / 255)).join(' ')} rg ` + lvCantos(r).map(t => t.map((q, z) => `${f(q[0] * k)} ${f(PH - q[1] * k)} ${z ? 'l' : 'm'}`).join(' ') + ' h f').join(' ') + '\n'; }
       catch (e) { falhas++; console.warn('Foto fora do PDF', e); }
     }
     const c = prox++, csb = enc.encode(cs); obj(c, `<< /Length ${csb.length} >>\nstream\n`, csb, '\nendstream');
@@ -4176,36 +4443,42 @@ function livroView(box, sync) {
   const seg = (k, ops) => `<div class="seg" data-seg="${k}">${ops.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(o[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   function form() {
     const pv = sync.visible('previa').length;
-    box.innerHTML = `<div class="lv"><div class="lv-prev"><canvas width="760" height="1075" aria-label="Prévia da página"></canvas><div class="lv-nav"><button class="icon-btn" data-pg="-1" aria-label="Página anterior">${ic('chevL')}</button><span id="lvPg"></span><button class="icon-btn" data-pg="1" aria-label="Próxima página">${ic('chevR')}</button></div></div>
-      <div class="pz"><section class="card pz-sec"><h3>Álbum em PDF</h3><p class="muted">Uma capa com a foto dos donos da festa e uma página para cada convidado, com as fotos e as mensagens que ele deixou. Os vídeos entram com uma imagem.</p><div id="lvInfo" style="margin-bottom:14px"></div><button class="btn lg block" id="lvGo">${ic('download')} Baixar álbum em PDF</button></section>
+    box.innerHTML = `<section class="card pz-sec lv-mods"><h3>Escolha o modelo</h3><p class="muted">As capas abaixo já usam o nome e a foto da sua festa.</p><div class="lv-mod-g" role="radiogroup" aria-label="Modelo do álbum">${Object.entries(LV_MODELOS).map(([k, x]) => `<button type="button" role="radio" data-mod="${k}" aria-checked="${o.modelo === k}"><canvas width="300" height="424"></canvas><b>${x.nome}</b><small>${x.desc}</small></button>`).join('')}</div></section><div class="lv"><div class="lv-prev"><canvas width="900" height="1273" aria-label="Prévia da página"></canvas><div class="lv-nav"><button class="icon-btn" data-pg="-1" aria-label="Página anterior">${ic('chevL')}</button><span id="lvPg"></span><button class="icon-btn" data-pg="1" aria-label="Próxima página">${ic('chevR')}</button></div></div>
+      <div class="pz"><section class="card pz-sec"><h3>Álbum em PDF</h3><p class="muted">Capa, folha de abertura, as páginas de cada convidado com fotos e mensagens, a lista de quem participou e a contracapa. Os vídeos entram com uma imagem.</p><div id="lvInfo" style="margin-bottom:14px"></div><button class="btn lg block" id="lvGo">${ic('download')} Baixar álbum em PDF</button></section>
       <section class="card pz-sec"><h3>Capa</h3><p class="muted">Sem uma foto aqui, usamos a capa do site.</p>
         <div class="lv-foto"><div id="lvFoto"></div><div class="row wrap-row"><label class="btn sm">${ic('upload', 16)} Escolher foto<input class="sr" type="file" accept="image/*" id="lvIn"></label>${sync.list(['previa', 'foto']).length ? `<button class="btn sm ghost" id="lvPick">${ic('images', 16)} Do álbum</button>` : ''}<button class="btn sm ghost" id="lvRm">${ic('trash', 16)} Remover</button></div></div>
         <div class="field"><label class="f" for="lvFoco">Enquadramento da foto</label><input type="range" id="lvFoco" min="0" max="100" value="${o.foco}"></div>
         <div class="field"><label class="f" for="lvT">Nome na capa</label><input id="lvT" data-o="titulo" maxlength="80" value="${esc(o.titulo)}" placeholder="${esc(nomeDonos(m))}"></div>
         <div class="field"><label class="f" for="lvL">Linha abaixo do nome</label><input id="lvL" data-o="legenda" maxlength="80" value="${esc(o.legenda)}" placeholder="${esc(m.anfitrioes && m.nome !== m.anfitrioes ? m.nome : TIPOS[m.tipo].nome)}"></div>
-        <div class="field"><label class="f" for="lvD">Dedicatória <span class="opt">(opcional)</span></label><input id="lvD" data-o="dedicatoria" maxlength="110" value="${esc(o.dedicatoria)}" placeholder="Ex.: Para lembrar de cada abraço desta noite"></div></section>
-      <section class="card pz-sec"><h3>Estilo</h3><label class="f">Letra dos nomes</label>${seg('fonte', Object.entries(LV_FONTES).map(([k, f]) => [k, f.nome]))}<label class="f">Papel</label>${seg('papel', [['claro', 'Claro'], ['escuro', 'Escuro']])}
+        <div class="field"><label class="f" for="lvD">Dedicatória <span class="opt">(opcional)</span></label><input id="lvD" data-o="dedicatoria" maxlength="110" value="${esc(o.dedicatoria)}" placeholder="Ex.: Para lembrar de cada abraço desta noite"><p class="hint">Aparece na folha de abertura.</p></div></section>
+      <section class="card pz-sec"><h3>Estilo</h3><label class="f">Cores</label><div class="lv-pals" id="lvPals"></div><label class="f">Letra dos nomes</label>${seg('fonte', Object.entries(LV_FONTES).map(([k, f]) => [k, f.nome]))}
         <label class="f">Máximo de fotos por página</label>${seg('porPag', [[4, 'Até 4'], [9, 'Até 9'], [12, 'Até 12']])}<p class="hint" style="margin:-6px 0 14px">Quem enviou mais fotos do que isso ganha uma página de continuação.</p>
         <label class="f">Qualidade das fotos</label>${seg('original', [['true', 'Impressão'], ['false', 'Arquivo leve']])}
+        <label class="switch" id="lvSgL"><input type="checkbox" data-liga="sangria" ${o.sangria ? 'checked' : ''}><span class="knob"></span><span><b>Fotos de página inteira</b><span class="d">Alguns retratos ocupam a página toda e perdem um pouco das bordas. As outras fotos entram sem corte.</span></span></label>
+        <label class="switch"><input type="checkbox" data-liga="abertura" ${o.abertura ? 'checked' : ''}><span class="knob"></span><span><b>Abertura e encerramento</b><span class="d">Folha de abertura, lista de convidados e contracapa.</span></span></label>
         ${pv ? `<label class="switch"><input type="checkbox" id="lvPv" ${o.previa ? 'checked' : ''}><span class="knob"></span><span><b>Abrir com as fotos: ${esc(m.albumPrevia)}</b><span class="d">Entram logo depois da capa.</span></span></label>` : ''}</section>
       <section class="card pz-sec"><h3>Convidados</h3><p class="muted">Desmarque quem não deve ter página. Envios com o mesmo nome ficam juntos.</p><label class="f">Ordem das páginas</label>${seg('ordem', [['chegada', 'Ordem de envio'], ['nome', 'Alfabética']])}<div class="lv-guests" id="lvG"></div></section></div></div>`;
-    lista(); capa();
+    lista(); capa(); cores(); vitrine().catch(e => console.warn('Vitrine', e));
   }
+  const cores = () => { const M = LV_MODELOS[o.modelo], e = $('#lvPals', box); if (!e) return; e.innerHTML = [...M.pals.map((p, i) => [i, p[0]]), ['evento', 'Cor do evento']].map(([v, n]) => { const p = livroPaleta(M, { paleta: v }, m.cor), k = p.cs ? p.cs.slice(0, 3) : p.folha ? [p.paper, p.folha, p.flor] : p.mold ? [p.paper, p.mold] : [p.capa, p.foil === p.capa ? p.acc : M === LV_MODELOS.revista ? p.paper : M.assar ? p.acc : p.foil]; return `<button type="button" data-pal="${v}" aria-pressed="${String(o.paleta) === String(v)}"><span>${k.map(c => `<i style="background:${rgbCss(c)}"></i>`).join('')}</span>${n}</button>`; }).join(''); $('#lvSgL', box).hidden = !M.sangria; };
+  let vt = 0; // capas em miniatura, desenhadas uma por vez
+  const vitrine = async () => { const my = ++vt; for (const c of $$('[data-mod] canvas', box)) { const k = c.parentNode.dataset.mod, l = await montarCapa(sync, { ...o, modelo: k, paleta: k === o.modelo ? o.paleta : 0 }); if (my !== vt || !c.isConnected) return; const t = document.createElement('canvas'); t.width = 600; t.height = 848; await desenharPagina(t, { tipo: 'capa', num: 1 }, l, true); if (my !== vt || !c.isConnected) return; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0, 300, 424); await sleep(0); } };
+  let vtm = null; const vitrineDepois = () => { clearTimeout(vtm); vtm = setTimeout(() => vitrine().catch(e => console.warn('Vitrine', e)), 500); };
   const capa = () => { const e = $('#lvFoto', box), d = sync.assets.donos || sync.assets.capa; if (e) e.style.backgroundImage = d ? `url("${d}")` : ''; $('#lvRm', box).hidden = !sync.assets.donos; };
   const lista = () => { const g = convidadosDoAlbum(sync), e = $('#lvG', box), top = e.scrollTop; e.innerHTML = g.map(x => `<label><input type="checkbox" data-g="${esc(x.key)}" ${o.fora.includes(x.key) ? '' : 'checked'}><span>${esc(x.nome || 'Sem nome')}</span><small>${[x.fotos.length && contar(x.fotos), x.msgs.length && plural(x.msgs.length, 'mensagem', 'mensagens')].filter(Boolean).join(' · ')}</small></label>`).join('') || '<div class="empty">As páginas aparecem conforme os convidados enviam fotos e mensagens.</div>'; e.scrollTop = top; };
   const mostrar = async () => {
     const my = ++seq, l = await montarLivro(sync, o); if (my !== seq || !box.isConnected || !$('.lv-prev canvas', box)) return; livro = l; pg = Math.max(0, Math.min(pg, l.pages.length - 1));
-    const p = l.pages[pg], tmp = document.createElement('canvas'); tmp.width = 760; tmp.height = 1075; await desenharPagina(tmp, p, l, true); if (my !== seq || !box.isConnected) return;
+    const p = l.pages[pg], tmp = document.createElement('canvas'); tmp.width = 900; tmp.height = 1273; await desenharPagina(tmp, p, l, true); if (my !== seq || !box.isConnected) return;
     $('.lv-prev canvas', box)?.getContext('2d').drawImage(tmp, 0, 0);
-    $('#lvPg', box).textContent = `${pg + 1} de ${l.pages.length} · ${p.tipo === 'capa' ? 'Capa' : p.g.nome || 'Sem nome'}`;
+    $('#lvPg', box).textContent = `${pg + 1} de ${l.pages.length} · ${{ capa: 'Capa', rosto: 'Abertura', indice: 'Quem fez este álbum', contra: 'Contracapa' }[p.tipo] || p.g.nome || 'Sem nome'}`;
     $('[data-pg="-1"]', box).disabled = !pg; $('[data-pg="1"]', box).disabled = pg >= l.pages.length - 1;
-    const fotos = l.pages.flatMap(x => x.fotos || []), mb = l.pages.length * 230e3 + fotos.reduce((t, x) => t + (o.original ? x.blob.size : Math.min(x.blob.size, 170e3)), 0);
+    const fotos = l.pages.flatMap(x => x.tipo === 'sangria' ? [x.foto] : x.fotos || []), mb = l.pages.length * (o.original ? 420e3 : 120e3) + fotos.reduce((t, x) => t + (o.original ? x.blob.size : Math.min(x.blob.size, 170e3)), 0);
     const pend = sync.list(['foto', 'recado']).filter(x => itemStatus(sync.meta, x) === 'pendente').length, falta = [...sync.names].filter(n => !sync.items.has(n)).length;
     $('#lvInfo', box).innerHTML = `<b>${plural(l.pages.length, 'página')}</b> <span class="muted">com ${plural(l.convidados.length, 'convidado')} e ${contar(fotos)}, cerca de ${fmtMB(mb)}</span>${pend ? `<p class="muted small" style="margin-top:6px">${plural(pend, 'item aguardando', 'itens aguardando')} aprovação ${pend === 1 ? 'fica' : 'ficam'} de fora.</p>` : ''}${falta || !sync.loaded ? '<p class="small" style="margin-top:6px"><b>Ainda carregando fotos neste aparelho.</b> Espere terminar para o álbum sair completo.</p>' : ''}`;
     if (!gerando) $('#lvGo', box).disabled = !l.convidados.length;
   };
   const previa = (ms = 200) => { clearTimeout(tm); tm = setTimeout(() => mostrar().catch(e => console.warn('Prévia', e)), ms); };
-  async function trocarFoto(src) { const r = await compressImage(src, 2000, .86, 850000); await setAsset(sync, 'donos', r.data); capa(); pg = 0; previa(0); toast('Foto da capa atualizada!', 'ok'); }
+  async function trocarFoto(src) { const r = await compressImage(src, 2000, .86, 850000); await setAsset(sync, 'donos', r.data); capa(); vitrineDepois(); pg = 0; previa(0); toast('Foto da capa atualizada!', 'ok'); }
   async function baixar() {
     if (gerando) return; const b = $('#lvGo', box); gerando = true; b.disabled = true;
     try {
@@ -4217,23 +4490,26 @@ function livroView(box, sync) {
     gerando = false; if (b.isConnected) { b.disabled = false; b.innerHTML = `${ic('download')} Baixar álbum em PDF`; }
   }
   box.addEventListener('click', e => {
-    const s = e.target.closest('[data-seg] [data-v]'); if (s) { const k = s.closest('[data-seg]').dataset.seg, v = s.dataset.v; o[k] = k === 'porPag' ? +v : k === 'original' ? v === 'true' : v; $$('button', s.parentNode).forEach(x => x.classList.toggle('on', x === s)); salvar(); return previa(0); }
+    const s = e.target.closest('[data-seg] [data-v]'); if (s) { const k = s.closest('[data-seg]').dataset.seg, v = s.dataset.v; o[k] = k === 'porPag' ? +v : k === 'original' ? v === 'true' : v; $$('button', s.parentNode).forEach(x => x.classList.toggle('on', x === s)); salvar(); if (k === 'fonte') vitrineDepois(); return previa(0); }
+    const md0 = e.target.closest('[data-mod]'); if (md0) { o.modelo = md0.dataset.mod; o.paleta = 0; o.fonte = 'modelo'; $$('[data-mod]', box).forEach(x => x.setAttribute('aria-checked', x === md0)); $$('[data-seg=fonte] button', box).forEach(x => x.classList.toggle('on', x.dataset.v === 'modelo')); cores(); salvar(); vitrineDepois(); return previa(0); }
+    const pl = e.target.closest('[data-pal]'); if (pl) { o.paleta = pl.dataset.pal === 'evento' ? 'evento' : +pl.dataset.pal; cores(); salvar(); vitrineDepois(); return previa(0); }
     const n = e.target.closest('[data-pg]'); if (n) { pg += +n.dataset.pg; return previa(0); }
     if (e.target.closest('#lvGo')) return baixar();
-    if (e.target.closest('#lvRm')) return setAsset(sync, 'donos', '').then(() => { capa(); previa(0); }).catch(err => toast(err.message, 'err'));
+    if (e.target.closest('#lvRm')) return setAsset(sync, 'donos', '').then(() => { capa(); vitrineDepois(); previa(0); }).catch(err => toast(err.message, 'err'));
     if (e.target.closest('#lvPick')) {
       const l = [...sync.visible('previa'), ...sync.visible('foto')], md = modal(`<div class="mhead"><h3 style="margin:0">Foto da capa do álbum</h3><button class="icon-btn" data-close aria-label="Fechar">${ic('x')}</button></div><div class="pick-grid">${l.map(p => `<button data-k="${esc(p.key)}"><img src="${itemURL(p)}" alt="" loading="lazy"></button>`).join('')}</div>`);
       md.el.addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; md.close(true); trocarFoto(l.find(p => p.key === b.dataset.k).blob).catch(err => toast(err.message, 'err')); });
     }
   });
-  box.addEventListener('input', e => { const k = e.target.dataset?.o; if (k) { o[k] = e.target.value.trim(); pg = 0; salvar(); previa(); } if (e.target.id === 'lvFoco') { o.foco = +e.target.value; pg = 0; salvar(); previa(60); } });
+  box.addEventListener('input', e => { const k = e.target.dataset?.o; if (k) { o[k] = e.target.value.trim(); pg = k === 'dedicatoria' && o.abertura ? 1 : 0; salvar(); previa(); if (k !== 'dedicatoria') vitrineDepois(); } if (e.target.id === 'lvFoco') { o.foco = +e.target.value; pg = 0; salvar(); previa(60); vitrineDepois(); } });
   box.addEventListener('change', e => {
     if (e.target.id === 'lvIn') { const f = e.target.files[0]; if (f) trocarFoto(f).catch(err => toast(err.message, 'err')); }
+    if (e.target.dataset?.liga) { o[e.target.dataset.liga] = e.target.checked; salvar(); previa(0); }
     if (e.target.id === 'lvPv') { o.previa = e.target.checked; salvar(); previa(0); }
     if (e.target.dataset?.g != null) { const k = e.target.dataset.g; o.fora = e.target.checked ? o.fora.filter(x => x !== k) : [...o.fora, k]; salvar(); previa(0); }
   });
   box.innerHTML = '<div class="empty">Preparando a prévia…</div>';
-  DB.get('kv', 'livro_' + sync.id).then(s => { o = { ...o, ...(s || {}) }; if (!box.isConnected) return; form(); previa(0); });
+  DB.get('kv', 'livro_' + sync.id).then(s => { if (s && !s.modelo) { s = { ...s }; delete s.fonte; } o = { ...o, ...(s || {}) }; delete o.papel; if (!LV_MODELOS[o.modelo]) o.modelo = 'atelie'; if (!box.isConnected) return; form(); previa(0); });
   return { draw: () => { if (!$('#lvG', box)) return; lista(); capa(); previa(); } };
 }
 
@@ -4824,7 +5100,7 @@ function AdminAccount(sec = 'conta') {
       ['qr', 'Divulgue para os convidados', 'Imprima a placa de mesa ou os cartões para recortar, e mande o site pelo WhatsApp. Ninguém precisa instalar nada.'],
       ['desafio', 'Desafios de fotos', 'Ao abrir a câmera pelo site, o convidado recebe um desafio que ninguém cumpriu ainda. Edite a lista em <b>Desafios</b>.'],
       ['tv', 'Durante a festa', 'Abra o telão numa TV ou projetor. Fotos e recados entram sozinhos, com o nome dos anfitriões e o QR code no canto.'],
-      ['livro', 'Depois da festa', 'Baixe o álbum em PDF, com uma página para cada convidado, ou todas as fotos em ZIP.'],
+      ['livro', 'Depois da festa', 'Baixe o álbum em PDF, com oito modelos de capa e páginas para cada convidado, ou todas as fotos em ZIP.'],
       ['clock', 'Prazo das fotos', 'O padrão é 60 dias depois da festa. Mude para todos os próximos eventos em <b>Configurações</b>, ou só para um evento em <b>Configurações do evento</b>. Também dá para manter sem prazo. Passadas 24 horas da exclusão das fotos, o evento sai do sistema e fica só nos aparelhos que o acessaram.'],
       ['video', 'Vídeos dos convidados', 'Até 30 segundos, com as mesmas regras das fotos. O celular do convidado reduz o vídeo antes de enviar. Para desligar ou limitar, use <b>Configurações do evento</b>.'],
       ['image', 'Tamanho dos arquivos', `Cada foto de convidado é reduzida para até 600 KB, as da prévia para até 900 KB e os vídeos para perto de 4 MB. Cada Gist guarda ${MAX_FILES_PER_GIST} itens; quando enche, outro é criado sozinho.`],
